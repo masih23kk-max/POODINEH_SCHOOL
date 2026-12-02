@@ -46,7 +46,7 @@ const assert = require('node:assert/strict');
       assert.equal(await themeToggle.getAttribute('aria-pressed'), 'true');
       assert.equal(await page.evaluate(() => localStorage.getItem('poodineh-theme')), 'dark');
       const darkLoginInputBackground = await page.locator('#username').evaluate(element => getComputedStyle(element).backgroundColor);
-      assert.equal(darkLoginInputBackground, 'rgb(17, 16, 27)', 'Dark theme login fields should use the readable deep-panel surface');
+      assert.equal(darkLoginInputBackground, 'rgba(255, 255, 255, 0.94)', 'Keep credential fields bright for contrast against the dark theme');
       const darkHeaderBackground = await page.locator('.main-header').evaluate(element => getComputedStyle(element).backgroundColor);
       assert.match(darkHeaderBackground, /28,\s*26,\s*42/, 'Dark theme header should use the dark glass panel');
       await page.reload({ waitUntil: 'networkidle' });
