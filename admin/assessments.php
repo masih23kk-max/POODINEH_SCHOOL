@@ -1,0 +1,152 @@
+<?php
+date_default_timezone_set('Asia/Tehran');
+$requiredRole = 'admin';
+require_once __DIR__ . '/../includes/auth.php';
+
+function adminAssessmentEscape($value)
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+function adminAssessmentPersianNumber($value)
+{
+    return strtr((string) $value, array(
+        '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴',
+        '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹'
+    ));
+}
+
+$assessments = array();
+$totalCount = 0;
+$publishedCount = 0;
+$attemptCount = 0;
+$errorMessage = '';
+
+try {
+    $stmt = $pdo->query("
+        SELECT
+            COUNT(*) AS total_count,
+            COALESCE(SUM(status = 'published'), 0) AS published_count
+        FROM teacher_assessments
+    ");
+    $summary = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($summary) {
+        $totalCount = (int) $summary['total_count'];
+        $publishedCount = (int) $summary['published_count'];
+    }
+
+    $stmt = $pdo->query("
+        SELECT
+            a.id,
+            a.title,
+            a.kind,
+            a.status,
+            a.subject_name,
+            a.opens_at,
+            a.closes_at,
+            a.duration_minutes,
+            a.attempt_limit,
+            c.grade,
+            c.class_name,
+            u.full_name AS teacher_name,
+            (SELECT COUNT(*) FROM assessment_questions q
+             WHERE q.assessment_id = a.id) AS question_count,
+            (SELECT COUNT(*) FROM assessment_attempts t
+             WHERE t.assessment_id = a.id) AS attempt_count
+        FROM teacher_assessments a
+        INNER JOIN classes c ON c.id = a.class_id
+        INNER JOIN users u ON u.id = a.teacher_id
+        ORDER BY a.created_at DESC, a.id DESC
+        LIMIT 100
+    ");
+    $assessments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $stmt = $pdo->query("SELECT COUNT(*) FROM assessment_attempts");
+    $attemptCount = (int) $stmt->fetchColumn();
+} catch (PDOException $e) {
+    $errorMessage = 'دریافت فهرست آزمون‌ها انجام نشد. ساختار دیتابیس را بررسی کنید.';
+}
+
+$now = new DateTime('now', new DateTimeZone('Asia/Tehran'));
+?><!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظارت بر آزمون‌ها | پودینه</title>
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/admin-assessments.css">
+</head>
+<body class="admin-assessments">
+<main class="assessment-admin-shell">
+<header class="assessment-admin-header">
+  <div>
+    <span class="eyebrow">POODINEH · SCHOOL ADMIN</span>
+    <h1>نظارت بر آزمون‌ها</h1>
+    <p>نمای کلی آزمون‌ها و کوییزهای ساخته‌شده توسط معلمان</p>
+  </div>
+  <a class="back-link" href="dashboard.php">بازگشت به داشبورد</a>
+</header>
+
+<?php if ($errorMessage !== ''): ?>
+  <div class="admin-assessment-error"><?php echo adminAssessmentEscape($errorMessage); ?></div>
+<?php else: ?>
+<section class="admin-assessment-stats" aria-label="آمار آزمون‌ها">
+  <article><span>کل آزمون‌ها</span><strong><?php echo adminAssessmentPersianNumber($totalCount); ?></strong></article>
+  <article><span>منتشرشده</span><strong><?php echo adminAssessmentPersianNumber($publishedCount); ?></strong></article>
+  <article><span>کل تلاش‌های دانش‌آموزان</span><strong><?php echo adminAssessmentPersianNumber($attemptCount); ?></strong></article>
+</section>
+
+<section class="admin-assessment-panel">
+  <div class="panel-heading">
+    <h2>فهرست آزمون‌ها</h2>
+    <span>حداکثر ۱۰۰ مورد اخیر</span>
+  </div>
+  <?php if (!$assessments): ?>
+    <div class="admin-assessment-empty">هنوز آزمونی در سامانه ثبت نشده است.</div>
+  <?php else: ?>
+  <div class="admin-assessment-table-wrap">
+    <table>
+      <thead><tr>
+        <th>عنوان</th><th>کلاس و درس</th><th>معلم</th><th>نوع</th>
+        <th>زمان برگزاری</th><th>سؤال</th><th>تلاش</th><th>وضعیت</th>
+      </tr></thead>
+      <tbody>
+      <?php foreach ($assessments as $item):
+        $opens = new DateTime($item['opens_at'], new DateTimeZone('Asia/Tehran'));
+        $closes = new DateTime($item['closes_at'], new DateTimeZone('Asia/Tehran'));
+        if ($item['status'] !== 'published') {
+            $state = 'پیش‌نویس';
+            $stateClass = 'draft';
+        } elseif ($now < $opens) {
+            $state = 'در انتظار شروع';
+            $stateClass = 'upcoming';
+        } elseif ($now <= $closes) {
+            $state = 'در حال برگزاری';
+            $stateClass = 'active';
+        } else {
+            $state = 'پایان‌یافته';
+            $stateClass = 'closed';
+        }
+      ?>
+      <tr>
+        <td><strong><?php echo adminAssessmentEscape($item['title']); ?></strong><small>شناسه <?php echo adminAssessmentPersianNumber($item['id']); ?></small></td>
+        <td>پایه <?php echo adminAssessmentPersianNumber($item['grade']); ?> · <?php echo adminAssessmentEscape($item['class_name']); ?><small><?php echo adminAssessmentEscape($item['subject_name']); ?></small></td>
+        <td><?php echo adminAssessmentEscape($item['teacher_name']); ?></td>
+        <td><?php echo $item['kind'] === 'exam' ? 'آزمون' : 'کوییز'; ?></td>
+        <td><?php echo adminAssessmentPersianNumber($opens->format('Y/m/d H:i')); ?><small>تا <?php echo adminAssessmentPersianNumber($closes->format('Y/m/d H:i')); ?></small></td>
+        <td><?php echo adminAssessmentPersianNumber($item['question_count']); ?></td>
+        <td><?php echo adminAssessmentPersianNumber($item['attempt_count']); ?></td>
+        <td><span class="state <?php echo adminAssessmentEscape($stateClass); ?>"><?php echo adminAssessmentEscape($state); ?></span></td>
+      </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
+<footer>این صفحه فقط برای نظارت مدیریتی است؛ پاسخ‌ها و نمرات دانش‌آموزان در دسترس این فهرست نیستند.</footer>
+</main>
+</body>
+</html>
