@@ -498,6 +498,15 @@ const assert = require('node:assert/strict');
           1,
           'Teacher dashboard should link the pending-review metric to submissions'
         );
+        assert.equal(
+          await loginTestPage.locator('.teacher-stat-grid .teacher-stat-card').count(),
+          4,
+          'Teacher dashboard should render all four activity metrics'
+        );
+        assert.ok(
+          !(await loginTestPage.locator('body').innerText()).includes('دریافت آمار فعالیت‌های آموزشی با مشکل مواجه شد'),
+          'Teacher activity metric queries should execute against the test database schema'
+        );
       }
       // Check dashboard layout at phone, tablet, and desktop widths.
       for (const viewport of [
