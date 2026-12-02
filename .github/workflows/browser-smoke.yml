@@ -119,12 +119,14 @@ jobs:
               [102, 'ci_teacher', 'CI معلم آزمایشی', 'teacher'],
               [103, 'ci_student', 'CI دانش‌آموز آزمایشی', 'student'],
               [104, 'ci_parent', 'CI والد آزمایشی', 'parent'],
-              [105, 'ci_inactive_admin', 'CI مدیر غیرفعال', 'admin']
+              [105, 'ci_inactive_admin', 'CI مدیر غیرفعال', 'admin'],
+              [106, 'ci_force_password', 'CI مدیر تغییر رمز', 'admin']
           ];
           foreach ($accounts as $account) {
               $insertUser->execute([$account[0], $account[1], $passwordHash, $account[2], $account[3]]);
           }
           $pdo->exec("UPDATE users SET is_active = 0 WHERE username = 'ci_inactive_admin'");
+          $pdo->exec("UPDATE users SET must_change_password = 1 WHERE username = 'ci_force_password'");
 
           $pdo->exec("INSERT INTO classes (id, grade, class_name, is_active) VALUES (201, 7, 'CI-7A', 1)");
           $pdo->exec("INSERT INTO students (id, user_id, class_id, student_number, birth_date, gender) VALUES (301, 103, 201, 'CI-001', '2013-01-01', 'unknown')");
@@ -147,7 +149,13 @@ jobs:
               exit('Invalid test role');
           }
           session_start();
-          $_SESSION['user_id'] = 999;
+          $testUserId = 999;
+          if ($role === 'admin' && isset($_GET['inactive']) && $_GET['inactive'] === '1') {
+              $testUserId = 105;
+          } elseif ($role === 'admin' && isset($_GET['force_password']) && $_GET['force_password'] === '1') {
+              $testUserId = 106;
+          }
+          $_SESSION['user_id'] = $testUserId;
           $_SESSION['role'] = $role;
           $_SESSION['full_name'] = 'Browser Test';
           $_SESSION['must_change_password'] = 0;

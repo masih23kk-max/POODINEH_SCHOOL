@@ -88,6 +88,20 @@ const assert = require('node:assert/strict');
       await rejectedPage.close();
     }
 
+    // Mandatory password changes must be enforced both after login and on direct dashboard access.
+    const forcedPasswordPage = await browser.newPage();
+    await forcedPasswordPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+    await forcedPasswordPage.locator('input[name="username"]').fill('ci_force_password');
+    await forcedPasswordPage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([
+      forcedPasswordPage.waitForNavigation({ waitUntil: 'networkidle' }),
+      forcedPasswordPage.locator('button[type="submit"]').click()
+    ]);
+    assert.ok(forcedPasswordPage.url().endsWith('/change_password.php'), 'Forced password account must be sent to password change');
+    await forcedPasswordPage.goto('http://127.0.0.1:8000/admin/dashboard.php', { waitUntil: 'networkidle' });
+    assert.ok(forcedPasswordPage.url().endsWith('/change_password.php'), 'Direct dashboard access must not bypass mandatory password change');
+    await forcedPasswordPage.close();
+
     const protectedPages = {
       admin: 'admin/dashboard.php',
       teacher: 'teacher/dashboard.php',
@@ -139,6 +153,15 @@ const assert = require('node:assert/strict');
     assert.match(nonAdminClassesPage.url(), /login\.php\?role=admin$/, 'Student session must not access admin class management');
     await nonAdminClassesPage.close();
 
+    // An account disabled in the database must lose dashboard and class-management access.
+    for (const protectedPath of ['admin/dashboard.php', 'admin/classes.php']) {
+      const inactivePage = await browser.newPage();
+      await inactivePage.goto('http://127.0.0.1:8000/__ci_session.php?role=admin&inactive=1', { waitUntil: 'networkidle' });
+      await inactivePage.goto(`http://127.0.0.1:8000/${protectedPath}`, { waitUntil: 'networkidle' });
+      assert.match(inactivePage.url(), /login\.php\?role=admin$/, `Inactive admin must be redirected away from ${protectedPath}`);
+      await inactivePage.close();
+    }
+
     // Exercise real credential authentication and the destination dashboard for every role.
     const realLoginAccounts = {
       admin: { username: 'ci_admin', fullName: 'CI مدیر آزمایشی', dashboard: 'admin/dashboard.php', title: /داشبورد مدیریت/ },
@@ -166,10 +189,28 @@ const assert = require('node:assert/strict');
         (await loginTestPage.locator('body').innerText()).includes(account.fullName),
         `The ${role} dashboard should show the authenticated account name`
       );
+      // Check dashboard layout at phone, tablet, and desktop widths.
+      for (const viewport of [
+        { name: 'mobile', width: 390, height: 844 },
+        { name: 'tablet', width: 768, height: 1024 },
+        { name: 'desktop', width: 1440, height: 1000 }
+      ]) {
+        await loginTestPage.setViewportSize({ width: viewport.width, height: viewport.height });
+        const overflow = await loginTestPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        assert.ok(overflow <= 2, `${role} dashboard should not overflow at ${viewport.name} width (overflow: ${overflow}px)`);
+        if (viewport.name === 'mobile') {
+          await loginTestPage.screenshot({ path: `test-results/dashboard-${role}-mobile.png`, fullPage: true });
+        }
+      }
+
       if (role === 'admin') {
         const classesPage = await loginTestPage.context().newPage();
         classesPage.on('pageerror', error => errors.push(error.message));
         await classesPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
+        await classesPage.setViewportSize({ width: 390, height: 844 });
+        const classesOverflow = await classesPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        assert.ok(classesOverflow <= 2, `Admin class management should not overflow on mobile (overflow: ${classesOverflow}px)`);
+        await classesPage.setViewportSize({ width: 1440, height: 1000 });
         assert.equal(await classesPage.title(), 'مدیریت کلاس‌ها | پودینه');
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 1, 'Seeded class should appear initially');
         const validCsrf = await classesPage.locator('input[name="csrf_token"]').inputValue();
