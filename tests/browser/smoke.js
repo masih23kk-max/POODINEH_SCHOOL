@@ -488,12 +488,12 @@ const assert = require('node:assert/strict');
           'Student sidebar should link to the implemented exams and quizzes page'
         );
         assert.equal(
-          await loginTestPage.locator('.feature-card[href="exams.php"]').count(),
+          await loginTestPage.locator('.student-feature-grid .feature-card[href="exams.php"]').count(),
           1,
           'Student dashboard should offer an active exams shortcut'
         );
         assert.equal(
-          await loginTestPage.locator('.feature-card[href="messages.php"]').count(),
+          await loginTestPage.locator('.student-feature-grid .feature-card[href="messages.php"]').count(),
           1,
           'Student dashboard should offer an active school messaging shortcut'
         );
