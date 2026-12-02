@@ -45,18 +45,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
 
             try {
-                $stmt = $pdo->prepare(
-                    "INSERT INTO classes (grade, class_name)
-                     VALUES (:grade, :class_name)"
+                $duplicateStmt = $pdo->prepare(
+                    "SELECT id
+                     FROM classes
+                     WHERE grade = :grade
+                       AND class_name = :class_name
+                     LIMIT 1"
                 );
 
-                $stmt->execute([
+                $duplicateStmt->execute([
                     ':grade' => $grade,
                     ':class_name' => $className
                 ]);
 
-                $message = 'کلاس با موفقیت ساخته شد.';
-                $messageType = 'success';
+                if ($duplicateStmt->fetch(PDO::FETCH_ASSOC)) {
+                    $message = 'این کلاس قبلاً برای این پایه ساخته شده است.';
+                    $messageType = 'error';
+                } else {
+                    $stmt = $pdo->prepare(
+                        "INSERT INTO classes (grade, class_name)
+                         VALUES (:grade, :class_name)"
+                    );
+
+                    $stmt->execute([
+                        ':grade' => $grade,
+                        ':class_name' => $className
+                    ]);
+
+                    $message = 'کلاس با موفقیت ساخته شد.';
+                    $messageType = 'success';
+                }
 
             } catch (PDOException $e) {
 
