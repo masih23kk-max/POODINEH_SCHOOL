@@ -4267,3 +4267,92 @@ body.dark-mode .login-card {
         padding: 24px 18px;
     }
 }
+
+
+/* ========================================
+   POODINEH - Hero and sign-in visual rhythm
+   پس‌زمینه‌ی لطیف معرفی و نزدیک‌کردن کارت ورود
+   ======================================== */
+
+.hero-section {
+    min-height: 610px;
+    padding: 48px 35px 100px;
+    border-radius: 48px;
+    background:
+        radial-gradient(ellipse at 78% 45%, rgba(196, 181, 253, 0.28), transparent 44%),
+        radial-gradient(ellipse at 18% 82%, rgba(125, 224, 192, 0.14), transparent 35%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.48), rgba(239, 232, 255, 0.34));
+}
+
+.hero-content {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(24px, 4vw, 58px);
+}
+
+.hero-illustration {
+    min-height: 440px;
+}
+
+.hero-image {
+    max-width: 700px;
+}
+
+.hero-text h1 {
+    text-wrap: balance;
+}
+
+.login-section {
+    margin-top: -88px;
+}
+
+body.dark-mode .hero-section {
+    background:
+        radial-gradient(ellipse at 78% 45%, rgba(169, 154, 255, 0.14), transparent 44%),
+        radial-gradient(ellipse at 18% 82%, rgba(125, 224, 192, 0.07), transparent 35%),
+        linear-gradient(135deg, rgba(28, 26, 42, 0.52), rgba(17, 16, 27, 0.34));
+}
+
+@media (max-width: 800px) {
+    .hero-section {
+        min-height: 0;
+        padding: 48px 24px 105px;
+        border-radius: 36px;
+    }
+
+    .hero-content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .hero-illustration {
+        min-height: 330px;
+    }
+
+    .login-section {
+        margin-top: -70px;
+    }
+}
+
+@media (max-width: 560px) {
+    .hero-section {
+        width: 94%;
+        padding: 38px 16px 95px;
+        border-radius: 28px;
+    }
+
+    .hero-illustration {
+        min-height: 250px;
+    }
+
+    .login-section {
+        margin-top: -55px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-image,
+    .floating-element,
+    .bubble {
+        animation: none !important;
+    }
+}
