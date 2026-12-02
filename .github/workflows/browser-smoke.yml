@@ -325,3 +325,51 @@ jobs:
 
       - name: Validate database schema contract on PHP 7.4
         run: php tests/database/schema_contract.php
+  mysql-schema-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_ROOT_HOST: '%'
+          MYSQL_DATABASE: poodineh_school
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP with PDO MySQL
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql
+          coverage: none
+
+      - name: Import schema and verify MySQL relations
+        run: php tests/database/mysql_schema_smoke.php
+
+      - name: Configure isolated CI database connection
+        run: |
+          cat > config/database.php <<'PHP'
+          <?php
+          $pdo = new PDO(
+              'mysql:host=127.0.0.1;dbname=poodineh_school;charset=utf8mb4',
+              'root',
+              '',
+              [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+          );
+          PHP
+
+      - name: Create initial administrator through CLI
+        run: printf 'CI Admin\nci_bootstrap\nCI_bootstrap_local_only\n' | php tools/create_admin.php
+
+      - name: Verify initial administrator
+        run: php tests/database/bootstrap_admin_check.php
