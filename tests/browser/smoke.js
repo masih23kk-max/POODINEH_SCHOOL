@@ -181,12 +181,12 @@ const assert = require('node:assert/strict');
     ]);
     await assessmentAdminPage.goto('http://127.0.0.1:8000/admin/assessments.php', { waitUntil: 'networkidle' });
     assert.match(await assessmentAdminPage.locator('h1').innerText(), /نظارت بر آزمون‌ها/, 'Admin assessment overview should render');
-    await assessmentAdminPage.locator('form.assessment-filter input[name="q"]').fill('CI timed assessment');
+    await assessmentAdminPage.locator('form.assessment-filter input[name="q"]').fill('NoSuchAssessmentSearchQuery98765');
     await Promise.all([
       assessmentAdminPage.waitForNavigation({ waitUntil: 'networkidle' }),
       assessmentAdminPage.locator('form.assessment-filter button[type="submit"]').click()
     ]);
-    assert.ok(assessmentAdminPage.url().includes('q=CI+timed+assessment'), 'Assessment search should retain the query in the URL');
+    assert.ok(assessmentAdminPage.url().includes('q=NoSuchAssessmentSearchQuery98765'), 'Assessment search should retain the query in the URL');
     assert.ok((await assessmentAdminPage.locator('body').innerText()).includes('با این فیلتر آزمونی پیدا نشد'), 'An unmatched query should show the empty filtered state without an error');
     await assessmentAdminPage.close();
 
