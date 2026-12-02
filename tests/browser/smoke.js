@@ -483,6 +483,16 @@ const assert = require('node:assert/strict');
 
       if (role === 'teacher') {
         assert.equal(
+          await loginTestPage.locator('.teacher-navigation a[href="schedule.php"]').count(),
+          1,
+          'Teacher sidebar should expose the weekly schedule page'
+        );
+        assert.equal(
+          await loginTestPage.locator('.teacher-feature-card[href="schedule.php"]').count(),
+          1,
+          'Teacher dashboard should offer a weekly schedule shortcut'
+        );
+        assert.equal(
           await loginTestPage.locator('.teacher-navigation a[href="exams.php"]').count(),
           1,
           'Teacher sidebar should expose the working assessments page'
