@@ -198,6 +198,20 @@ const assert = require('node:assert/strict');
     assert.match(await malformedLoginPage.locator('.login-error').innerText(), /نام کاربری و رمز عبور را وارد کنید/, 'Array-shaped username should be treated as missing input');
     await malformedLoginPage.close();
 
+    // Oversized credentials must be rejected before database/password verification.
+    for (const oversizedField of ['username', 'password']) {
+      const oversizedLoginPage = await browser.newPage();
+      await oversizedLoginPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+      await oversizedLoginPage.locator('input[name="username"]').fill(oversizedField === 'username' ? 'u'.repeat(51) : 'ci_admin');
+      await oversizedLoginPage.locator('input[name="password"]').fill(oversizedField === 'password' ? 'P'.repeat(1025) : 'TestPass123!');
+      await Promise.all([
+        oversizedLoginPage.waitForNavigation({ waitUntil: 'networkidle' }),
+        oversizedLoginPage.locator('button[type="submit"]').click()
+      ]);
+      assert.match(await oversizedLoginPage.locator('.login-error').innerText(), /بیش از حد طولانی است/, `Oversized ${oversizedField} must be rejected`);
+      await oversizedLoginPage.close();
+    }
+
     // Admin assessment overview and its parameterized search/filter UI.
     const assessmentAdminPage = await browser.newPage();
     await assessmentAdminPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
