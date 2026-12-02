@@ -8,9 +8,8 @@
 | قبل از نمایش داشبورد، ورود، نقش، فعال بودن حساب و رمز اجباری بررسی می‌شود.
 */
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/session.php';
+poodineh_start_session();
 
 /* نقش مورد نیاز صفحه باید قبل از include تعیین شود */
 if (
