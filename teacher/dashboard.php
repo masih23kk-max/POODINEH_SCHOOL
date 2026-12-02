@@ -303,6 +303,15 @@ function teacherDashboardEscape($value)
             font-weight: bold;
         }
 
+
+        .teacher-today-lesson.current {
+            border-color: rgba(125,224,192,0.58);
+            background: rgba(125,224,192,0.08);
+            box-shadow: inset -3px 0 0 #7de0c0;
+        }
+        .teacher-today-lesson.current .teacher-today-time strong {
+            color: #b7ffe8;
+        }
         @media (max-width: 600px) {
             .teacher-assignment-grid {
                 grid-template-columns: 1fr;
@@ -555,15 +564,32 @@ function teacherDashboardEscape($value)
                 <div class="teacher-today-list">
                     <?php
                     $nextLessonIndex = null;
+                    $currentLessonIndex = null;
                     foreach ($todayLessons as $lessonIndex => $lessonCandidate) {
-                        if ($nextLessonIndex === null && $lessonCandidate['start_time'] >= $currentSchoolClock) {
+                        if (
+                            $lessonCandidate['start_time'] <= $currentSchoolClock
+                            && $lessonCandidate['end_time'] > $currentSchoolClock
+                        ) {
+                            $currentLessonIndex = $lessonIndex;
+                            break;
+                        }
+                        if (
+                            $nextLessonIndex === null
+                            && $lessonCandidate['start_time'] > $currentSchoolClock
+                        ) {
                             $nextLessonIndex = $lessonIndex;
                         }
                     }
+                    $highlightedLessonIndex = $currentLessonIndex !== null
+                        ? $currentLessonIndex
+                        : $nextLessonIndex;
                     ?>
                     <?php foreach ($todayLessons as $lessonIndex => $todayLesson): ?>
-                        <?php $lessonIsNext = $lessonIndex === $nextLessonIndex; ?>
-                        <article class="teacher-today-lesson<?php echo $lessonIsNext ? ' next' : ''; ?>">
+                        <?php
+                        $lessonIsCurrent = $lessonIndex === $currentLessonIndex;
+                        $lessonIsNext = $lessonIndex === $highlightedLessonIndex;
+                        ?>
+                        <article class="teacher-today-lesson<?php echo $lessonIsCurrent ? ' current' : ($lessonIsNext ? ' next' : ''); ?>">
                             <div class="teacher-today-time">
                                 <strong><?php echo teacherDashboardEscape(substr($todayLesson['start_time'], 0, 5)); ?></strong>
                                 <span>تا <?php echo teacherDashboardEscape(substr($todayLesson['end_time'], 0, 5)); ?></span>
@@ -573,7 +599,7 @@ function teacherDashboardEscape($value)
                                 <p>پایه <?php echo teacherPersianNumber($todayLesson['grade']); ?> · کلاس <?php echo teacherDashboardEscape($todayLesson['class_name']); ?></p>
                                 <?php if (!empty($todayLesson['room'])): ?><span>اتاق <?php echo teacherDashboardEscape($todayLesson['room']); ?></span><?php endif; ?>
                             </div>
-                            <?php if ($lessonIsNext): ?><span class="teacher-next-label">جلسه پیشِ‌رو</span><?php endif; ?>
+                            <?php if ($lessonIsCurrent): ?><span class="teacher-next-label">در حال برگزاری</span><?php elseif ($lessonIsNext): ?><span class="teacher-next-label">جلسه پیشِ‌رو</span><?php endif; ?>
                         </article>
                     <?php endforeach; ?>
                 </div>
