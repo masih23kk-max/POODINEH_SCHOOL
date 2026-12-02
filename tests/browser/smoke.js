@@ -604,6 +604,21 @@ const assert = require('node:assert/strict');
         assert.match(await classesPage.locator('.classes-message').innerText(), /کلاس با موفقیت ساخته شد/);
         assert.equal(await classesPage.locator('b').count(), 0, 'User markup must not create HTML elements');
         assert.ok((await classesPage.locator('body').innerText()).includes(htmlName), 'Escaped markup should remain visible as text');
+
+        // Student activation must reject a forged CSRF token without changing account state.
+        await classesPage.goto('http://127.0.0.1:8000/admin/students.php', { waitUntil: 'networkidle' });
+        const toggleStudentForm = classesPage.locator('form[action="student_action.php"]').filter({
+          has: classesPage.locator('input[name="action"][value="toggle"]')
+        }).first();
+        assert.equal(await toggleStudentForm.count(), 1, 'Seeded student should have an activation form');
+        await toggleStudentForm.locator('input[name="csrf_token"]').fill('forged-student-action-token');
+        await Promise.all([
+          classesPage.waitForNavigation({ waitUntil: 'networkidle' }),
+          toggleStudentForm.locator('button[type="submit"]').click()
+        ]);
+        assert.match(classesPage.url(), /students\.php\?status=invalid/);
+        assert.match(await classesPage.locator('.student-action.toggle').first().innerText(), /غیرفعال کردن/,
+          'Forged CSRF must not deactivate the seeded active student');
       }
 
       // Smoke-test the real role-specific pages using the seeded isolated database.
