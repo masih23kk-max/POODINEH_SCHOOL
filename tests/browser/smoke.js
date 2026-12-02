@@ -759,6 +759,18 @@ const assert = require('node:assert/strict');
     assert.equal(await quizAfterSecond.locator('a.action').count(), 0, 'Quiz must stop offering attempts after the configured limit of two');
     await examStudentPage.close();
 
+    const resultTeacherPage = await browser.newPage();
+    await resultTeacherPage.goto('http://127.0.0.1:8000/login.php?role=teacher', { waitUntil: 'networkidle' });
+    await resultTeacherPage.locator('input[name="username"]').fill('ci_teacher');
+    await resultTeacherPage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([resultTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), resultTeacherPage.locator('button[type="submit"]').click()]);
+    await resultTeacherPage.goto('http://127.0.0.1:8000/teacher/exams.php', { waitUntil: 'networkidle' });
+    await resultTeacherPage.locator('a.action').filter({ hasText: 'مشاهده نتایج و نمره‌ها' }).first().click();
+    assert.ok((await resultTeacherPage.locator('body').innerText()).includes('CI timed assessment'));
+    assert.ok((await resultTeacherPage.locator('body').innerText()).includes('ci_student'));
+    assert.ok((await resultTeacherPage.locator('body').innerText()).includes('2.00'), 'Teacher should see the final student score');
+    await resultTeacherPage.close();
+
 // Check PHP server output for fatal runtime failures during the browser suite.
     const fs = require('node:fs');
     const phpLog = fs.readFileSync('/tmp/poodineh-php.log', 'utf8');
