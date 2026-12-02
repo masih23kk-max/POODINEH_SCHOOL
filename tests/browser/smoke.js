@@ -679,7 +679,44 @@ const assert = require('node:assert/strict');
     assert.equal(await finalStudentPage.locator('button.submit-button').count(), 0, 'Reviewed homework must remain locked');
     await finalStudentPage.close();
 
-    // Check PHP server output for fatal runtime failures during the browser suite.
+        // Teacher publishes a timed assessment; student completes it and the one-attempt limit is enforced.
+    const examTeacherPage = await browser.newPage();
+    await examTeacherPage.goto('http://127.0.0.1:8000/login.php?role=teacher', { waitUntil: 'networkidle' });
+    await examTeacherPage.locator('input[name="username"]').fill('ci_teacher');
+    await examTeacherPage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([examTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), examTeacherPage.locator('button[type="submit"]').click()]);
+    await examTeacherPage.goto('http://127.0.0.1:8000/teacher/exams.php', { waitUntil: 'networkidle' });
+    await examTeacherPage.locator('input[name="title"]').fill('CI timed assessment');
+    await examTeacherPage.locator('input[name="question"]').fill('پایتخت ایران کدام شهر است؟');
+    await examTeacherPage.locator('input[name="a"]').fill('تهران');
+    await examTeacherPage.locator('input[name="b"]').fill('شیراز');
+    await examTeacherPage.locator('input[name="c"]').fill('تبریز');
+    await examTeacherPage.locator('input[name="d"]').fill('اصفهان');
+    await examTeacherPage.locator('select[name="correct"]').selectOption('a');
+    await examTeacherPage.locator('input[name="opens_at"]').fill('2020-01-01T00:00');
+    await examTeacherPage.locator('input[name="closes_at"]').fill('2099-12-31T23:59');
+    await Promise.all([examTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), examTeacherPage.locator('form button[type="submit"], form button:not([type])').first().click()]);
+    assert.ok((await examTeacherPage.locator('body').innerText()).includes('آزمون با موفقیت منتشر شد.'));
+    await examTeacherPage.close();
+
+    const examStudentPage = await browser.newPage();
+    await examStudentPage.goto('http://127.0.0.1:8000/login.php?role=student', { waitUntil: 'networkidle' });
+    await examStudentPage.locator('input[name="username"]').fill('ci_student');
+    await examStudentPage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([examStudentPage.waitForNavigation({ waitUntil: 'networkidle' }), examStudentPage.locator('button[type="submit"]').click()]);
+    await examStudentPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
+    const assessmentCard = examStudentPage.locator('.card').filter({ hasText: 'CI timed assessment' });
+    await assessmentCard.locator('a.action').click();
+    await examStudentPage.locator('button[name="action"][value="start"]').click();
+    await examStudentPage.locator('.choice input[value="a"]').check();
+    await Promise.all([examStudentPage.waitForNavigation({ waitUntil: 'networkidle' }), examStudentPage.locator('#answerForm button[type="submit"], #answerForm button:not([type])').click()]);
+    assert.ok((await examStudentPage.locator('.panel').innerText()).includes('امتیاز شما'));
+    await examStudentPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
+    const completedAssessment = examStudentPage.locator('.card').filter({ hasText: 'CI timed assessment' });
+    assert.equal(await completedAssessment.locator('a.action').count(), 0, 'One-time exam should not offer another attempt');
+    await examStudentPage.close();
+
+// Check PHP server output for fatal runtime failures during the browser suite.
     const fs = require('node:fs');
     const phpLog = fs.readFileSync('/tmp/poodineh-php.log', 'utf8');
     assert.doesNotMatch(phpLog, /PHP Fatal error|PHP Parse error|Uncaught (?:Error|PDOException)/, 'PHP server must not log fatal runtime errors');
