@@ -246,157 +246,159 @@
                 </section>
 
         <!-- پیش‌نمایش داشبورد -->
-                <section class="dashboard-preview" id="preview">
-        
-              </div>
-        
-        
-                    <div class="dashboard-showcase">
-        
-                        <div class="student-dashboard-preview">
-        
-                            <div class="preview-sidebar">
-                                <div class="preview-logo">🎓 پودینه</div>
-                                <div class="preview-menu active">⌂ داشبورد</div>
-                                <div class="preview-menu">آزمون‌ها</div>
-                                <div class="preview-menu">کلاس‌ها</div>
-                                <div class="preview-menu">پیام‌ها</div>
-                                <div class="preview-menu">گزارش پیشرفت</div>
-                            </div>
-        
-        
-                            <div class="preview-content">
-        
-                                <div class="preview-topbar">
-                                    <h3>داشبورد دانش‌آموز</h3>
-                                    <span>🔔</span>
-                                </div>
-        
-        
-                                <div class="preview-stats">
-        
-                                    <div class="stat-card purple">
-                                        <span>امتیاز کل</span>
-                                        <strong>۸۵۰</strong>
-                                    </div>
-        
-                                    <div class="stat-card mint">
-                                        <span>میانگین نمرات</span>
-                                        <strong>۱۹.۲</strong>
-                                    </div>
-        
-                                    <div class="stat-card peach">
-                                        <span>آزمون‌های انجام‌شده</span>
-                                        <strong>۱۲</strong>
-                                    </div>
-        
-                                </div>
-        
-        
-                                <div class="preview-bottom">
-        
-                                    <div class="progress-card">
-                                        <h3>پیشرفت تحصیلی</h3>
-                                        <div class="progress-circle">
-                                            <span>۷۸٪</span>
-                                        </div>
-                                    </div>
-        
-                                    <div class="next-exam-card">
-                                        <h3>آزمون بعدی</h3>
-                                        <p>ریاضی - فصل سوم</p>
-                                        <span>چهارشنبه ساعت ۱۰:۰۰</span>
-                                    </div>
-        
-                                </div>
-        
-                            </div>
-        
-                        </div>
-        
-        
-                        <div class="admin-dashboard-preview">
-        
-                            <div class="admin-preview-sidebar">
-        
-                                <div class="admin-preview-logo">
-                                    🎓 پودینه
-                                </div>
-        
-                                <div class="admin-preview-user">
-                                    مدیر مدرسه
-                                </div>
-        
-                                <div class="admin-preview-menu active">
-                                    داشبورد مدیریتی
-                                </div>
-        
-                                <div class="admin-preview-menu">
-                                    مدیریت دانش‌آموزان
-                                </div>
-        
-                                <div class="admin-preview-menu">
-                                    مدیریت معلمان
-                                </div>
-        
-                                <div class="admin-preview-menu">
-                                    کلاس‌ها
-                                </div>
-        
-                                <div class="admin-preview-menu">
-                                    آزمون‌ها
-                                </div>
-        
-                            </div>
-        
-        
-                            <div class="admin-preview-content">
-        
-                                <h3>داشبورد مدیریتی</h3>
-        
-                                <div class="admin-stats">
-        
-                                    <div class="admin-stat green">
-                                        <span>دانش‌آموزان</span>
-                                        <strong>۲۴۵</strong>
-                                    </div>
-        
-                                    <div class="admin-stat purple">
-                                        <span>معلمان</span>
-                                        <strong>۱۸</strong>
-                                    </div>
-        
-                                    <div class="admin-stat blue">
-                                        <span>کلاس‌ها</span>
-                                        <strong>۹</strong>
-                                    </div>
-        
-                                    <div class="admin-stat orange">
-                                        <span>آزمون‌ها</span>
-                                        <strong>۳۲</strong>
-                                    </div>
-        
-                                </div>
-        
-        
-                                <div class="admin-chart-placeholder">
-                                    <span>📈</span>
-                                    <p>آمار فعالیت‌های مدرسه</p>
-                                </div>
-        
-                            </div>
-        
-                        </div>
-        
-                    </div>
-        
-                </section>
+                
 
 
 
             </div>
 
         </section>
+
+        <section class="dashboard-preview" id="preview">
+                
+                
+                            <div class="dashboard-showcase">
+                
+                                <div class="student-dashboard-preview">
+                
+                                    <div class="preview-sidebar">
+                                        <div class="preview-logo">🎓 پودینه</div>
+                                        <div class="preview-menu active">⌂ داشبورد</div>
+                                        <div class="preview-menu">آزمون‌ها</div>
+                                        <div class="preview-menu">کلاس‌ها</div>
+                                        <div class="preview-menu">پیام‌ها</div>
+                                        <div class="preview-menu">گزارش پیشرفت</div>
+                                    </div>
+                
+                
+                                    <div class="preview-content">
+                
+                                        <div class="preview-topbar">
+                                            <h3>داشبورد دانش‌آموز</h3>
+                                            <span>🔔</span>
+                                        </div>
+                
+                
+                                        <div class="preview-stats">
+                
+                                            <div class="stat-card purple">
+                                                <span>امتیاز کل</span>
+                                                <strong>۸۵۰</strong>
+                                            </div>
+                
+                                            <div class="stat-card mint">
+                                                <span>میانگین نمرات</span>
+                                                <strong>۱۹.۲</strong>
+                                            </div>
+                
+                                            <div class="stat-card peach">
+                                                <span>آزمون‌های انجام‌شده</span>
+                                                <strong>۱۲</strong>
+                                            </div>
+                
+                                        </div>
+                
+                
+                                        <div class="preview-bottom">
+                
+                                            <div class="progress-card">
+                                                <h3>پیشرفت تحصیلی</h3>
+                                                <div class="progress-circle">
+                                                    <span>۷۸٪</span>
+                                                </div>
+                                            </div>
+                
+                                            <div class="next-exam-card">
+                                                <h3>آزمون بعدی</h3>
+                                                <p>ریاضی - فصل سوم</p>
+                                                <span>چهارشنبه ساعت ۱۰:۰۰</span>
+                                            </div>
+                
+                                        </div>
+                
+                                    </div>
+                
+                                </div>
+                
+                
+                                <div class="admin-dashboard-preview">
+                
+                                    <div class="admin-preview-sidebar">
+                
+                                        <div class="admin-preview-logo">
+                                            🎓 پودینه
+                                        </div>
+                
+                                        <div class="admin-preview-user">
+                                            مدیر مدرسه
+                                        </div>
+                
+                                        <div class="admin-preview-menu active">
+                                            داشبورد مدیریتی
+                                        </div>
+                
+                                        <div class="admin-preview-menu">
+                                            مدیریت دانش‌آموزان
+                                        </div>
+                
+                                        <div class="admin-preview-menu">
+                                            مدیریت معلمان
+                                        </div>
+                
+                                        <div class="admin-preview-menu">
+                                            کلاس‌ها
+                                        </div>
+                
+                                        <div class="admin-preview-menu">
+                                            آزمون‌ها
+                                        </div>
+                
+                                    </div>
+                
+                
+                                    <div class="admin-preview-content">
+                
+                                        <h3>داشبورد مدیریتی</h3>
+                
+                                        <div class="admin-stats">
+                
+                                            <div class="admin-stat green">
+                                                <span>دانش‌آموزان</span>
+                                                <strong>۲۴۵</strong>
+                                            </div>
+                
+                                            <div class="admin-stat purple">
+                                                <span>معلمان</span>
+                                                <strong>۱۸</strong>
+                                            </div>
+                
+                                            <div class="admin-stat blue">
+                                                <span>کلاس‌ها</span>
+                                                <strong>۹</strong>
+                                            </div>
+                
+                                            <div class="admin-stat orange">
+                                                <span>آزمون‌ها</span>
+                                                <strong>۳۲</strong>
+                                            </div>
+                
+                                        </div>
+                
+                
+                                        <div class="admin-chart-placeholder">
+                                            <span>📈</span>
+                                            <p>آمار فعالیت‌های مدرسه</p>
+                                        </div>
+                
+                                    </div>
+                
+                                </div>
+                
+                            </div>
+                
+                        </section>
+
+
 
 
        
