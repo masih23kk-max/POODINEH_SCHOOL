@@ -55,8 +55,10 @@ try {
 try {
     $stmt = $pdo->prepare("
         SELECT COUNT(*)
-        FROM class_schedules
-        WHERE teacher_id = ?
+        FROM class_schedules cs
+        INNER JOIN classes c ON c.id = cs.class_id
+        WHERE cs.teacher_id = ?
+            AND c.is_active = 1
     ");
 
     $stmt->execute(array($userId));
@@ -329,11 +331,10 @@ function teacherDashboardEscape($value)
                 <span>کلاس‌های من</span>
             </a>
 
-            <div class="teacher-nav-link disabled">
+            <a href="schedule.php" class="teacher-nav-link">
                 <span>🗓️</span>
                 <span>برنامه هفتگی</span>
-                <small>به‌زودی</small>
-            </div>
+            </a>
 
             <div class="teacher-nav-link disabled">
                 <span>📝</span>
@@ -631,6 +632,26 @@ function teacherDashboardEscape($value)
 
                     <span class="teacher-feature-action">
                         مشاهده کلاس‌ها ←
+                    </span>
+
+                </a>
+
+                <!-- برنامه هفتگی -->
+
+                <a href="schedule.php" class="teacher-feature-card active">
+
+                    <div class="teacher-feature-icon blue">
+                        🗓️
+                    </div>
+
+                    <h3>برنامه هفتگی</h3>
+
+                    <p>
+                        مشاهده روزها، ساعت‌های تدریس، کلاس‌ها و اتاق هر جلسه
+                    </p>
+
+                    <span class="teacher-feature-action">
+                        مشاهده برنامه ←
                     </span>
 
                 </a>
