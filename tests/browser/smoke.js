@@ -487,6 +487,16 @@ const assert = require('node:assert/strict');
           1,
           'Student sidebar should link to the implemented exams and quizzes page'
         );
+        assert.equal(
+          await loginTestPage.locator('.feature-card[href="exams.php"]').count(),
+          1,
+          'Student dashboard should offer an active exams shortcut'
+        );
+        assert.equal(
+          await loginTestPage.locator('.feature-card[href="messages.php"]').count(),
+          1,
+          'Student dashboard should offer an active school messaging shortcut'
+        );
         await loginTestPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
         assert.equal(await loginTestPage.title(), 'آزمون‌های من | پودینه');
         assert.match(await loginTestPage.locator('h1').innerText(), /آزمون‌ها و کوییزهای من/);
