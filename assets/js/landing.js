@@ -96,6 +96,16 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             syncThemeToggle();
         });
+
+        // Re-sync when another site script or restored theme state changes
+        // the body class, so the control and credential surfaces cannot drift.
+        if ("MutationObserver" in window) {
+            const themeObserver = new MutationObserver(syncThemeToggle);
+            themeObserver.observe(document.body, {
+                attributes: true,
+                attributeFilter: ["class"]
+            });
+        }
     }
 
     /* پارالاکس بسیار ملایم؛ فقط اشاره‌گر دقیق و بدون کاهش حرکت */
