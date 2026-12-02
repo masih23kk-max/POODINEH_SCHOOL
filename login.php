@@ -106,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (int) $user['must_change_password'] === 1 &&
                     in_array(
                         $user['role'],
-                        ['admin', 'teacher', 'student'],
+                        ['admin', 'teacher', 'student', 'parent'],
                         true
                     )
                 ) {
