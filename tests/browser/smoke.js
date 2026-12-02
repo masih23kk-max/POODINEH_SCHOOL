@@ -630,7 +630,7 @@ const assert = require('node:assert/strict');
           classesPage.waitForNavigation({ waitUntil: 'networkidle' }),
           malformedStudentIdForm.locator('button[type="submit"]').click()
         ]);
-        assert.match(classesPage.url(), /students\\.php\\?status=invalid/);
+        assert.match(classesPage.url(), /students\.php\?status=invalid/);
         assert.match(await classesPage.locator('.student-action.toggle').first().innerText(), /غیرفعال کردن/,
           'Array-shaped student ID must not change the seeded active student');
       }
