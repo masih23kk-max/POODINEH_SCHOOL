@@ -4154,3 +4154,116 @@ body.dark-mode .student-dashboard-preview .preview-content h4 {
         padding: 14px;
     }
 }
+
+
+/* ========================================
+   POODINEH - Login layout refinement
+   کارت ورود بزرگ‌تر و چیدمان متعادل نقش‌ها
+   ======================================== */
+
+.login-section {
+    width: min(1120px, 92%);
+    margin: -18px auto 110px;
+}
+
+.login-card {
+    max-width: 860px;
+    padding: 34px 38px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    column-gap: 34px;
+    row-gap: 18px;
+    border-color: rgba(210, 199, 255, 0.72);
+    background:
+        radial-gradient(circle at 8% 10%, rgba(196, 181, 253, 0.18), transparent 34%),
+        rgba(255, 255, 255, 0.78);
+}
+
+.login-card-header {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+}
+
+.role-selection {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    gap: 12px;
+    margin-top: 0;
+}
+
+.role-card {
+    min-height: 92px;
+    border-radius: 22px;
+    font-size: 13px;
+}
+
+.login-form {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    margin-top: 0;
+}
+
+.login-footer {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+    margin-top: 0;
+}
+
+body.dark-mode .login-card {
+    background:
+        radial-gradient(circle at 8% 10%, rgba(169, 154, 255, 0.12), transparent 34%),
+        rgba(28, 26, 42, 0.88);
+    border-color: rgba(169, 154, 255, 0.22);
+}
+
+@media (max-width: 760px) {
+    .login-section {
+        margin: 0 auto 80px;
+    }
+
+    .login-card {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 28px 24px;
+        row-gap: 18px;
+    }
+
+    .login-card-header,
+    .role-selection,
+    .login-form,
+    .login-footer {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .role-selection {
+        margin-top: 0;
+    }
+
+    .login-form {
+        margin-top: 0;
+    }
+
+    .login-footer {
+        text-align: center;
+    }
+}
+
+@media (max-width: 420px) {
+    .role-selection {
+        gap: 9px;
+    }
+
+    .role-card {
+        min-height: 82px;
+        padding: 10px 4px;
+        font-size: 12px;
+    }
+
+    .login-card {
+        padding: 24px 18px;
+    }
+}
