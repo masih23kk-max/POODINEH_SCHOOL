@@ -4,5 +4,6 @@ includes/database.php
 uploads/
 storage/
 *.sql
+!database/schema.sql
 *.log
 *.tmp
