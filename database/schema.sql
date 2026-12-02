@@ -201,4 +201,24 @@ CREATE TABLE IF NOT EXISTS student_parents (
     REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS school_announcements (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  author_id INT UNSIGNED NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  body TEXT NOT NULL,
+  audience_role VARCHAR(20) NOT NULL DEFAULT 'all',
+  class_id INT UNSIGNED DEFAULT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'published',
+  published_at DATETIME DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_announcements_status_published (status, published_at),
+  KEY idx_announcements_audience_class (audience_role, class_id),
+  CONSTRAINT fk_announcements_author FOREIGN KEY (author_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_announcements_class FOREIGN KEY (class_id)
+    REFERENCES classes (id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

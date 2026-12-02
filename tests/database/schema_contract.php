@@ -26,7 +26,8 @@ $contract = [
     'teacher_homework' => ['teacher_id', 'class_id', 'subject_name', 'title', 'description', 'due_at', 'is_active'],
     'student_homework_submissions' => ['homework_id', 'student_id', 'answer_text', 'file_name', 'status', 'teacher_feedback', 'grade', 'submitted_at', 'updated_at'],
     'parents' => ['user_id', 'phone'],
-    'student_parents' => ['parent_id', 'student_id', 'relationship']
+    'student_parents' => ['parent_id', 'student_id', 'relationship'],
+    'school_announcements' => ['author_id', 'title', 'body', 'audience_role', 'class_id', 'status', 'published_at']
 ];
 
 $errors = [];
