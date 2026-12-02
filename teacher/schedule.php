@@ -4,6 +4,7 @@ require_once __DIR__ . '/../includes/auth.php';
 date_default_timezone_set('Asia/Tehran');
 
 $teacherId = (int) $_SESSION['user_id'];
+$todayWeekday = (int) ((date('w') + 1) % 7);
 $days = array(
     0 => 'شنبه',
     1 => 'یکشنبه',
@@ -107,9 +108,9 @@ try {
         <?php else: ?>
             <div class="weekly-grid">
                 <?php foreach ($days as $dayNumber => $dayName): ?>
-                    <section class="day-card">
+                    <section class="day-card<?php echo $dayNumber === $todayWeekday ? ' today' : ''; ?>">
                         <header class="day-header">
-                            <h2><?php echo teacherScheduleEscape($dayName); ?></h2>
+                            <h2><?php echo teacherScheduleEscape($dayName); ?><?php if ($dayNumber === $todayWeekday): ?><span class="today-label">امروز</span><?php endif; ?></h2>
                             <span><?php echo teacherSchedulePersianNumber(count($weeklySchedule[$dayNumber])); ?> جلسه</span>
                         </header>
 
