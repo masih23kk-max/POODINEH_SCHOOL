@@ -32,3 +32,11 @@
 .admin-assessment-error{padding:18px;border:1px solid rgba(255,120,140,.25);border-radius:15px;background:rgba(255,120,140,.08);color:#ffb6c1}
 .admin-assessments footer{margin:20px 4px;color:#918ba9;font-size:12px;line-height:1.8}
 @media(max-width:680px){.assessment-admin-header{align-items:flex-start;flex-direction:column}.admin-assessment-stats{grid-template-columns:1fr}.admin-assessment-stats article{padding:16px 20px}.admin-assessment-stats strong{font-size:26px}}
+
+.assessment-filter{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,.07)}
+.assessment-filter label{display:flex;flex-direction:column;gap:7px;min-width:190px;flex:1;color:#aaa4c8;font-size:12px}
+.assessment-filter input,.assessment-filter select{width:100%;min-height:42px;padding:10px 12px;border:1px solid rgba(169,154,255,.2);border-radius:11px;background:#151321;color:#f4f1ff;font:inherit;outline:none}
+.assessment-filter input:focus,.assessment-filter select:focus{border-color:#a99aff;box-shadow:0 0 0 3px rgba(169,154,255,.1)}
+.assessment-filter button{min-height:42px;padding:0 18px;border:0;border-radius:11px;background:#a99aff;color:#171326;font:inherit;font-weight:600;cursor:pointer}
+.assessment-filter a{padding:10px;color:#b9b3d2;text-decoration:none;font-size:13px}
+@media(max-width:520px){.assessment-filter{align-items:stretch;flex-direction:column}.assessment-filter label{min-width:0}.assessment-filter button{width:100%}}
