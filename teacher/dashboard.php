@@ -1,19 +1,5 @@
-
 <?php
-session_start();
-
-/* بررسی ورود معلم */
-
-if (
-    !isset($_SESSION['user_id']) ||
-    !isset($_SESSION['role']) ||
-    $_SESSION['role'] !== 'teacher'
-) {
-    header('Location: ../login.php?role=teacher');
-    exit;
-}
 $requiredRole = 'teacher';
-
 require_once __DIR__ . '/../includes/auth.php';
 
 $userId = (int) $_SESSION['user_id'];
