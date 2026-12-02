@@ -75,6 +75,7 @@ jobs:
           <?php
           $pdo = new PDO('sqlite:/tmp/poodineh-ci.sqlite');
           $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+          date_default_timezone_set('Asia/Tehran');
           $pdo->exec('PRAGMA foreign_keys = ON');
 
           $schema = [
@@ -244,7 +245,8 @@ jobs:
           $pdo->exec("INSERT INTO classes (id, grade, class_name, is_active) VALUES (201, 7, 'CI-7A', 1), (202, 8, 'CI-8A', 1)");
           $pdo->exec("INSERT INTO students (id, user_id, class_id, student_number, birth_date, gender) VALUES (301, 103, 201, 'CI-001', '2013-01-01', 'unknown'), (302, 110, 202, 'CI-002', '2013-02-01', 'unknown'), (303, 113, 201, 'CI-003', '2013-03-01', 'unknown')");
           $pdo->exec("INSERT INTO student_grades (id, student_id, subject_name, assessment_title, grade, max_grade, term, description) VALUES (401, 301, 'درس آزمایشی', 'ارزشیابی آزمایشی', 18, 20, 'اول', 'داده تست CI')");
-          $pdo->exec("INSERT INTO class_schedules (id, class_id, teacher_id, weekday, start_time, end_time, subject_name, room) VALUES (501, 201, 102, 0, '08:00', '08:45', 'درس آزمایشی', 'CI-7A')");
+          $todayWeekday = (date('w') + 1) % 7;
+          $pdo->exec("INSERT INTO class_schedules (id, class_id, teacher_id, weekday, start_time, end_time, subject_name, room) VALUES (501, 201, 102, 0, '08:00', '08:45', 'درس آزمایشی', 'CI-7A'), (502, 201, 102, " . $todayWeekday . ", '00:00:00', '23:59:59', 'جلسه در حال برگزاری CI', 'CI-7A')");
           $pdo->exec("INSERT INTO teacher_assignments (id, teacher_id, class_id, subject_name) VALUES (601, 102, 201, 'درس آزمایشی')");
           $pdo->exec("INSERT INTO parents (id, user_id, phone) VALUES (701, 104, '0000000000'), (702, 107, '0000000000'), (703, 108, '0000000000')");
           $pdo->exec("INSERT INTO student_parents (id, parent_id, student_id, relationship) VALUES (801, 701, 301, 'والد')");
