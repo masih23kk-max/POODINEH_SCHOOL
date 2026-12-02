@@ -705,6 +705,21 @@ const assert = require('node:assert/strict');
     await examTeacherPage.locator('input[name="closes_at"]').fill('2099-12-31T23:59');
     await Promise.all([examTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), examTeacherPage.locator('form button[type="submit"], form button:not([type])').first().click()]);
     assert.ok((await examTeacherPage.locator('body').innerText()).includes('آزمون با موفقیت منتشر شد.'));
+
+    // A repeatable quiz allows exactly the configured number of attempts.
+    await examTeacherPage.locator('input[name="title"]').fill('CI repeatable quiz');
+    await examTeacherPage.locator('select[name="kind"]').selectOption('quiz');
+    await examTeacherPage.locator('input[name="attempt_limit"]').fill('2');
+    await examTeacherPage.locator('textarea[name="questions[0][text]"]').fill('آب در چند درجه سانتی‌گراد می‌جوشد؟');
+    await examTeacherPage.locator('input[name="questions[0][a]"]').fill('۱۰۰');
+    await examTeacherPage.locator('input[name="questions[0][b]"]').fill('۰');
+    await examTeacherPage.locator('input[name="questions[0][c]"]').fill('۵۰');
+    await examTeacherPage.locator('input[name="questions[0][d]"]').fill('۲۰');
+    await examTeacherPage.locator('select[name="questions[0][correct]"]').selectOption('a');
+    await examTeacherPage.locator('input[name="opens_at"]').fill('2020-01-01T00:00');
+    await examTeacherPage.locator('input[name="closes_at"]').fill('2099-12-31T23:59');
+    await Promise.all([examTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), examTeacherPage.locator('form button[type="submit"], form button:not([type])').first().click()]);
+    assert.ok((await examTeacherPage.locator('body').innerText()).includes('آزمون با موفقیت منتشر شد.'));
     await examTeacherPage.close();
 
     const examStudentPage = await browser.newPage();
@@ -723,6 +738,25 @@ const assert = require('node:assert/strict');
     await examStudentPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
     const completedAssessment = examStudentPage.locator('.card').filter({ hasText: 'CI timed assessment' });
     assert.equal(await completedAssessment.locator('a.action').count(), 0, 'One-time exam should not offer another attempt');
+
+    await examStudentPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
+    const quizCard = examStudentPage.locator('.card').filter({ hasText: 'CI repeatable quiz' });
+    await quizCard.locator('a.action').click();
+    await examStudentPage.locator('button[name="action"][value="start"]').click();
+    await examStudentPage.locator('.choice input[value="a"]').check();
+    await Promise.all([examStudentPage.waitForNavigation({ waitUntil: 'networkidle' }), examStudentPage.locator('#answerForm button[type="submit"], #answerForm button:not([type])').click()]);
+    assert.ok((await examStudentPage.locator('.panel').innerText()).includes('امتیاز شما: 1'));
+
+    await examStudentPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
+    const quizAfterFirst = examStudentPage.locator('.card').filter({ hasText: 'CI repeatable quiz' });
+    assert.equal(await quizAfterFirst.locator('a.action').count(), 1, 'Quiz should allow a second attempt after the first is submitted');
+    await quizAfterFirst.locator('a.action').click();
+    await examStudentPage.locator('button[name="action"][value="start"]').click();
+    await examStudentPage.locator('.choice input[value="b"]').check();
+    await Promise.all([examStudentPage.waitForNavigation({ waitUntil: 'networkidle' }), examStudentPage.locator('#answerForm button[type="submit"], #answerForm button:not([type])').click()]);
+    await examStudentPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
+    const quizAfterSecond = examStudentPage.locator('.card').filter({ hasText: 'CI repeatable quiz' });
+    assert.equal(await quizAfterSecond.locator('a.action').count(), 0, 'Quiz must stop offering attempts after the configured limit of two');
     await examStudentPage.close();
 
 // Check PHP server output for fatal runtime failures during the browser suite.
