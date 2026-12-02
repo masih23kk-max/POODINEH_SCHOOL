@@ -33,6 +33,9 @@ jobs:
       - name: Validate tracked MySQL schema contract
         run: php tests/database/schema_contract.php
 
+      - name: Validate Apache access-control rules
+        run: php tests/security/apache_hardening_contract.php
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
