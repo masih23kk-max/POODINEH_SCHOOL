@@ -83,6 +83,11 @@ if (
 
 $finfo = finfo_open(FILEINFO_MIME_TYPE);
 
+if ($finfo === false) {
+    http_response_code(500);
+    exit('بررسی نوع تصویر امکان‌پذیر نیست');
+}
+
 $mimeType = finfo_file($finfo, $filePath);
 
 finfo_close($finfo);
@@ -93,7 +98,7 @@ $allowedMimeTypes = [
     'image/webp'
 ];
 
-if (!in_array($mimeType, $allowedMimeTypes, true)) {
+if ($mimeType === false || !in_array($mimeType, $allowedMimeTypes, true)) {
     http_response_code(403);
     exit('نوع فایل مجاز نیست');
 }
