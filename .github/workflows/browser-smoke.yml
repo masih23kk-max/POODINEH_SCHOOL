@@ -36,6 +36,9 @@ jobs:
       - name: Validate assessment datetime inputs
         run: php tests/security/assessment_datetime_contract.php
 
+      - name: Validate login rate limit
+        run: php tests/security/login_rate_limit_contract.php
+
       - name: Validate Apache access-control rules
         run: php tests/security/apache_hardening_contract.php
 
@@ -81,6 +84,7 @@ jobs:
           $pdo->exec('PRAGMA foreign_keys = ON');
 
           $schema = [
+              "CREATE TABLE login_attempts (id INTEGER PRIMARY KEY AUTOINCREMENT, attempt_key CHAR(64) NOT NULL, attempted_at TEXT NOT NULL)",
               "CREATE TABLE users (
                   id INTEGER PRIMARY KEY,
                   username TEXT UNIQUE NOT NULL,
@@ -356,6 +360,9 @@ jobs:
 
       - name: Validate assessment datetime inputs on PHP 7.4
         run: php tests/security/assessment_datetime_contract.php
+
+      - name: Validate login rate limit on PHP 7.4
+        run: php tests/security/login_rate_limit_contract.php
   mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10

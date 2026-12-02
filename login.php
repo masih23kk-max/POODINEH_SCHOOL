@@ -8,6 +8,7 @@ if (empty($_SESSION['login_csrf']) || !is_string($_SESSION['login_csrf'])) {
 }
 
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/login_rate_limit.php';
 
 $roles = [
     'student'   => 'دانش‌آموز',
@@ -64,6 +65,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
 
+        $loginAttemptKey = poodinehLoginRateLimitKey($username, isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '');
+
+        if (poodinehLoginIsLimited($pdo, $loginAttemptKey, 10, 900)) {
+            $errorMessage = 'تلاش‌های ورود بیش از حد بوده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.';
+        } else {
+
         try {
 
             $stmt = $pdo->prepare("
@@ -95,13 +102,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $errorMessage =
                     'نام کاربری، رمز عبور یا نقش اشتباه است.';
+                poodinehLoginRecordFailure($pdo, $loginAttemptKey);
 
             } elseif ((int) $user['is_active'] !== 1) {
 
                 $errorMessage =
                     'حساب کاربری شما غیرفعال است.';
+                poodinehLoginRecordFailure($pdo, $loginAttemptKey);
 
             } else {
+
+                poodinehLoginClearFailures($pdo, $loginAttemptKey);
 
                 /* ایجاد نشست امن جدید */
                 session_regenerate_id(true);
@@ -161,6 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $errorMessage =
                 'خطا در بررسی حساب کاربری. اتصال دیتابیس را بررسی کنید.';
+        }
         }
     }
 }

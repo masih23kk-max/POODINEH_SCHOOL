@@ -15,6 +15,7 @@ if ($schema === false) {
 
 $contract = [
     'users' => ['username', 'password_hash', 'full_name', 'role', 'is_active', 'must_change_password'],
+    'login_attempts' => ['attempt_key', 'attempted_at'],
     'classes' => ['grade', 'class_name', 'is_active'],
     'students' => ['user_id', 'class_id', 'student_number', 'birth_date', 'gender'],
     'student_grades' => ['student_id', 'subject_name', 'assessment_title', 'grade', 'max_grade', 'term', 'description'],
