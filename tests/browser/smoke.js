@@ -62,10 +62,48 @@ const assert = require('node:assert/strict');
       await loginPage.locator('input[name="password"][required]').waitFor();
       await loginPage.locator('form.login-form[method="post"]').waitFor();
     }
-
     await loginPage.close();
+
+    const protectedPages = {
+      admin: 'admin/dashboard.php',
+      teacher: 'teacher/dashboard.php',
+      student: 'student/dashboard.php',
+      parent: 'parent/dashboard.php'
+    };
+
+    // Anonymous visitors must be redirected to the matching role login.
+    const anonymousPage = await browser.newPage();
+    for (const [role, path] of Object.entries(protectedPages)) {
+      await anonymousPage.goto(`http://127.0.0.1:8000/${path}`, { waitUntil: 'networkidle' });
+      assert.match(
+        anonymousPage.url(),
+        new RegExp(`login\\.php\\?role=${role}$`),
+        `Anonymous access to ${role} dashboard should redirect to its login page`
+      );
+    }
+    await anonymousPage.close();
+
+    // A session with a different role must not open the protected dashboard.
+    const mismatchedSessions = {
+      admin: 'student',
+      teacher: 'student',
+      student: 'admin',
+      parent: 'admin'
+    };
+    for (const [requiredRole, wrongRole] of Object.entries(mismatchedSessions)) {
+      const rolePage = await browser.newPage();
+      await rolePage.goto(`http://127.0.0.1:8000/__ci_session.php?role=${wrongRole}`, { waitUntil: 'networkidle' });
+      await rolePage.goto(`http://127.0.0.1:8000/${protectedPages[requiredRole]}`, { waitUntil: 'networkidle' });
+      assert.match(
+        rolePage.url(),
+        new RegExp(`login\\.php\\?role=${requiredRole}$`),
+        `A ${wrongRole} session must be redirected away from the ${requiredRole} dashboard`
+      );
+      await rolePage.close();
+    }
+
     assert.deepEqual(errors, [], 'No uncaught JavaScript errors should occur');
-    console.log('Browser smoke tests passed: desktop + mobile + four role login pages');
+    console.log('Browser smoke tests passed: homepage, mobile, role login pages, anonymous and wrong-role access');
   } finally {
     await browser.close();
   }
