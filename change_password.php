@@ -1,6 +1,7 @@
 
 <?php
-session_start();
+require_once __DIR__ . '/includes/session.php';
+poodineh_start_session();
 date_default_timezone_set('Asia/Tehran');
 
 require_once __DIR__ . '/config/database.php';
