@@ -12,7 +12,7 @@ if (!$user
     || $user['role'] !== 'admin'
     || (int) $user['is_active'] !== 1
     || (int) $user['must_change_password'] !== 1
-    || !password_verify('TestPass123!', $user['password_hash'])) {
+    || !password_verify('CI_bootstrap_local_only', $user['password_hash'])) {
     fwrite(STDERR, "Initial administrator CLI setup did not create the expected protected account.\n");
     exit(1);
 }
