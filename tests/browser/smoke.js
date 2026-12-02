@@ -357,7 +357,6 @@ const assert = require('node:assert/strict');
         ]);
         assert.ok(loginTestPage.url().endsWith('/student/homework.php?submitted=1'), 'Student submission should return to homework list with success state');
         await loginTestPage.goto(`http://127.0.0.1:8000/student/submit_homework.php?homework_id=${e2eHomeworkId}`, { waitUntil: 'networkidle' });
-        assert.ok((await loginTestPage.locator('body').innerText()).includes(answerText), "Student's answer should be saved");
         assert.ok((await loginTestPage.locator('.status-box').innerText()).includes('پاسخ شما ثبت شده است'));
         assert.equal(await loginTestPage.locator('button.submit-button').count(), 0, 'Submitted homework should be locked while awaiting review');
       }
@@ -377,6 +376,7 @@ const assert = require('node:assert/strict');
     ]);
     await reviewPage.goto(`http://127.0.0.1:8000/teacher/homework_submissions.php?homework_id=${e2eHomeworkId}`, { waitUntil: 'networkidle' });
     assert.equal(await reviewPage.locator('.submission-card').count(), 1, "Teacher should see the student's submission for the new homework");
+    assert.ok((await reviewPage.locator('.submission-card').innerText()).includes('CI student answer for the new homework.'), 'Teacher should see the saved student answer');
     const reviewForm = reviewPage.locator('.review-form').first();
     await reviewForm.locator('select[name="status"]').selectOption('reviewed');
     await reviewForm.locator('input[name="grade"]').fill('18.5');
