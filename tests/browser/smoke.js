@@ -480,6 +480,25 @@ const assert = require('node:assert/strict');
         (await loginTestPage.locator('body').innerText()).includes(account.fullName),
         `The ${role} dashboard should show the authenticated account name`
       );
+
+      if (role === 'teacher') {
+        assert.equal(
+          await loginTestPage.locator('.teacher-navigation a[href="exams.php"]').count(),
+          1,
+          'Teacher sidebar should expose the working assessments page'
+        );
+        const assessmentCards = loginTestPage.locator('.teacher-feature-card[href="exams.php"]');
+        assert.equal(await assessmentCards.count(), 2, 'Teacher dashboard should show working assessment shortcuts');
+        assert.ok(
+          !(await assessmentCards.first().innerText()).includes('به‌زودی'),
+          'A working assessment shortcut must not be labeled coming soon'
+        );
+        assert.equal(
+          await loginTestPage.locator('.teacher-stat-link[href="homework_submissions.php"]').count(),
+          1,
+          'Teacher dashboard should link the pending-review metric to submissions'
+        );
+      }
       // Check dashboard layout at phone, tablet, and desktop widths.
       for (const viewport of [
         { name: 'mobile', width: 390, height: 844 },
