@@ -1,17 +1,7 @@
 <?php
-session_start();
-
+$requiredRole = 'student';
+require_once __DIR__ . '/../includes/auth.php';
 date_default_timezone_set('Asia/Tehran');
-
-if (
-    !isset($_SESSION['user_id']) ||
-    !isset($_SESSION['role']) ||
-    $_SESSION['role'] !== 'student'
-) {
-    http_response_code(403);
-    exit('دسترسی غیرمجاز');
-}
-
 require_once __DIR__ . '/../config/database.php';
 
 $userId = (int) $_SESSION['user_id'];
