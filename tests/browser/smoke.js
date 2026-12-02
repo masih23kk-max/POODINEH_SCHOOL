@@ -766,12 +766,23 @@ const assert = require('node:assert/strict');
     await Promise.all([resultTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), resultTeacherPage.locator('button[type="submit"]').click()]);
     await resultTeacherPage.goto('http://127.0.0.1:8000/teacher/exams.php', { waitUntil: 'networkidle' });
     const timedExamTeacherCard = resultTeacherPage.locator('.card').filter({ hasText: 'CI timed assessment' });
+    const assessmentResultsHref = await timedExamTeacherCard.locator('a.action').getAttribute('href');
     await timedExamTeacherCard.locator('a.action').click();
     const resultPageText = await resultTeacherPage.locator('body').innerText();
     assert.ok(resultPageText.includes('CI timed assessment'));
     assert.ok(resultPageText.includes('CI دانش‌آموز آزمایشی'), 'Teacher results should identify the student');
     assert.ok(resultPageText.includes('2.00'), 'Teacher should see the final student score');
     await resultTeacherPage.close();
+
+    const unauthorizedTeacherPage = await browser.newPage();
+    await unauthorizedTeacherPage.goto('http://127.0.0.1:8000/login.php?role=teacher', { waitUntil: 'networkidle' });
+    await unauthorizedTeacherPage.locator('input[name="username"]').fill('ci_other_teacher');
+    await unauthorizedTeacherPage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([unauthorizedTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), unauthorizedTeacherPage.locator('button[type="submit"]').click()]);
+    const unauthorizedResultsResponse = await unauthorizedTeacherPage.goto('http://127.0.0.1:8000/teacher/' + assessmentResultsHref, { waitUntil: 'networkidle' });
+    assert.equal(unauthorizedResultsResponse.status(), 404, 'A different teacher must not access another teacher’s assessment results');
+    assert.ok((await unauthorizedTeacherPage.locator('body').innerText()).includes('آزمون پیدا نشد یا دسترسی ندارید.'));
+    await unauthorizedTeacherPage.close();
 
 // Check PHP server output for fatal runtime failures during the browser suite.
     const fs = require('node:fs');
