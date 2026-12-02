@@ -279,6 +279,21 @@ CREATE TABLE IF NOT EXISTS assessment_attempts (
     REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS assessment_attempt_answers (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  attempt_id INT UNSIGNED NOT NULL,
+  question_id INT UNSIGNED NOT NULL,
+  selected_option CHAR(1) DEFAULT NULL,
+  is_correct TINYINT(1) NOT NULL DEFAULT 0,
+  awarded_points DECIMAL(8,2) NOT NULL DEFAULT 0.00,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_attempt_question_answer (attempt_id, question_id),
+  KEY idx_attempt_answer_question (question_id),
+  CONSTRAINT fk_attempt_answer_attempt FOREIGN KEY (attempt_id)
+    REFERENCES assessment_attempts (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_attempt_answer_question FOREIGN KEY (question_id)
+    REFERENCES assessment_questions (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS school_conversations (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
