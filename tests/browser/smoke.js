@@ -265,11 +265,18 @@ const assert = require('node:assert/strict');
     await forcedParentPasswordPage.locator('input[name="current_password"]').fill('TestPass123!');
     await forcedParentPasswordPage.locator('input[name="new_password"]').fill('ParentNewPass123!');
     await forcedParentPasswordPage.locator('input[name="confirm_password"]').fill('ParentNewPass123!');
+    const sessionCookieBeforePasswordChange = (await forcedParentPasswordPage.context().cookies())
+      .find(cookie => cookie.name === 'PHPSESSID');
+    assert.ok(sessionCookieBeforePasswordChange, 'Authenticated browser should have a PHP session cookie');
     await Promise.all([
       forcedParentPasswordPage.waitForNavigation({ waitUntil: 'networkidle' }),
       forcedParentPasswordPage.locator('.password-submit').click()
     ]);
     assert.match(await forcedParentPasswordPage.locator('.password-success').innerText(), /با موفقیت تغییر کرد/, 'Parent password change should be saved');
+    const sessionCookieAfterPasswordChange = (await forcedParentPasswordPage.context().cookies())
+      .find(cookie => cookie.name === 'PHPSESSID');
+    assert.ok(sessionCookieAfterPasswordChange, 'Session cookie should remain after a successful password change');
+    assert.notEqual(sessionCookieAfterPasswordChange.value, sessionCookieBeforePasswordChange.value, 'Password change must regenerate the session identifier');
     await forcedParentPasswordPage.goto('http://127.0.0.1:8000/parent/dashboard.php', { waitUntil: 'networkidle' });
     assert.ok(forcedParentPasswordPage.url().endsWith('/parent/dashboard.php'), 'Parent should enter the dashboard after changing the required password');
     assert.ok((await forcedParentPasswordPage.locator('body').innerText()).includes('CI والد تغییر رمز'), 'Parent dashboard should show the correct account');
