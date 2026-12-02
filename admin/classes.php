@@ -25,11 +25,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
 
-        $grade = isset($_POST['grade'])
+        $grade = isset($_POST['grade']) && is_scalar($_POST['grade'])
             ? (int) $_POST['grade']
             : 0;
 
-        $className = isset($_POST['class_name'])
+        $className = isset($_POST['class_name']) && is_string($_POST['class_name'])
             ? trim($_POST['class_name'])
             : '';
 
