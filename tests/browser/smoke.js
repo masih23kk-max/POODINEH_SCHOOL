@@ -58,6 +58,14 @@ const assert = require('node:assert/strict');
       const loginInputBackground = await page.locator('#username').evaluate(element => getComputedStyle(element).backgroundColor);
       assert.match(loginInputBackground, /255,\s*255,\s*255/, 'Login fields should remain bright and readable');
 
+      if (viewport.name === 'desktop') {
+        await page.mouse.move(20, 20);
+        const wrapperTransform = await page.locator('.hero-illustration').evaluate(element => element.style.transform);
+        assert.match(wrapperTransform, /translate3d/, 'Fine-pointer parallax should move the illustration wrapper');
+        assert.equal(await page.locator('.hero-image').evaluate(image => image.style.transform), '', 'Parallax must not overwrite the hero image floating animation');
+        await page.mouse.move(1440, 1000);
+      }
+
       const brokenImages = await page.locator('img').evaluateAll(images =>
         images.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.getAttribute('src'))
       );
@@ -83,6 +91,19 @@ const assert = require('node:assert/strict');
       await page.screenshot({ path: `test-results/poodineh-${viewport.name}.png`, fullPage: true });
       await page.close();
     }
+
+    // Reduced-motion users should see content immediately and receive no parallax movement.
+    const reducedMotionPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    await reducedMotionPage.emulateMedia({ reducedMotion: 'reduce' });
+    await reducedMotionPage.goto('http://127.0.0.1:8000/index.php', { waitUntil: 'networkidle' });
+    await reducedMotionPage.mouse.move(1200, 420);
+    assert.equal(await reducedMotionPage.locator('.hero-illustration').evaluate(element => element.style.transform), '', 'Reduced motion must disable hero parallax');
+    const reducedFeatureStates = await reducedMotionPage.locator('.feature-card').evaluateAll(cards => cards.map(card => ({
+      visible: card.classList.contains('is-visible'),
+      reveal: card.classList.contains('reveal')
+    })));
+    assert.ok(reducedFeatureStates.every(state => state.visible && !state.reveal), 'Reduced motion should reveal feature content without entrance animation');
+    await reducedMotionPage.close();
 
     const roleTitles = {
       student: 'دانش‌آموز',
