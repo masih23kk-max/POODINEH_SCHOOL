@@ -55,3 +55,18 @@ footer{padding:28px 0 8px;color:#77728f;text-align:center;font-size:12px}
     font-size: 11px;
     vertical-align: middle;
 }
+
+.lesson-card.current {
+    border-color: rgba(125,224,192,0.52);
+    background: linear-gradient(135deg, rgba(125,224,192,0.09), #151321 72%);
+    box-shadow: inset -3px 0 0 #7de0c0;
+}
+.lesson-current-label {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    background: rgba(125,224,192,0.12);
+    color: #7de0c0;
+    font-size: 11px;
+}
