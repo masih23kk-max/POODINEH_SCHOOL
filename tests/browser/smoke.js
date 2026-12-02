@@ -821,6 +821,7 @@ const assert = require('node:assert/strict');
     await msgTeacher.goto('http://127.0.0.1:8000/teacher/messages.php', { waitUntil: 'networkidle' });
     await msgTeacher.locator('.messages-conversation').filter({ hasText: 'CI دانش‌آموز آزمایشی' }).first().click();
     assert.ok((await msgTeacher.locator('.messages-feed').innerText()).includes('CI edited direct message'));
+    assert.equal(await msgTeacher.locator('.message-card.theirs details.message-edit').count(), 0, 'Recipients must not receive edit controls for another sender’s messages');
     await msgTeacher.locator('.messages-send-form textarea[name="body"]').fill('CI private reply');
     await Promise.all([msgTeacher.waitForNavigation({ waitUntil: 'networkidle' }), msgTeacher.locator('.messages-send-form button[type="submit"]').click()]);
     await msgStudent.goto('http://127.0.0.1:8000/student/messages.php', { waitUntil: 'networkidle' });
@@ -828,6 +829,9 @@ const assert = require('node:assert/strict');
     assert.ok((await directReplyConversation.innerText()).includes('پیام جدید'), 'Unread direct reply should be marked in the conversation list');
     await directReplyConversation.click();
     assert.ok((await msgStudent.locator('.messages-feed').innerText()).includes('CI private reply'));
+    await msgStudent.goto('http://127.0.0.1:8000/student/messages.php', { waitUntil: 'networkidle' });
+    const directReadConversation = msgStudent.locator('.messages-conversation').filter({ hasText: 'CI معلم آزمایشی' }).first();
+    assert.ok(!(await directReadConversation.innerText()).includes('پیام جدید'), 'Opening a direct conversation should clear its unread indicator');
 
     await msgTeacher.goto('http://127.0.0.1:8000/teacher/messages.php', { waitUntil: 'networkidle' });
     await msgTeacher.locator('form').nth(1).locator('select[name="class_id"]').selectOption('201');
