@@ -2,3 +2,5 @@
 .question-builder-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0 12px}.question-builder-head h3{margin:0}.question-builder-head button,.remove-question{border:1px solid rgba(169,154,255,.25);background:rgba(169,154,255,.1);color:#c5baff;border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit}.question-card{padding:16px;border:1px solid #373149;border-radius:16px;background:#171523;margin:14px 0}.question-card-head{display:flex;justify-content:space-between;align-items:center;color:#a99aff;margin-bottom:12px}.remove-question{color:#ffb17d;padding:7px 10px}.remove-question:disabled{opacity:.35;cursor:not-allowed}
 
 .results-table-wrap{overflow-x:auto;margin-top:18px}.results-table{width:100%;border-collapse:collapse;min-width:650px}.results-table th,.results-table td{padding:13px 12px;text-align:right;border-bottom:1px solid #39334f}.results-table th{color:#a99aff;background:#171523}.results-table td{color:#e6e1f6}.results-table tr:hover td{background:#242136}
+
+.results-actions{display:flex;justify-content:flex-start;margin:14px 0}.results-actions .action{background:linear-gradient(135deg,#7de0c0,#82c9ff)}

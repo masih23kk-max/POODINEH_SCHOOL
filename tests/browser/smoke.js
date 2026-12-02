@@ -772,6 +772,14 @@ const assert = require('node:assert/strict');
     assert.ok(resultPageText.includes('CI timed assessment'));
     assert.ok(resultPageText.includes('CI دانش‌آموز آزمایشی'), 'Teacher results should identify the student');
     assert.ok(resultPageText.includes('2.00'), 'Teacher should see the final student score');
+    assert.ok(resultPageText.includes('میانگین نمره'));
+    const csvAssessmentId = new URL(assessmentResultsHref, 'http://127.0.0.1:8000/teacher/').searchParams.get('id');
+    const csvResponse = await resultTeacherPage.request.get('http://127.0.0.1:8000/teacher/assessment_results.php?id=' + csvAssessmentId + '&export=csv');
+    assert.equal(csvResponse.status(), 200, 'Teacher should be able to export their assessment report');
+    assert.match(csvResponse.headers()['content-type'], /text\\/csv/);
+    const csvBody = await csvResponse.text();
+    assert.ok(csvBody.includes('CI دانش‌آموز آزمایشی'));
+    assert.ok(csvBody.includes('2.00'));
     await resultTeacherPage.close();
 
     const unauthorizedTeacherPage = await browser.newPage();
@@ -782,6 +790,8 @@ const assert = require('node:assert/strict');
     const unauthorizedResultsResponse = await unauthorizedTeacherPage.goto('http://127.0.0.1:8000/teacher/' + assessmentResultsHref, { waitUntil: 'networkidle' });
     assert.equal(unauthorizedResultsResponse.status(), 404, 'A different teacher must not access another teacher’s assessment results');
     assert.ok((await unauthorizedTeacherPage.locator('body').innerText()).includes('آزمون پیدا نشد یا دسترسی ندارید.'));
+    const unauthorizedCsvResponse = await unauthorizedTeacherPage.request.get('http://127.0.0.1:8000/teacher/assessment_results.php?id=' + csvAssessmentId + '&export=csv');
+    assert.equal(unauthorizedCsvResponse.status(), 404, 'CSV export must enforce the same teacher ownership check');
     await unauthorizedTeacherPage.close();
 
 // Check PHP server output for fatal runtime failures during the browser suite.
