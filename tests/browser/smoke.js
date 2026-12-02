@@ -376,7 +376,7 @@ const assert = require('node:assert/strict');
       reviewPage.locator('button[type="submit"]').click()
     ]);
     await reviewPage.goto(`http://127.0.0.1:8000/teacher/homework_submissions.php?homework_id=${e2eHomeworkId}`, { waitUntil: 'networkidle' });
-    assert.equal(await reviewPage.locator('.submission-card').count(), 1, 'Teacher should see the student's submission for the new homework');
+    assert.equal(await reviewPage.locator('.submission-card').count(), 1, "Teacher should see the student's submission for the new homework");
     const reviewForm = reviewPage.locator('.review-form').first();
     await reviewForm.locator('select[name="status"]').selectOption('reviewed');
     await reviewForm.locator('input[name="grade"]').fill('18.5');
