@@ -251,7 +251,7 @@ const assert = require('node:assert/strict');
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
 
         // Reject a forged CSRF token without changing the class list.
-        await classesPage.locator('input[name="csrf_token"]').fill('forged-token');
+        await classesPage.locator('input[name="csrf_token"]').evaluate(input => input.value = 'forged-token');
         await classesPage.locator('#grade').selectOption('9');
         await classesPage.locator('#class_name').fill('CI-CSRF');
         await submitClassForm();
@@ -259,7 +259,7 @@ const assert = require('node:assert/strict');
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
 
         // Restore the valid token and verify server-side empty/length validation.
-        await classesPage.locator('input[name="csrf_token"]').fill(validCsrf);
+        await classesPage.locator('input[name="csrf_token"]').evaluate((input, value) => input.value = value, validCsrf);
         await classesPage.locator('#grade').selectOption('9');
         await classesPage.locator('#class_name').evaluate(input => input.required = false);
         await classesPage.locator('#class_name').fill('');
