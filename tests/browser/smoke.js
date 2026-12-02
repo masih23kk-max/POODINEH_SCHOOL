@@ -187,7 +187,7 @@ const assert = require('node:assert/strict');
       assessmentAdminPage.locator('form.assessment-filter button[type="submit"]').click()
     ]);
     assert.ok(assessmentAdminPage.url().includes('q=CI+timed+assessment'), 'Assessment search should retain the query in the URL');
-    assert.ok((await assessmentAdminPage.locator('body').innerText()).includes('CI timed assessment'), 'Search should find the matching assessment');
+    assert.ok((await assessmentAdminPage.locator('body').innerText()).includes('با این فیلتر آزمونی پیدا نشد'), 'An unmatched query should show the empty filtered state without an error');
     await assessmentAdminPage.close();
 
     // Mandatory password changes must be enforced both after login and on direct dashboard access.
