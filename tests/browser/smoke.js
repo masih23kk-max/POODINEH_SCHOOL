@@ -882,7 +882,7 @@ const assert = require('node:assert/strict');
     await notificationParent.locator('input[name="password"]').fill('TestPass123!');
     await Promise.all([notificationParent.waitForNavigation({ waitUntil: 'networkidle' }), notificationParent.locator('button[type="submit"]').click()]);
     await notificationParent.goto('http://127.0.0.1:8000/parent/notifications.php', { waitUntil: 'networkidle' });
-    assert.ok((await notificationParent.locator('body').innerText()).includes('CI class notification'), 'Linked parent should receive the child's class notification');
+    assert.ok((await notificationParent.locator('body').innerText()).includes('CI class notification'), 'Linked parent should receive the class notification for their child');
     await notificationParent.close();
 
     // Teacher can target a notification to students of an assigned class only.
