@@ -774,6 +774,12 @@ const assert = require('node:assert/strict');
     await assessmentSearchPage.locator('form.assessment-filter select[name="status"]').selectOption('published');
     await Promise.all([assessmentSearchPage.waitForNavigation({ waitUntil: 'networkidle' }), assessmentSearchPage.locator('form.assessment-filter button[type="submit"]').click()]);
     assert.ok((await assessmentSearchPage.locator('body').innerText()).includes('CI timed assessment'), 'Admin should find the newly published assessment using search and status filter');
+    await assessmentSearchPage.locator('form.assessment-filter input[name="q"]').fill('');
+    await assessmentSearchPage.locator('form.assessment-filter select[name="kind"]').selectOption('quiz');
+    await Promise.all([assessmentSearchPage.waitForNavigation({ waitUntil: 'networkidle' }), assessmentSearchPage.locator('form.assessment-filter button[type="submit"]').click()]);
+    const quizFilteredBody = await assessmentSearchPage.locator('body').innerText();
+    assert.ok(quizFilteredBody.includes('CI repeatable quiz'), 'Admin kind filter should include published quizzes');
+    assert.ok(!quizFilteredBody.includes('CI timed assessment'), 'Admin kind filter should exclude exams when quiz is selected');
     await assessmentSearchPage.close();
 
     const examStudentPage = await browser.newPage();
