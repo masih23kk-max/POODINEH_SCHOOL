@@ -508,6 +508,20 @@ const assert = require('node:assert/strict');
           'امروز',
           'Current weekday should have a Persian today label'
         );
+        assert.equal(
+          await loginTestPage.locator('.lesson-card.current').count(),
+          1,
+          'Seeded all-day lesson on today should be marked as current'
+        );
+        assert.equal(
+          await loginTestPage.locator('.lesson-card.current .lesson-current-label').innerText(),
+          'در حال برگزاری',
+          'Current lesson should have a clear Persian status label'
+        );
+        assert.ok(
+          (await loginTestPage.locator('.lesson-card.current').innerText()).includes('جلسه در حال برگزاری CI'),
+          'The deterministic current-lesson fixture should be the highlighted lesson'
+        );
         assert.ok(
           await loginTestPage.locator('.lesson-card.current, .lesson-card.next').count() <= 1,
           'Weekly timetable should highlight at most one current or upcoming lesson'
