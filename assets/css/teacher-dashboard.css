@@ -544,3 +544,100 @@
     outline: 2px solid #a99aff;
     outline-offset: 3px;
 }
+
+/* Today's teacher timetable */
+.teacher-today-section {
+    padding: 24px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(41,36,63,0.82), rgba(28,26,42,0.96));
+    border: 1px solid rgba(130,201,255,0.16);
+}
+.teacher-today-section .teacher-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+.teacher-today-all {
+    color: #82c9ff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.teacher-today-all:focus-visible {
+    outline: 2px solid #82c9ff;
+    outline-offset: 4px;
+    border-radius: 5px;
+}
+.teacher-today-list {
+    display: grid;
+    gap: 12px;
+}
+.teacher-today-lesson {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 18px;
+    background: rgba(17,16,27,0.62);
+    border: 1px solid rgba(169,154,255,0.12);
+    border-radius: 15px;
+}
+.teacher-today-lesson.next {
+    border-color: rgba(125,224,192,0.38);
+    box-shadow: inset -3px 0 0 #7de0c0;
+}
+.teacher-today-time {
+    min-width: 92px;
+    display: grid;
+    gap: 5px;
+    color: #aaa5c3;
+    font-size: 12px;
+}
+.teacher-today-time strong {
+    color: #7de0c0;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+}
+.teacher-today-info {
+    min-width: 0;
+    flex: 1;
+}
+.teacher-today-info h3 {
+    margin: 0 0 7px;
+    color: #f4f1ff;
+    font-size: 15px;
+}
+.teacher-today-info p,
+.teacher-today-info > span {
+    margin: 0;
+    color: #aaa5c3;
+    font-size: 12px;
+    line-height: 1.8;
+}
+.teacher-next-label {
+    padding: 7px 10px;
+    border-radius: 20px;
+    background: rgba(125,224,192,0.1);
+    color: #7de0c0;
+    font-size: 11px;
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    .teacher-today-section {
+        padding: 18px;
+    }
+    .teacher-today-section .teacher-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .teacher-today-lesson {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px;
+    }
+    .teacher-next-label {
+        margin-right: 0;
+    }
+}
