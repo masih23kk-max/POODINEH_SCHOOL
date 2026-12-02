@@ -419,41 +419,41 @@ try {
 
                     </a>
 
-                    <div class="feature-card feature-disabled">
+                    <a href="exams.php" class="feature-card">
 
                         <div class="feature-icon blue-icon">
                             🧠
                         </div>
 
-                        <h3>آزمون‌ها</h3>
+                        <h3>آزمون‌ها و کوییزها</h3>
 
                         <p>
-                            شرکت در آزمون‌های مدرسه
+                            شرکت در آزمون‌های منتشرشده‌ی مدرسه
                         </p>
 
-                        <span class="coming-soon">
-                            به‌زودی
+                        <span class="feature-arrow">
+                            ←
                         </span>
 
                     </a>
 
-                    <div class="feature-card feature-disabled">
+                    <a href="messages.php" class="feature-card">
 
                         <div class="feature-icon purple-icon">
                             💬
                         </div>
 
-                        <h3>گفت‌وگو</h3>
+                        <h3>پیام‌رسان مدرسه</h3>
 
                         <p>
-                            ارتباط با معلم و هم‌کلاسی‌ها
+                            گفت‌وگو با معلم و هم‌کلاسی‌ها
                         </p>
 
-                        <span class="coming-soon">
-                            به‌زودی
+                        <span class="feature-arrow">
+                            ←
                         </span>
 
-                    </div>
+                    </a>
 
                 </div>
 
