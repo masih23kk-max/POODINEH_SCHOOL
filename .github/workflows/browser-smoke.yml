@@ -183,6 +183,8 @@ jobs:
               [106, 'ci_force_password', 'CI مدیر تغییر رمز', 'admin'],
               [107, 'ci_force_parent_password', 'CI والد تغییر رمز', 'parent'],
               [108, 'ci_inactive_parent', 'CI والد غیرفعال', 'parent'],
+              [109, 'ci_other_teacher', 'CI معلم دیگر', 'teacher'],
+              [110, 'ci_other_student', 'CI دانش‌آموز دیگر', 'student'],
               [109, 'ci_inactive_teacher', 'CI معلم غیرفعال', 'teacher'],
               [110, 'ci_force_teacher_password', 'CI معلم تغییر رمز', 'teacher']
           ];
@@ -194,10 +196,12 @@ jobs:
           $pdo->exec("UPDATE users SET must_change_password = 1 WHERE username = 'ci_force_parent_password'");
           $pdo->exec("UPDATE users SET is_active = 0 WHERE username = 'ci_inactive_parent'");
           $pdo->exec("UPDATE users SET is_active = 0 WHERE username = 'ci_inactive_teacher'");
+          $pdo->exec("UPDATE users SET is_active = 0 WHERE username = 'ci_inactive_student'");
+          $pdo->exec("UPDATE users SET is_active = 0 WHERE username = 'ci_inactive_teacher'");
           $pdo->exec("UPDATE users SET must_change_password = 1 WHERE username = 'ci_force_teacher_password'");
 
           $pdo->exec("INSERT INTO classes (id, grade, class_name, is_active) VALUES (201, 7, 'CI-7A', 1)");
-          $pdo->exec("INSERT INTO students (id, user_id, class_id, student_number, birth_date, gender) VALUES (301, 103, 201, 'CI-001', '2013-01-01', 'unknown')");
+          $pdo->exec("INSERT INTO students (id, user_id, class_id, student_number, birth_date, gender) VALUES (301, 103, 201, 'CI-001', '2013-01-01', 'unknown'), (302, 110, 201, 'CI-002', '2013-02-01', 'unknown')");
           $pdo->exec("INSERT INTO student_grades (id, student_id, subject_name, assessment_title, grade, max_grade, term, description) VALUES (401, 301, 'درس آزمایشی', 'ارزشیابی آزمایشی', 18, 20, 'اول', 'داده تست CI')");
           $pdo->exec("INSERT INTO class_schedules (id, class_id, teacher_id, weekday, start_time, end_time, subject_name, room) VALUES (501, 201, 102, 0, '08:00', '08:45', 'درس آزمایشی', 'CI-7A')");
           $pdo->exec("INSERT INTO teacher_assignments (id, teacher_id, class_id, subject_name) VALUES (601, 102, 201, 'درس آزمایشی')");
@@ -206,10 +210,12 @@ jobs:
           $pdo->exec("INSERT INTO teacher_subjects (id, teacher_id, subject_name) VALUES (701, 102, 'درس آزمایشی')");
           $pdo->exec("INSERT INTO teacher_grades (id, teacher_id, grade) VALUES (702, 102, 7)");
           $pdo->exec("INSERT INTO teacher_homework (id, teacher_id, class_id, subject_name, title, description, due_at, is_active) VALUES (701, 102, 201, 'درس آزمایشی', 'تکلیف آزمایشی CI', 'تکلیف برای تست مسیر', '2099-12-31 23:59:59', 1)");
-          $pdo->exec("INSERT INTO student_homework_submissions (id, homework_id, student_id, answer_text, status) VALUES (901, 701, 301, 'پاسخ آزمایشی', 'submitted')");
+          $pdo->exec("INSERT INTO student_homework_submissions (id, homework_id, student_id, answer_text, file_name, status) VALUES (901, 701, 301, 'پاسخ آزمایشی', 'ci-homework.png', 'submitted')");
           echo "Seeded isolated CI database\\n";
           PHP
           php /tmp/seed-poodineh-ci.php
+          mkdir -p uploads/homework_submissions
+          printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r+QAAAAASUVORK5CYII=' | base64 -d > uploads/homework_submissions/ci-homework.png
 
           cat > __ci_session.php <<'PHP'
           <?php
@@ -230,6 +236,15 @@ jobs:
               $testUserId = 107;
           } elseif ($role === 'parent' && isset($_GET['inactive']) && $_GET['inactive'] === '1') {
               $testUserId = 108;
+          }
+          elseif ($role === 'teacher' && isset($_GET['owner']) && $_GET['owner'] === '1') {
+              $testUserId = 102;
+          } elseif ($role === 'teacher' && isset($_GET['other']) && $_GET['other'] === '1') {
+              $testUserId = 109;
+          } elseif ($role === 'student' && isset($_GET['owner']) && $_GET['owner'] === '1') {
+              $testUserId = 103;
+          } elseif ($role === 'student' && isset($_GET['other']) && $_GET['other'] === '1') {
+              $testUserId = 110;
           } elseif ($role === 'teacher' && isset($_GET['inactive']) && $_GET['inactive'] === '1') {
               $testUserId = 109;
           } elseif ($role === 'teacher' && isset($_GET['force_password']) && $_GET['force_password'] === '1') {
