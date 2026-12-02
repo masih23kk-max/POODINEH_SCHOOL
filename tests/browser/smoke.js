@@ -523,6 +523,16 @@ const assert = require('node:assert/strict');
           4,
           'Teacher dashboard should render all four activity metrics'
         );
+        assert.equal(
+          await loginTestPage.locator('.teacher-today-section h2').innerText(),
+          'جلسه‌های امروز',
+          'Teacher dashboard should show the daily timetable section'
+        );
+        assert.equal(
+          await loginTestPage.locator('.teacher-today-all[href="schedule.php"]').count(),
+          1,
+          'Daily timetable should link to the full weekly schedule'
+        );
         assert.ok(
           !(await loginTestPage.locator('body').innerText()).includes('دریافت آمار فعالیت‌های آموزشی با مشکل مواجه شد'),
           'Teacher activity metric queries should execute against the test database schema'
