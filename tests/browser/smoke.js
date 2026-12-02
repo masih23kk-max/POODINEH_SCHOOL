@@ -20,6 +20,8 @@ const assert = require('node:assert/strict');
       await page.locator('#preview').waitFor();
       await page.locator('.student-dashboard-preview').waitFor();
       await page.locator('.admin-dashboard-preview').waitFor();
+      assert.equal(await page.locator('.login-footer a').count(), 0, 'Password recovery guidance must not link back to the same login page');
+      assert.ok((await page.locator('.login-footer').innerText()).includes('مدیر مدرسه'), 'Forgotten password guidance should direct the user to school support');
 
       for (const role of ['student', 'teacher', 'parent', 'admin']) {
         await page.locator(`.role-card[data-role="${role}"]`).waitFor();
