@@ -9,7 +9,7 @@ function poodinehParseAssessmentDateTime($value)
         return false;
     }
 
-    $date = DateTime::createFromFormat('!Y-m-d\\TH:i', $value);
+    $date = DateTime::createFromFormat('!Y-m-d\TH:i', $value);
     $errors = DateTime::getLastErrors();
 
     if (
@@ -18,7 +18,7 @@ function poodinehParseAssessmentDateTime($value)
             $errors['warning_count'] > 0 ||
             $errors['error_count'] > 0
         )) ||
-        $date->format('Y-m-d\\TH:i') !== $value
+        $date->format('Y-m-d\TH:i') !== $value
     ) {
         return false;
     }
