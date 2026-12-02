@@ -186,6 +186,19 @@ const assert = require('node:assert/strict');
       await inactiveParentPage.close();
     }
 
+    // Teacher dashboard must enforce account status and mandatory password changes too.
+    const inactiveTeacherPage = await browser.newPage();
+    await inactiveTeacherPage.goto('http://127.0.0.1:8000/__ci_session.php?role=teacher&inactive=1', { waitUntil: 'networkidle' });
+    await inactiveTeacherPage.goto('http://127.0.0.1:8000/teacher/dashboard.php', { waitUntil: 'networkidle' });
+    assert.match(inactiveTeacherPage.url(), /login\\.php\\?role=teacher$/, 'Inactive teacher must be redirected away from teacher dashboard');
+    await inactiveTeacherPage.close();
+
+    const forcedTeacherPage = await browser.newPage();
+    await forcedTeacherPage.goto('http://127.0.0.1:8000/__ci_session.php?role=teacher&force_password=1', { waitUntil: 'networkidle' });
+    await forcedTeacherPage.goto('http://127.0.0.1:8000/teacher/dashboard.php', { waitUntil: 'networkidle' });
+    assert.ok(forcedTeacherPage.url().endsWith('/change_password.php'), 'Teacher dashboard must enforce mandatory password change');
+    await forcedTeacherPage.close();
+
     const protectedPages = {
       admin: 'admin/dashboard.php',
       teacher: 'teacher/dashboard.php',
