@@ -9,7 +9,7 @@ Options -Indexes
 </IfModule>
 
 # Deny hidden configuration files and common backup/database artifacts.
-<FilesMatch "(?i)(^\\.|.*\\.(sql|bak|backup|log|ini|dist|old|orig|swp|zip|tar|gz)$)">
+<FilesMatch "(?i)(^\.|.*\.(sql|bak|backup|log|ini|dist|old|orig|swp|zip|tar|gz)$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
