@@ -153,7 +153,29 @@ const assert = require('node:assert/strict');
     await forcedParentPasswordPage.goto('http://127.0.0.1:8000/parent/dashboard.php', { waitUntil: 'networkidle' });
     assert.ok(forcedParentPasswordPage.url().endsWith('/change_password.php'), 'Parent direct dashboard access must remain blocked until password change');
     assert.match(await forcedParentPasswordPage.locator('body').innerText(), /والد عزیز/, 'Parent must be able to open the password change form');
+    await forcedParentPasswordPage.locator('input[name="current_password"]').fill('TestPass123!');
+    await forcedParentPasswordPage.locator('input[name="new_password"]').fill('ParentNewPass123!');
+    await forcedParentPasswordPage.locator('input[name="confirm_password"]').fill('ParentNewPass123!');
+    await Promise.all([
+      forcedParentPasswordPage.waitForNavigation({ waitUntil: 'networkidle' }),
+      forcedParentPasswordPage.locator('.password-submit').click()
+    ]);
+    assert.match(await forcedParentPasswordPage.locator('.password-success').innerText(), /با موفقیت تغییر کرد/, 'Parent password change should be saved');
+    await forcedParentPasswordPage.goto('http://127.0.0.1:8000/parent/dashboard.php', { waitUntil: 'networkidle' });
+    assert.ok(forcedParentPasswordPage.url().endsWith('/parent/dashboard.php'), 'Parent should enter the dashboard after changing the required password');
+    assert.ok((await forcedParentPasswordPage.locator('body').innerText()).includes('CI والد تغییر رمز'), 'Parent dashboard should show the correct account');
     await forcedParentPasswordPage.close();
+
+    const changedParentLogin = await browser.newPage();
+    await changedParentLogin.goto('http://127.0.0.1:8000/login.php?role=parent', { waitUntil: 'networkidle' });
+    await changedParentLogin.locator('input[name="username"]').fill('ci_force_parent_password');
+    await changedParentLogin.locator('input[name="password"]').fill('ParentNewPass123!');
+    await Promise.all([
+      changedParentLogin.waitForNavigation({ waitUntil: 'networkidle' }),
+      changedParentLogin.locator('button[type="submit"]').click()
+    ]);
+    assert.ok(changedParentLogin.url().endsWith('/parent/dashboard.php'), 'Changed parent password should authenticate successfully');
+    await changedParentLogin.close();
 
     // Inactive parent accounts must be denied every protected parent page.
     for (const protectedPath of ['parent/dashboard.php', 'parent/grades.php?student_id=301', 'parent/student.php?id=301']) {
