@@ -40,3 +40,5 @@
 .assessment-filter button{min-height:42px;padding:0 18px;border:0;border-radius:11px;background:#a99aff;color:#171326;font:inherit;font-weight:600;cursor:pointer}
 .assessment-filter a{padding:10px;color:#b9b3d2;text-decoration:none;font-size:13px}
 @media(max-width:520px){.assessment-filter{align-items:stretch;flex-direction:column}.assessment-filter label{min-width:0}.assessment-filter button{width:100%}}
+
+.assessment-pagination{display:flex;align-items:center;justify-content:center;gap:18px;padding:18px;border-top:1px solid rgba(255,255,255,.07);color:#aaa4c8;font-size:13px}.assessment-pagination a{padding:9px 14px;border:1px solid rgba(169,154,255,.25);border-radius:10px;color:#e8e2ff;text-decoration:none}.assessment-pagination a:hover{background:rgba(169,154,255,.1)}
