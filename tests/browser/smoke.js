@@ -181,6 +181,8 @@ const assert = require('node:assert/strict');
     ]);
     await assessmentAdminPage.goto('http://127.0.0.1:8000/admin/assessments.php', { waitUntil: 'networkidle' });
     assert.match(await assessmentAdminPage.locator('h1').innerText(), /نظارت بر آزمون‌ها/, 'Admin assessment overview should render');
+    await assessmentAdminPage.goto('http://127.0.0.1:8000/admin/assessments.php?page=999', { waitUntil: 'networkidle' });
+    assert.ok((await assessmentAdminPage.locator('.panel-heading').innerText()).includes('صفحه ۱ از ۱'), 'Out-of-range assessment page should clamp to the last available page');
     await assessmentAdminPage.locator('form.assessment-filter input[name="q"]').fill('NoSuchAssessmentSearchQuery98765');
     await Promise.all([
       assessmentAdminPage.waitForNavigation({ waitUntil: 'networkidle' }),
