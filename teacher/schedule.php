@@ -118,20 +118,41 @@ try {
                         <?php if (empty($weeklySchedule[$dayNumber])): ?>
                             <p class="day-empty">جلسه‌ای ثبت نشده</p>
                         <?php else: ?>
+                            <?php
+                            $currentTodayLessonIndex = null;
+                            $nextTodayLessonIndex = null;
+                            if ($dayNumber === $todayWeekday) {
+                                foreach ($weeklySchedule[$dayNumber] as $todayLessonIndex => $todayLessonCandidate) {
+                                    if (
+                                        $todayLessonCandidate['start_time'] <= $currentSchoolClock
+                                        && $todayLessonCandidate['end_time'] > $currentSchoolClock
+                                    ) {
+                                        $currentTodayLessonIndex = $todayLessonIndex;
+                                        break;
+                                    }
+                                    if (
+                                        $nextTodayLessonIndex === null
+                                        && $todayLessonCandidate['start_time'] > $currentSchoolClock
+                                    ) {
+                                        $nextTodayLessonIndex = $todayLessonIndex;
+                                    }
+                                }
+                            }
+                            ?>
                             <div class="lesson-list">
-                                <?php foreach ($weeklySchedule[$dayNumber] as $lesson): ?>
+                                <?php foreach ($weeklySchedule[$dayNumber] as $lessonIndex => $lesson): ?>
                                     <?php
-                                    $lessonIsCurrent = $dayNumber === $todayWeekday
-                                        && $lesson['start_time'] <= $currentSchoolClock
-                                        && $lesson['end_time'] > $currentSchoolClock;
+                                    $lessonIsCurrent = $lessonIndex === $currentTodayLessonIndex;
+                                    $lessonIsNext = $currentTodayLessonIndex === null
+                                        && $lessonIndex === $nextTodayLessonIndex;
                                     ?>
-                                    <article class="lesson-card<?php echo $lessonIsCurrent ? ' current' : ''; ?>">
+                                    <article class="lesson-card<?php echo $lessonIsCurrent ? ' current' : ($lessonIsNext ? ' next' : ''); ?>">
                                         <div class="lesson-time">
                                             <span><?php echo teacherScheduleEscape(substr($lesson['start_time'], 0, 5)); ?></span>
                                             <span class="time-separator">تا</span>
                                             <span><?php echo teacherScheduleEscape(substr($lesson['end_time'], 0, 5)); ?></span>
                                         </div>
-                                        <?php if ($lessonIsCurrent): ?><span class="lesson-current-label">در حال برگزاری</span><?php endif; ?>
+                                        <?php if ($lessonIsCurrent): ?><span class="lesson-current-label">در حال برگزاری</span><?php elseif ($lessonIsNext): ?><span class="lesson-next-label">جلسه بعدی</span><?php endif; ?>
                                         <h3><?php echo teacherScheduleEscape($lesson['subject_name']); ?></h3>
                                         <p>پایه <?php echo teacherSchedulePersianNumber($lesson['grade']); ?> · <?php echo teacherScheduleEscape($lesson['class_name']); ?></p>
                                         <?php if (!empty($lesson['room'])): ?>
