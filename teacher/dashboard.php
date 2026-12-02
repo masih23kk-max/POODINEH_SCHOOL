@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Tehran');
 $requiredRole = 'teacher';
 require_once __DIR__ . '/../includes/auth.php';
 
@@ -13,6 +14,7 @@ $classCount = 0;
 $homeworkCount = 0;
 $pendingReviewCount = 0;
 $activeAssessmentCount = 0;
+$currentSchoolTime = date('Y-m-d H:i:s');
 
 $errorMessage = '';
 $assignmentError = '';
@@ -21,19 +23,26 @@ $teacherAssignments = array();
 
 /* آمار واقعی فعالیت‌های آموزشی معلم */
 try {
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM teacher_homework WHERE teacher_id = ? AND is_active = 1");
-    $stmt->execute(array($userId));
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM teacher_homework WHERE teacher_id = ? AND is_active = 1 AND due_at >= ?");
+    $stmt->execute(array($userId, $currentSchoolTime));
     $homeworkCount = (int) $stmt->fetchColumn();
 
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM teacher_assessments WHERE teacher_id = ? AND status = 'published' AND closes_at >= NOW()");
-    $stmt->execute(array($userId));
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*)
+        FROM teacher_assessments
+        WHERE teacher_id = ?
+            AND status = 'published'
+            AND opens_at <= ?
+            AND closes_at >= ?
+    ");
+    $stmt->execute(array($userId, $currentSchoolTime, $currentSchoolTime));
     $activeAssessmentCount = (int) $stmt->fetchColumn();
 
     $stmt = $pdo->prepare("
         SELECT COUNT(*)
         FROM student_homework_submissions s
         INNER JOIN teacher_homework h ON h.id = s.homework_id
-        WHERE h.teacher_id = ? AND h.is_active = 1 AND s.status = 'submitted'
+        WHERE h.teacher_id = ? AND s.status = 'submitted'
     ");
     $stmt->execute(array($userId));
     $pendingReviewCount = (int) $stmt->fetchColumn();
