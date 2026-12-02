@@ -1,6 +1,18 @@
 <?php
+date_default_timezone_set('Asia/Tehran');
 $requiredRole = 'admin';
 require_once __DIR__ . '/../includes/auth.php';
+
+function announcementTextLength($value)
+{
+    if (function_exists('mb_strlen')) {
+        return mb_strlen($value, 'UTF-8');
+    }
+
+    $length = preg_match_all('/./us', $value, $characters);
+
+    return $length === false ? strlen($value) : $length;
+}
 
 if (empty($_SESSION['announcement_csrf'])) {
     $_SESSION['announcement_csrf'] = bin2hex(random_bytes(32));
@@ -14,12 +26,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = 'درخواست معتبر نیست؛ صفحه را تازه‌سازی کنید.';
         $messageType = 'error';
     } else {
-        $title = trim(isset($_POST['title']) ? $_POST['title'] : '');
-        $body = trim(isset($_POST['body']) ? $_POST['body'] : '');
-        $audience = isset($_POST['audience_role']) ? $_POST['audience_role'] : 'all';
-        $classId = (int) (isset($_POST['class_id']) ? $_POST['class_id'] : 0);
-        $status = isset($_POST['status']) ? $_POST['status'] : 'published';
-        if ($title === '' || $body === '' || strlen($title) > 150 || strlen($body) > 12000) {
+        $title = isset($_POST['title']) && is_string($_POST['title']) ? trim($_POST['title']) : '';
+        $body = isset($_POST['body']) && is_string($_POST['body']) ? trim($_POST['body']) : '';
+        $audience = isset($_POST['audience_role']) && is_string($_POST['audience_role']) ? $_POST['audience_role'] : '';
+        $classIdInput = isset($_POST['class_id']) && is_string($_POST['class_id']) ? $_POST['class_id'] : '0';
+        $classIdValid = preg_match('/^\\d+$/D', $classIdInput) === 1;
+        $classId = $classIdValid ? (int) $classIdInput : -1;
+        $status = isset($_POST['status']) && is_string($_POST['status']) ? $_POST['status'] : 'published';
+        if (!$classIdValid || $classId < 0) {
+            $message = 'کلاس انتخاب‌شده معتبر نیست.';
+            $messageType = 'error';
+        } elseif ($title === '' || $body === '' || announcementTextLength($title) > 150 || announcementTextLength($body) > 12000) {
             $message = 'عنوان و متن را وارد کنید؛ عنوان حداکثر ۱۵۰ و متن حداکثر ۱۲۰۰۰ کاراکتر است.';
             $messageType = 'error';
         } elseif (!in_array($audience, ['all','student','teacher','parent'], true) || !in_array($status, ['draft','published'], true)) {
