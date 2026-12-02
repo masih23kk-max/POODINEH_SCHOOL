@@ -765,10 +765,12 @@ const assert = require('node:assert/strict');
     await resultTeacherPage.locator('input[name="password"]').fill('TestPass123!');
     await Promise.all([resultTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), resultTeacherPage.locator('button[type="submit"]').click()]);
     await resultTeacherPage.goto('http://127.0.0.1:8000/teacher/exams.php', { waitUntil: 'networkidle' });
-    await resultTeacherPage.locator('a.action').filter({ hasText: 'مشاهده نتایج و نمره‌ها' }).first().click();
-    assert.ok((await resultTeacherPage.locator('body').innerText()).includes('CI timed assessment'));
-    assert.ok((await resultTeacherPage.locator('body').innerText()).includes('ci_student'));
-    assert.ok((await resultTeacherPage.locator('body').innerText()).includes('2.00'), 'Teacher should see the final student score');
+    const timedExamTeacherCard = resultTeacherPage.locator('.card').filter({ hasText: 'CI timed assessment' });
+    await timedExamTeacherCard.locator('a.action').click();
+    const resultPageText = await resultTeacherPage.locator('body').innerText();
+    assert.ok(resultPageText.includes('CI timed assessment'));
+    assert.ok(resultPageText.includes('CI دانش‌آموز آزمایشی'), 'Teacher results should identify the student');
+    assert.ok(resultPageText.includes('2.00'), 'Teacher should see the final student score');
     await resultTeacherPage.close();
 
 // Check PHP server output for fatal runtime failures during the browser suite.
