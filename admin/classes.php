@@ -12,12 +12,13 @@ $messageType = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
+    $submittedCsrf = isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])
+        ? $_POST['csrf_token']
+        : '';
+
     if (
-        !isset($_POST['csrf_token']) ||
-        !hash_equals(
-            $_SESSION['classes_csrf'],
-            $_POST['csrf_token']
-        )
+        $submittedCsrf === '' ||
+        !hash_equals($_SESSION['classes_csrf'], $submittedCsrf)
     ) {
         $message = 'درخواست نامعتبر است.';
         $messageType = 'error';
