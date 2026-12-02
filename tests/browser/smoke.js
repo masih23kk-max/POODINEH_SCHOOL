@@ -64,6 +64,30 @@ const assert = require('node:assert/strict');
     }
     await loginPage.close();
 
+    // Authentication must reject bad credentials, role mismatch, and inactive accounts.
+    const rejectedLoginCases = [
+      { role: 'admin', username: 'ci_admin', password: 'WrongPassword!', expected: /نام کاربری، رمز عبور یا نقش اشتباه است/ },
+      { role: 'teacher', username: 'ci_admin', password: 'TestPass123!', expected: /نام کاربری، رمز عبور یا نقش اشتباه است/ },
+      { role: 'admin', username: 'ci_inactive_admin', password: 'TestPass123!', expected: /حساب کاربری شما غیرفعال است/ }
+    ];
+
+    for (const testCase of rejectedLoginCases) {
+      const rejectedPage = await browser.newPage();
+      await rejectedPage.goto(`http://127.0.0.1:8000/login.php?role=${testCase.role}`, { waitUntil: 'networkidle' });
+      await rejectedPage.locator('input[name="username"]').fill(testCase.username);
+      await rejectedPage.locator('input[name="password"]').fill(testCase.password);
+      await Promise.all([
+        rejectedPage.waitForNavigation({ waitUntil: 'networkidle' }),
+        rejectedPage.locator('button[type="submit"]').click()
+      ]);
+      assert.match(
+        await rejectedPage.locator('.login-error').innerText(),
+        testCase.expected,
+        `Login should be rejected for ${testCase.username} (${testCase.role})`
+      );
+      await rejectedPage.close();
+    }
+
     const protectedPages = {
       admin: 'admin/dashboard.php',
       teacher: 'teacher/dashboard.php',
@@ -81,6 +105,12 @@ const assert = require('node:assert/strict');
         `Anonymous access to ${role} dashboard should redirect to its login page`
       );
     }
+    await anonymousPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
+    assert.match(
+      anonymousPage.url(),
+      /login\\.php\\?role=admin$/,
+      'Anonymous access to class management must redirect to admin login'
+    );
     await anonymousPage.close();
 
     // A session with a different role must not open the protected dashboard.
@@ -102,7 +132,14 @@ const assert = require('node:assert/strict');
       await rolePage.close();
     }
 
-    // Exercise real credential authentication and the destination dashboard for every role.
+    // Admin class management must reject a non-admin session too.
+    const nonAdminClassesPage = await browser.newPage();
+    await nonAdminClassesPage.goto('http://127.0.0.1:8000/__ci_session.php?role=student', { waitUntil: 'networkidle' });
+    await nonAdminClassesPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
+    assert.match(nonAdminClassesPage.url(), /login\\.php\\?role=admin$/, 'Student session must not access admin class management');
+    await nonAdminClassesPage.close();
+
+    // Exercise real credential authentication and the destination dashboard for every role. and the destination dashboard for every role.
     const realLoginAccounts = {
       admin: { username: 'ci_admin', fullName: 'CI مدیر آزمایشی', dashboard: 'admin/dashboard.php', title: /داشبورد مدیریت/ },
       teacher: { username: 'ci_teacher', fullName: 'CI معلم آزمایشی', dashboard: 'teacher/dashboard.php', title: /داشبورد معلم/ },
@@ -129,11 +166,95 @@ const assert = require('node:assert/strict');
         (await loginTestPage.locator('body').innerText()).includes(account.fullName),
         `The ${role} dashboard should show the authenticated account name`
       );
+      if (role === 'admin') {
+        const classesPage = await browser.newPage();
+        classesPage.on('pageerror', error => errors.push(error.message));
+        await classesPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
+        assert.equal(await classesPage.title(), 'مدیریت کلاس‌ها | پودینه');
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 1, 'Seeded class should appear initially');
+        const validCsrf = await classesPage.locator('input[name="csrf_token"]').inputValue();
+
+        const submitClassForm = async () => {
+          await Promise.all([
+            classesPage.waitForNavigation({ waitUntil: 'networkidle' }),
+            classesPage.locator('button[type="submit"]').click()
+          ]);
+        };
+
+        // Create a valid class and verify it is persisted and rendered.
+        await classesPage.locator('#grade').selectOption('8');
+        await classesPage.locator('#class_name').fill('CI-Auto-8A');
+        await submitClassForm();
+        assert.match(await classesPage.locator('.classes-message').innerText(), /کلاس با موفقیت ساخته شد/);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
+        assert.ok((await classesPage.locator('.classes-list').innerText()).includes('CI-Auto-8A'));
+
+        // Duplicate class names within the same grade must be rejected.
+        await classesPage.locator('#grade').selectOption('8');
+        await classesPage.locator('#class_name').fill('CI-Auto-8A');
+        await submitClassForm();
+        assert.match(await classesPage.locator('.classes-message').innerText(), /قبلاً برای این پایه ساخته شده است/);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2, 'Duplicate class must not be inserted');
+
+        // Reject grades outside the supported 7th, 8th, and 9th grades.
+        await classesPage.locator('#grade').evaluate(select => {
+          const option = document.createElement('option');
+          option.value = '10';
+          option.textContent = '10';
+          select.append(option);
+        });
+        await classesPage.locator('#grade').selectOption('10');
+        await classesPage.locator('#class_name').fill('CI-invalid-grade');
+        await submitClassForm();
+        assert.match(await classesPage.locator('.classes-message').innerText(), /پایه تحصیلی معتبر نیست/);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
+
+        // Reject a forged CSRF token without changing the class list.
+        await classesPage.locator('input[name="csrf_token"]').fill('forged-token');
+        await classesPage.locator('#grade').selectOption('9');
+        await classesPage.locator('#class_name').fill('CI-CSRF');
+        await submitClassForm();
+        assert.match(await classesPage.locator('.classes-message').innerText(), /درخواست نامعتبر است/);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
+
+        // Restore the valid token and verify server-side empty/length validation.
+        await classesPage.locator('input[name="csrf_token"]').fill(validCsrf);
+        await classesPage.locator('#grade').selectOption('9');
+        await classesPage.locator('#class_name').evaluate(input => input.required = false);
+        await classesPage.locator('#class_name').fill('');
+        await submitClassForm();
+        assert.match(await classesPage.locator('.classes-message').innerText(), /نام کلاس را وارد کنید/);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
+
+        await classesPage.locator('#class_name').evaluate(input => {
+          input.required = true;
+          input.removeAttribute('maxlength');
+        });
+        await classesPage.locator('#class_name').fill('X'.repeat(51));
+        await submitClassForm();
+        assert.match(await classesPage.locator('.classes-message').innerText(), /نام کلاس را وارد کنید/);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
+
+        // User-supplied class names must be HTML-escaped when displayed.
+        const xssName = '<script>alert(1)</script>';
+        await classesPage.locator('#class_name').fill(xssName);
+        await submitClassForm();
+        assert.match(await classesPage.locator('.classes-message').innerText(), /کلاس با موفقیت ساخته شد/);
+        assert.equal(await classesPage.locator('script').count(), 0, 'Class name must not inject executable HTML');
+        assert.ok((await classesPage.locator('body').innerText()).includes(xssName), 'Escaped class name should remain visible as text');
+        await classesPage.close();
+      }
+
       await loginTestPage.close();
     }
 
+    // Check PHP server output for fatal runtime failures during the browser suite.
+    const fs = require('node:fs');
+    const phpLog = fs.readFileSync('/tmp/poodineh-php.log', 'utf8');
+    assert.doesNotMatch(phpLog, /PHP Fatal error|PHP Parse error|Uncaught (?:Error|PDOException)/, 'PHP server must not log fatal runtime errors');
+
     assert.deepEqual(errors, [], 'No uncaught JavaScript errors should occur');
-    console.log('Browser smoke tests passed: homepage, mobile, role login pages, anonymous and wrong-role access');
+    console.log('Browser checks passed: responsive homepage, all role logins, authentication rejection, role guards, class creation/validation/CSRF/XSS');
   } finally {
     await browser.close();
   }
