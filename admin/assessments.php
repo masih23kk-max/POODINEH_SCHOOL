@@ -21,6 +21,8 @@ $totalCount = 0;
 $publishedCount = 0;
 $attemptCount = 0;
 $errorMessage = '';
+$searchTerm = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
+$statusFilter = isset($_GET['status']) && in_array($_GET['status'], array('draft', 'published'), true) ? $_GET['status'] : '';
 
 try {
     $stmt = $pdo->query("
