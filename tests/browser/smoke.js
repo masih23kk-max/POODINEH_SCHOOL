@@ -271,6 +271,7 @@ const assert = require('node:assert/strict');
           input.required = true;
           input.removeAttribute('maxlength');
         });
+        await classesPage.locator('#grade').selectOption('9');
         await classesPage.locator('#class_name').fill('X'.repeat(51));
         await submitClassForm();
         assert.match(await classesPage.locator('.classes-message').innerText(), /نام کلاس را وارد کنید/);
@@ -278,6 +279,7 @@ const assert = require('node:assert/strict');
 
         // User-supplied markup must be escaped and rendered as text.
         const htmlName = '<b>CI escaped</b>';
+        await classesPage.locator('#grade').selectOption('9');
         await classesPage.locator('#class_name').fill(htmlName);
         await submitClassForm();
         assert.match(await classesPage.locator('.classes-message').innerText(), /کلاس با موفقیت ساخته شد/);
