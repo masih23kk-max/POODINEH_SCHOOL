@@ -327,6 +327,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     type="text"
                     id="username"
                     name="username"
+                    maxlength="50"
                     value="<?php
                     echo htmlspecialchars(
                         $username,
@@ -347,6 +348,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     type="password"
                     id="password"
                     name="password"
+                    maxlength="1024"
                     placeholder="رمز عبور خود را وارد کنید"
                     autocomplete="current-password"
                     required
