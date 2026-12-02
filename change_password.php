@@ -11,7 +11,7 @@ if (
     !isset($_SESSION['role']) ||
     !in_array(
         $_SESSION['role'],
-        ['admin', 'teacher', 'student'],
+        ['admin', 'teacher', 'student', 'parent'],
         true
     )
 ) {
@@ -25,7 +25,8 @@ $role = $_SESSION['role'];
 $roleTitles = [
     'admin'   => 'مدیر',
     'teacher' => 'معلم',
-    'student' => 'دانش‌آموز'
+    'student' => 'دانش‌آموز',
+    'parent'  => 'والد'
 ];
 
 $roleTitle = $roleTitles[$role];
@@ -254,7 +255,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $dashboardUrls = [
     'admin'   => 'admin/dashboard.php',
     'teacher' => 'teacher/dashboard.php',
-    'student' => 'student/dashboard.php'
+    'student' => 'student/dashboard.php',
+    'parent'  => 'parent/dashboard.php'
 ];
 
 $dashboardUrl = $dashboardUrls[$role];
