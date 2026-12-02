@@ -941,6 +941,18 @@ const assert = require('node:assert/strict');
         const answerText = 'CI student answer for the new homework.';
         await loginTestPage.goto(`http://127.0.0.1:8000/student/submit_homework.php?homework_id=${e2eHomeworkId}`, { waitUntil: 'networkidle' });
         assert.ok((await loginTestPage.locator('body').innerText()).includes('CI functional homework'));
+        // Malformed array-shaped answer input must not trigger PHP trim(TypeError).
+        const homeworkCsrf = await loginTestPage.locator('input[name="csrf_token"]').inputValue();
+        const malformedHomeworkForm = new URLSearchParams();
+        malformedHomeworkForm.set('homework_id', String(e2eHomeworkId));
+        malformedHomeworkForm.set('csrf_token', homeworkCsrf);
+        malformedHomeworkForm.set('answer_text[]', 'unexpected-array-value');
+        const malformedHomeworkResponse = await loginTestPage.request.post(
+          `http://127.0.0.1:8000/student/submit_homework.php?homework_id=${e2eHomeworkId}`,
+          { data: malformedHomeworkForm.toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+        );
+        assert.equal(malformedHomeworkResponse.status(), 200, 'Array-shaped homework answer should be handled without a server error');
+        assert.ok((await malformedHomeworkResponse.text()).includes('لطفاً پاسخ متنی یا تصویر تکلیف را وارد کنید'), 'Malformed answer should safely fall back to empty text and show validation');
         await loginTestPage.locator('#answer_text').fill(answerText);
         await Promise.all([
           loginTestPage.waitForNavigation({ waitUntil: 'networkidle' }),

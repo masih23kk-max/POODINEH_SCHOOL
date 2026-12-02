@@ -149,7 +149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
 
-        $answerText = isset($_POST['answer_text'])
+        $answerText = isset($_POST['answer_text']) && is_string($_POST['answer_text'])
             ? trim($_POST['answer_text'])
             : '';
 
