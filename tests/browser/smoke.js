@@ -921,6 +921,20 @@ const assert = require('node:assert/strict');
         const homeworkTitle = 'CI functional homework';
         await loginTestPage.goto('http://127.0.0.1:8000/teacher/homework.php', { waitUntil: 'networkidle' });
         await loginTestPage.locator('#assignment').selectOption('201|درس آزمایشی');
+        // Array-shaped title/description/date fields must be rejected without a PHP TypeError.
+        const homeworkCreateCsrf = await loginTestPage.locator('input[name="csrf_token"]').inputValue();
+        const malformedHomeworkCreate = new URLSearchParams();
+        malformedHomeworkCreate.set('assignment', '201|درس آزمایشی');
+        malformedHomeworkCreate.set('csrf_token', homeworkCreateCsrf);
+        malformedHomeworkCreate.set('title[]', 'unexpected-array');
+        malformedHomeworkCreate.set('description[]', 'unexpected-array');
+        malformedHomeworkCreate.set('due_at[]', 'unexpected-array');
+        const malformedHomeworkCreateResponse = await loginTestPage.request.post(
+          'http://127.0.0.1:8000/teacher/homework.php',
+          { data: malformedHomeworkCreate.toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+        );
+        assert.equal(malformedHomeworkCreateResponse.status(), 200, 'Malformed homework form fields must not cause a server error');
+        assert.ok((await malformedHomeworkCreateResponse.text()).includes('عنوان تکلیف را وارد کنید'), 'Malformed title should safely fail normal validation');
         await loginTestPage.locator('#title').fill(homeworkTitle);
         await loginTestPage.locator('#description').fill('Homework created by the end-to-end browser test.');
         await loginTestPage.locator('#due_at').evaluate(input => input.value = '2099-12-31T23:59');

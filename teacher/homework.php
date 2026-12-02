@@ -133,7 +133,7 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $assignmentValue = isset($_POST['assignment'])
+        $assignmentValue = isset($_POST['assignment']) && is_string($_POST['assignment'])
             ? $_POST['assignment']
             : '';
             $submittedToken = isset($_POST['csrf_token'])
@@ -144,15 +144,15 @@ try {
         if (!hash_equals($homeworkCsrfToken, $submittedToken)) {
             die('درخواست نامعتبر است. صفحه را تازه‌سازی کنید.');
         }
-        $title = isset($_POST['title'])
+        $title = isset($_POST['title']) && is_string($_POST['title'])
             ? trim($_POST['title'])
             : '';
 
-        $description = isset($_POST['description'])
+        $description = isset($_POST['description']) && is_string($_POST['description'])
             ? trim($_POST['description'])
             : '';
 
-        $dueAt = isset($_POST['due_at'])
+        $dueAt = isset($_POST['due_at']) && is_string($_POST['due_at'])
             ? trim($_POST['due_at'])
             : '';
 

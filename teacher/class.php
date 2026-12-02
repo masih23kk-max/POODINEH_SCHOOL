@@ -80,7 +80,7 @@ try {
     $subjects = $subjectStmt->fetchAll(PDO::FETCH_COLUMN);
 
     // جست‌وجوی دانش‌آموز
-    $search = isset($_GET['search'])
+    $search = isset($_GET['search']) && is_string($_GET['search'])
         ? trim($_GET['search'])
         : '';
 
