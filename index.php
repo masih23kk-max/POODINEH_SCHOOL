@@ -168,6 +168,13 @@
             <span>والدین</span>
         </a>
 
+        <a href="login.php?role=admin"
+           class="role-card"
+           data-role="admin">
+            <span class="role-icon">🛡️</span>
+            <span>مدیر مدرسه</span>
+        </a>
+
 
     </div>
 
