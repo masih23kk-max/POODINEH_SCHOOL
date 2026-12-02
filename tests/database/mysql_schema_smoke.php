@@ -1,0 +1,160 @@
+<?php
+$dsn = 'mysql:host=127.0.0.1;port=3306;charset=utf8mb4';
+
+try {
+    $pdo = new PDO($dsn, 'root', 'root', [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+    ]);
+} catch (PDOException $error) {
+    fwrite(STDERR, "MySQL test service is not reachable.\n");
+    exit(1);
+}
+
+$schemaPath = __DIR__ . '/../../database/schema.sql';
+$schema = file_get_contents($schemaPath);
+
+if ($schema === false) {
+    fwrite(STDERR, "Unable to read database/schema.sql.\n");
+    exit(1);
+}
+
+// Remove whole-line SQL comments before splitting the schema into statements.
+$schema = preg_replace('/^\s*--.*$/m', '', $schema);
+$statements = array_filter(array_map('trim', explode(';', $schema)));
+
+foreach ($statements as $statement) {
+    $pdo->exec($statement);
+}
+
+$pdo->exec('USE poodineh_school');
+
+$expectedTables = [
+    'users', 'classes', 'students', 'student_grades', 'class_schedules',
+    'teacher_assignments', 'teacher_subjects', 'teacher_grades', 'password_history',
+    'teacher_homework', 'student_homework_submissions', 'parents', 'student_parents',
+    'school_announcements'
+];
+
+$tableCheck = $pdo->prepare(
+    'SELECT COUNT(*) FROM information_schema.tables
+     WHERE table_schema = ? AND table_type = ? AND table_name IN (' .
+     implode(',', array_fill(0, count($expectedTables), '?')) . ')'
+);
+$tableCheck->execute(array_merge(['poodineh_school', 'BASE TABLE'], $expectedTables));
+
+if ((int) $tableCheck->fetchColumn() !== count($expectedTables)) {
+    fwrite(STDERR, "Not all expected Poodineh tables were created.\n");
+    exit(1);
+}
+
+$userInsert = $pdo->prepare(
+    'INSERT INTO users (username, password_hash, full_name, role, is_active, must_change_password)
+     VALUES (?, ?, ?, ?, 1, 0)'
+);
+$userInsert->execute(['ci_mysql_admin', password_hash('AdminPass123!', PASSWORD_DEFAULT), 'CI مدیر', 'admin']);
+$adminId = (int) $pdo->lastInsertId();
+$userInsert->execute(['ci_mysql_teacher', password_hash('TeacherPass123!', PASSWORD_DEFAULT), 'CI معلم', 'teacher']);
+$teacherId = (int) $pdo->lastInsertId();
+$userInsert->execute(['ci_mysql_student', password_hash('StudentPass123!', PASSWORD_DEFAULT), 'CI دانش‌آموز', 'student']);
+$studentUserId = (int) $pdo->lastInsertId();
+$userInsert->execute(['ci_mysql_parent', password_hash('ParentPass123!', PASSWORD_DEFAULT), 'CI والد', 'parent']);
+$parentUserId = (int) $pdo->lastInsertId();
+
+$classInsert = $pdo->prepare('INSERT INTO classes (grade, class_name, is_active) VALUES (?, ?, 1)');
+$classInsert->execute([7, 'MYSQL-7A']);
+$classId = (int) $pdo->lastInsertId();
+$classInsert->execute([8, 'MYSQL-8A']);
+$otherClassId = (int) $pdo->lastInsertId();
+
+$studentInsert = $pdo->prepare(
+    'INSERT INTO students (user_id, class_id, student_number, birth_date, gender)
+     VALUES (?, ?, ?, ?, ?)'
+);
+$studentInsert->execute([$studentUserId, $classId, 'MYSQL-001', '2013-01-01', 'unknown']);
+$studentId = (int) $pdo->lastInsertId();
+
+$pdo->prepare(
+    'INSERT INTO student_grades (student_id, subject_name, assessment_title, grade, max_grade, term, description)
+     VALUES (?, ?, ?, ?, ?, ?, ?)'
+)->execute([$studentId, 'ریاضی', 'آزمون CI', 18.5, 20, 'نوبت اول', 'Schema smoke']);
+
+$pdo->prepare(
+    'INSERT INTO teacher_assignments (teacher_id, class_id, subject_name) VALUES (?, ?, ?)'
+)->execute([$teacherId, $classId, 'ریاضی']);
+$pdo->prepare(
+    'INSERT INTO teacher_subjects (teacher_id, subject_name) VALUES (?, ?)'
+)->execute([$teacherId, 'ریاضی']);
+$pdo->prepare(
+    'INSERT INTO teacher_grades (teacher_id, grade) VALUES (?, ?)'
+)->execute([$teacherId, 7]);
+$pdo->prepare(
+    'INSERT INTO class_schedules (class_id, teacher_id, weekday, start_time, end_time, subject_name, room)
+     VALUES (?, NULL, ?, ?, ?, ?, ?)'
+)->execute([$classId, 1, '08:00:00', '08:45:00', 'ریاضی', 'کلاس ۷']);
+$pdo->prepare(
+    'INSERT INTO password_history (user_id, password_hash) VALUES (?, ?)'
+)->execute([$studentUserId, password_hash('PreviousPass123!', PASSWORD_DEFAULT)]);
+
+$pdo->prepare(
+    'INSERT INTO teacher_homework (teacher_id, class_id, subject_name, title, description, due_at, is_active)
+     VALUES (?, ?, ?, ?, ?, ?, 1)'
+)->execute([$teacherId, $classId, 'ریاضی', 'تکلیف CI', 'توضیح', '2030-01-01 10:00:00']);
+$homeworkId = (int) $pdo->lastInsertId();
+
+$pdo->prepare(
+    'INSERT INTO student_homework_submissions (homework_id, student_id, answer_text, file_name, status)
+     VALUES (?, ?, ?, ?, ?)'
+)->execute([$homeworkId, $studentId, 'پاسخ', null, 'submitted']);
+
+$pdo->prepare('INSERT INTO parents (user_id, phone) VALUES (?, ?)')->execute([$parentUserId, '09120000000']);
+$parentId = (int) $pdo->lastInsertId();
+$pdo->prepare(
+    'INSERT INTO student_parents (parent_id, student_id, relationship) VALUES (?, ?, ?)'
+)->execute([$parentId, $studentId, 'parent']);
+
+$pdo->prepare(
+    'INSERT INTO school_announcements (author_id, title, body, audience_role, class_id, status, published_at)
+     VALUES (?, ?, ?, ?, ?, ?, NOW())'
+)->execute([$adminId, 'CI اطلاعیه', 'متن', 'all', $classId, 'published']);
+$pdo->prepare(
+    'INSERT INTO school_announcements (author_id, title, body, audience_role, class_id, status)
+     VALUES (?, ?, ?, ?, ?, ?)'
+)->execute([$adminId, 'CI class-bound', 'متن', 'all', $otherClassId, 'published']);
+
+$invalidForeignKeyRejected = false;
+try {
+    $pdo->prepare(
+        'INSERT INTO student_homework_submissions (homework_id, student_id, answer_text, status)
+         VALUES (?, ?, ?, ?)'
+    )->execute([999999, $studentId, 'invalid', 'submitted']);
+} catch (PDOException $error) {
+    $invalidForeignKeyRejected = true;
+}
+
+if (!$invalidForeignKeyRejected) {
+    fwrite(STDERR, "Foreign-key constraint did not reject an invalid homework reference.\n");
+    exit(1);
+}
+
+$pdo->prepare('DELETE FROM classes WHERE id = ?')->execute([$otherClassId]);
+$announcementCheck = $pdo->prepare('SELECT COUNT(*) FROM school_announcements WHERE title = ?');
+$announcementCheck->execute(['CI class-bound']);
+
+if ((int) $announcementCheck->fetchColumn() !== 0) {
+    fwrite(STDERR, "Deleting a target class must remove its class-bound announcement.\n");
+    exit(1);
+}
+
+$pdo->prepare('DELETE FROM students WHERE id = ?')->execute([$studentId]);
+foreach (['student_grades' => 'student_id', 'student_homework_submissions' => 'student_id', 'student_parents' => 'student_id'] as $table => $column) {
+    $check = $pdo->prepare('SELECT COUNT(*) FROM ' . $table . ' WHERE ' . $column . ' = ?');
+    $check->execute([$studentId]);
+
+    if ((int) $check->fetchColumn() !== 0) {
+        fwrite(STDERR, "Delete cascade failed for " . $table . ".\n");
+        exit(1);
+    }
+}
+
+fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, relations, and delete rules verified.\n");
