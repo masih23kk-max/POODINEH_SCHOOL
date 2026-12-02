@@ -279,4 +279,54 @@ CREATE TABLE IF NOT EXISTS assessment_attempts (
     REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+CREATE TABLE IF NOT EXISTS school_conversations (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  type VARCHAR(20) NOT NULL DEFAULT 'direct',
+  class_id INT UNSIGNED DEFAULT NULL,
+  title VARCHAR(180) DEFAULT NULL,
+  created_by INT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_conversation_class (class_id, type),
+  KEY idx_conversation_updated (updated_at),
+  CONSTRAINT fk_conversation_class FOREIGN KEY (class_id)
+    REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_conversation_creator FOREIGN KEY (created_by)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS conversation_members (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  conversation_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  last_read_at DATETIME DEFAULT NULL,
+  joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_conversation_member (conversation_id, user_id),
+  KEY idx_member_user_conversation (user_id, conversation_id),
+  CONSTRAINT fk_member_conversation FOREIGN KEY (conversation_id)
+    REFERENCES school_conversations (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_member_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS school_messages (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  conversation_id INT UNSIGNED NOT NULL,
+  sender_id INT UNSIGNED NOT NULL,
+  body TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  edited_at DATETIME DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY idx_school_messages_conversation (conversation_id, id),
+  KEY idx_school_messages_sender (sender_id, created_at),
+  CONSTRAINT fk_school_message_conversation FOREIGN KEY (conversation_id)
+    REFERENCES school_conversations (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_school_message_sender FOREIGN KEY (sender_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 SET FOREIGN_KEY_CHECKS = 1;

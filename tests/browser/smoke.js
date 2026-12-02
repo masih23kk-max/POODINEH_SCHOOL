@@ -776,7 +776,7 @@ const assert = require('node:assert/strict');
     const csvAssessmentId = new URL(assessmentResultsHref, 'http://127.0.0.1:8000/teacher/').searchParams.get('id');
     const csvResponse = await resultTeacherPage.request.get('http://127.0.0.1:8000/teacher/assessment_results.php?id=' + csvAssessmentId + '&export=csv');
     assert.equal(csvResponse.status(), 200, 'Teacher should be able to export their assessment report');
-    assert.match(csvResponse.headers()['content-type'], /text\/csv/);
+    assert.match(csvResponse.headers()['content-type'], /text\\/csv/);
     const csvBody = await csvResponse.text();
     assert.ok(csvBody.includes('CI دانش‌آموز آزمایشی'));
     assert.ok(csvBody.includes('2.00'));
@@ -793,6 +793,58 @@ const assert = require('node:assert/strict');
     const unauthorizedCsvResponse = await unauthorizedTeacherPage.request.get('http://127.0.0.1:8000/teacher/assessment_results.php?id=' + csvAssessmentId + '&export=csv');
     assert.equal(unauthorizedCsvResponse.status(), 404, 'CSV export must enforce the same teacher ownership check');
     await unauthorizedTeacherPage.close();
+
+    // Private messaging, sender-only editing, class group access, and replies; messages have no delete action.
+    const msgStudent = await browser.newPage();
+    await msgStudent.goto('http://127.0.0.1:8000/login.php?role=student', { waitUntil: 'networkidle' });
+    await msgStudent.locator('input[name="username"]').fill('ci_student');
+    await msgStudent.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([msgStudent.waitForNavigation({ waitUntil: 'networkidle' }), msgStudent.locator('button[type="submit"]').click()]);
+    await msgStudent.goto('http://127.0.0.1:8000/student/messages.php', { waitUntil: 'networkidle' });
+    await msgStudent.locator('select[name="recipient_id"]').selectOption('102');
+    await Promise.all([msgStudent.waitForNavigation({ waitUntil: 'networkidle' }), msgStudent.locator('form').first().locator('button[type="submit"]').click()]);
+    await msgStudent.locator('.messages-send-form textarea[name="body"]').fill('CI direct message');
+    await Promise.all([msgStudent.waitForNavigation({ waitUntil: 'networkidle' }), msgStudent.locator('.messages-send-form button[type="submit"]').click()]);
+    assert.ok((await msgStudent.locator('.messages-feed').innerText()).includes('CI direct message'));
+    const ownMessage = msgStudent.locator('.message-card.mine').filter({ hasText: 'CI direct message' });
+    await ownMessage.locator('details summary').click();
+    await ownMessage.locator('details textarea[name="body"]').fill('CI edited direct message');
+    await Promise.all([msgStudent.waitForNavigation({ waitUntil: 'networkidle' }), ownMessage.locator('details button[type="submit"]').click()]);
+    assert.ok((await msgStudent.locator('.messages-feed').innerText()).includes('CI edited direct message'));
+    assert.equal(await msgStudent.locator('button').filter({ hasText: 'حذف' }).count(), 0, 'Messages must not expose a delete action');
+
+    const msgTeacher = await browser.newPage();
+    await msgTeacher.goto('http://127.0.0.1:8000/login.php?role=teacher', { waitUntil: 'networkidle' });
+    await msgTeacher.locator('input[name="username"]').fill('ci_teacher');
+    await msgTeacher.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([msgTeacher.waitForNavigation({ waitUntil: 'networkidle' }), msgTeacher.locator('button[type="submit"]').click()]);
+    await msgTeacher.goto('http://127.0.0.1:8000/teacher/messages.php', { waitUntil: 'networkidle' });
+    await msgTeacher.locator('.messages-conversation').filter({ hasText: 'CI دانش‌آموز آزمایشی' }).first().click();
+    assert.ok((await msgTeacher.locator('.messages-feed').innerText()).includes('CI edited direct message'));
+    await msgTeacher.locator('.messages-send-form textarea[name="body"]').fill('CI private reply');
+    await Promise.all([msgTeacher.waitForNavigation({ waitUntil: 'networkidle' }), msgTeacher.locator('.messages-send-form button[type="submit"]').click()]);
+    await msgStudent.goto('http://127.0.0.1:8000/student/messages.php', { waitUntil: 'networkidle' });
+    await msgStudent.locator('.messages-conversation').filter({ hasText: 'CI معلم آزمایشی' }).first().click();
+    assert.ok((await msgStudent.locator('.messages-feed').innerText()).includes('CI private reply'));
+
+    await msgTeacher.goto('http://127.0.0.1:8000/teacher/messages.php', { waitUntil: 'networkidle' });
+    await msgTeacher.locator('form').nth(1).locator('select[name="class_id"]').selectOption('201');
+    await Promise.all([msgTeacher.waitForNavigation({ waitUntil: 'networkidle' }), msgTeacher.locator('form').nth(1).locator('button[type="submit"]').click()]);
+    await msgStudent.goto('http://127.0.0.1:8000/student/messages.php', { waitUntil: 'networkidle' });
+    await msgStudent.locator('.messages-conversation').filter({ hasText: 'CI-7A' }).first().click();
+    await msgStudent.locator('.messages-send-form textarea[name="body"]').fill('CI class message');
+    await Promise.all([msgStudent.waitForNavigation({ waitUntil: 'networkidle' }), msgStudent.locator('.messages-send-form button[type="submit"]').click()]);
+    assert.ok((await msgStudent.locator('.messages-feed').innerText()).includes('CI class message'));
+    await msgTeacher.goto('http://127.0.0.1:8000/teacher/messages.php', { waitUntil: 'networkidle' });
+    await msgTeacher.locator('.messages-conversation').filter({ hasText: 'CI-7A' }).first().click();
+    assert.ok((await msgTeacher.locator('.messages-feed').innerText()).includes('CI class message'));
+    await msgTeacher.locator('.messages-send-form textarea[name="body"]').fill('CI class reply');
+    await Promise.all([msgTeacher.waitForNavigation({ waitUntil: 'networkidle' }), msgTeacher.locator('.messages-send-form button[type="submit"]').click()]);
+    await msgStudent.goto('http://127.0.0.1:8000/student/messages.php', { waitUntil: 'networkidle' });
+    await msgStudent.locator('.messages-conversation').filter({ hasText: 'CI-7A' }).first().click();
+    assert.ok((await msgStudent.locator('.messages-feed').innerText()).includes('CI class reply'));
+    await msgStudent.close();
+    await msgTeacher.close();
 
 // Check PHP server output for fatal runtime failures during the browser suite.
     const fs = require('node:fs');

@@ -110,6 +110,7 @@ function parentDashboardPersianNumber($number)
             </div>
 
             <a href="announcements.php" class="classes-back">اطلاعیه‌های مدرسه</a>
+            <a href="messages.php" class="classes-back">پیام‌رسان مدرسه</a>
 
             <a
                 href="../logout.php"

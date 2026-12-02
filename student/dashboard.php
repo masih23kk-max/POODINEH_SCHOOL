@@ -166,11 +166,10 @@ try {
                 <span>تغییر رمز ورود</span>
             </a>
 
-            <div class="nav-link disabled">
+            <a href="messages.php" class="nav-link">
                 <span>💬</span>
-                <span>پیام‌ها</span>
-                <small>به‌زودی</small>
-            </div>
+                <span>پیام‌رسان مدرسه</span>
+            </a>
 
         </nav>
 

@@ -327,11 +327,10 @@ function teacherDashboardEscape($value)
                 <span>تغییر رمز ورود</span>
             </a>
 
-            <div class="teacher-nav-link disabled">
+            <a href="messages.php" class="teacher-nav-link">
                 <span>💬</span>
-                <span>پیام‌ها</span>
-                <small>به‌زودی</small>
-            </div>
+                <span>پیام‌رسان مدرسه</span>
+            </a>
 
         </nav>
 
