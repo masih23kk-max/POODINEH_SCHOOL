@@ -2,6 +2,10 @@
 <?php
 session_start();
 
+if (empty($_SESSION['login_csrf']) || !is_string($_SESSION['login_csrf'])) {
+    $_SESSION['login_csrf'] = bin2hex(random_bytes(32));
+}
+
 require_once __DIR__ . '/config/database.php';
 
 $roles = [
@@ -34,11 +38,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ? $_POST['password']
         : '';
 
-    $submittedRole = isset($_POST['role'])
+    $submittedRole = isset($_POST['role']) && is_string($_POST['role'])
         ? $_POST['role']
         : '';
 
-    if (!array_key_exists($submittedRole, $roles)) {
+    $submittedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])
+        ? $_POST['csrf_token']
+        : '';
+
+    if ($submittedToken === '' || !hash_equals($_SESSION['login_csrf'], $submittedToken)) {
+        $errorMessage = 'درخواست ورود نامعتبر است. صفحه را تازه‌سازی و دوباره تلاش کنید.';
+    } elseif (!array_key_exists($submittedRole, $roles)) {
 
         $errorMessage = 'نقش انتخاب‌شده معتبر نیست.';
 
@@ -89,6 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 /* ایجاد نشست امن جدید */
                 session_regenerate_id(true);
+                unset($_SESSION['login_csrf']);
 
                 $_SESSION['user_id'] = (int) $user['id'];
                 $_SESSION['username'] = $user['username'];
@@ -282,6 +293,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 echo urlencode($role);
                 ?>"
             >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?php echo htmlspecialchars($_SESSION['login_csrf'], ENT_QUOTES, 'UTF-8'); ?>"
+                >
 
                 <input
                     type="hidden"
