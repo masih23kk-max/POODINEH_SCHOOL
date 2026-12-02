@@ -30,6 +30,25 @@ const assert = require('node:assert/strict');
         );
       }
 
+      // Role selection updates the actual login form and exposes the selected state.
+      await page.locator('.role-card[data-role="teacher"]').click();
+      assert.equal(await page.locator('#selectedRole').inputValue(), 'teacher');
+      assert.equal(await page.locator('.role-card[data-role="teacher"]').getAttribute('aria-current'), 'true');
+      await page.locator('.role-card[data-role="student"]').click();
+      assert.equal(await page.locator('#selectedRole').inputValue(), 'student');
+
+      // Theme selection is accessible and persists across page reloads.
+      const themeToggle = page.locator('#themeToggle');
+      await themeToggle.click();
+      assert.ok(await page.locator('body').evaluate(body => body.classList.contains('dark-mode')));
+      assert.equal(await themeToggle.getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.evaluate(() => localStorage.getItem('poodineh-theme')), 'dark');
+      await page.reload({ waitUntil: 'networkidle' });
+      assert.ok(await page.locator('body').evaluate(body => body.classList.contains('dark-mode')));
+      assert.equal(await page.locator('#themeToggle').getAttribute('aria-pressed'), 'true');
+      await page.locator('#themeToggle').click();
+      assert.equal(await page.evaluate(() => localStorage.getItem('poodineh-theme')), 'light');
+
       const brokenImages = await page.locator('img').evaluateAll(images =>
         images.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.getAttribute('src'))
       );
