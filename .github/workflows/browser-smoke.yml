@@ -1,0 +1,60 @@
+name: Browser smoke tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  homepage-browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Start PHP development server
+        run: |
+          mkdir -p test-results
+          php -S 127.0.0.1:8000 -t . > /tmp/poodineh-php.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8000/index.php > /dev/null; then
+              echo "PHP server is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/poodineh-php.log
+          exit 1
+
+      - name: Run desktop and mobile browser checks
+        run: node tests/browser/smoke.js
+
+      - name: Upload screenshots and server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: poodineh-browser-test-results
+          path: |
+            test-results/
+            /tmp/poodineh-php.log
+          if-no-files-found: warn
+          retention-days: 7
