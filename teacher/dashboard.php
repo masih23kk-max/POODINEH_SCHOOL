@@ -612,7 +612,7 @@ function teacherDashboardEscape($value)
 
                 <!-- ثبت نمرات -->
 
-                <div class="teacher-feature-card disabled">
+                <a href="exams.php" class="teacher-feature-card active">
 
                     <div class="teacher-feature-icon mint">
                         📝
@@ -694,7 +694,7 @@ function teacherDashboardEscape($value)
                         به‌زودی
                     </span>
 
-                </div>
+                </a>
 
             </div>
 

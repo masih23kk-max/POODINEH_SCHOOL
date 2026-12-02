@@ -363,7 +363,7 @@ try {
 
                     </a>
 
-                    <div class="feature-card feature-disabled">
+                    <a href="exams.php" class="feature-card">
 
                         <div class="feature-icon blue-icon">
                             📚
@@ -433,7 +433,7 @@ try {
                             به‌زودی
                         </span>
 
-                    </div>
+                    </a>
 
                     <div class="feature-card feature-disabled">
 

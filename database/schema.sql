@@ -221,4 +221,35 @@ CREATE TABLE IF NOT EXISTS school_announcements (
     REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+CREATE TABLE IF NOT EXISTS teacher_assessments (
+ id INT UNSIGNED NOT NULL AUTO_INCREMENT, teacher_id INT UNSIGNED NOT NULL, class_id INT UNSIGNED NOT NULL,
+ subject_name VARCHAR(100) NOT NULL, title VARCHAR(150) NOT NULL, description TEXT DEFAULT NULL,
+ kind VARCHAR(20) NOT NULL DEFAULT 'exam', opens_at DATETIME NOT NULL, closes_at DATETIME NOT NULL,
+ duration_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 20, attempt_limit TINYINT UNSIGNED NOT NULL DEFAULT 1,
+ status VARCHAR(20) NOT NULL DEFAULT 'draft', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(id), KEY idx_assessment_class_time(class_id,status,opens_at,closes_at),
+ CONSTRAINT fk_assessment_teacher FOREIGN KEY(teacher_id) REFERENCES users(id) ON DELETE CASCADE,
+ CONSTRAINT fk_assessment_class FOREIGN KEY(class_id) REFERENCES classes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS assessment_questions (
+ id INT UNSIGNED NOT NULL AUTO_INCREMENT, assessment_id INT UNSIGNED NOT NULL,
+ question_text TEXT NOT NULL, option_a VARCHAR(500) NOT NULL, option_b VARCHAR(500) NOT NULL,
+ option_c VARCHAR(500) NOT NULL, option_d VARCHAR(500) NOT NULL, correct_option CHAR(1) NOT NULL,
+ points DECIMAL(6,2) NOT NULL DEFAULT 1, sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+ PRIMARY KEY(id), KEY idx_assessment_question_order(assessment_id,sort_order),
+ CONSTRAINT fk_assessment_question_assessment FOREIGN KEY(assessment_id) REFERENCES teacher_assessments(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS assessment_attempts (
+ id INT UNSIGNED NOT NULL AUTO_INCREMENT, assessment_id INT UNSIGNED NOT NULL, student_id INT UNSIGNED NOT NULL,
+ attempt_no TINYINT UNSIGNED NOT NULL DEFAULT 1, started_at DATETIME NOT NULL, submitted_at DATETIME DEFAULT NULL,
+ score DECIMAL(8,2) DEFAULT NULL, status VARCHAR(20) NOT NULL DEFAULT 'in_progress',
+ PRIMARY KEY(id), UNIQUE KEY uq_assessment_attempt(assessment_id,student_id,attempt_no),
+ KEY idx_assessment_attempt_student(student_id,assessment_id,status),
+ CONSTRAINT fk_assessment_attempt_assessment FOREIGN KEY(assessment_id) REFERENCES teacher_assessments(id) ON DELETE CASCADE,
+ CONSTRAINT fk_assessment_attempt_student FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
