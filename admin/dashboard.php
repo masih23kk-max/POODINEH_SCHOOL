@@ -52,12 +52,13 @@ try {
     $classCount = 0;
 }
 
-/* آمار آزمون‌ها
-   تا زمانی که ساختار جدول آزمون‌ها قطعی نشده،
-   مقدار آزمون‌ها به‌صورت صفر نمایش داده می‌شود.
-*/
-
-$examCount = 0;
+/* تعداد آزمون‌های ثبت‌شده */
+try {
+    $stmt = $pdo->query("SELECT COUNT(*) FROM teacher_assessments");
+    $examCount = (int) $stmt->fetchColumn();
+} catch (PDOException $e) {
+    $examCount = 0;
+}
 
 /* -------------------- توابع -------------------- */
 
@@ -192,10 +193,9 @@ function dashboardEscape($value)
                 امکانات آموزشی
             </div>
 
-            <a href="#" class="menu-disabled" aria-disabled="true">
+            <a href="assessments.php">
                 <span>📝</span>
-                <span>آزمون‌ها</span>
-                <small>به‌زودی</small>
+                <span>نظارت بر آزمون‌ها</span>
             </a>
 
             <a href="#" class="menu-disabled" aria-disabled="true">
@@ -437,6 +437,11 @@ function dashboardEscape($value)
                     <a href="grades.php">
                         <span>📝</span>
                         ثبت نمرات
+                    </a>
+
+                    <a href="assessments.php">
+                        <span>📋</span>
+                        نظارت بر آزمون‌ها
                     </a>
 
                 </div>
