@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="پودینه؛ سامانه‌ی آموزشی مدرسه برای دانش‌آموزان، معلمان و والدین با کلاس‌ها، تکلیف، آزمون و ارتباط یکپارچه.">
+    <meta name="theme-color" content="#f5f1ff">
 
     <title>پودینه | مدرسه، یک قدم هوشمندتر</title>
 
@@ -38,7 +40,7 @@
 </a>
 
 <!-- منوی اصلی -->
-<nav class="main-nav">
+<nav class="main-nav" aria-label="ناوبری اصلی">
     <a href="#home" class="active">خانه</a>
     <a href="#about">درباره پودینه</a>
     <a href="#features">امکانات</a>
