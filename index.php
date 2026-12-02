@@ -66,7 +66,7 @@
 
 
     <!-- بخش معرفی -->
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
 
         <section class="hero-section" id="home">
 
