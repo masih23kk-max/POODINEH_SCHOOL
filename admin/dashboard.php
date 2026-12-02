@@ -173,6 +173,11 @@ function dashboardEscape($value)
                 <span>برنامه هفتگی</span>
             </a>
 
+            <a href="announcements.php">
+                <span>📢</span>
+                <span>اطلاعیه‌های مدرسه</span>
+            </a>
+
             <div class="admin-menu-title">
                 امکانات آموزشی
             </div>

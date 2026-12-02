@@ -463,23 +463,27 @@ const assert = require('node:assert/strict');
           'admin/grades.php',
           'admin/schedule.php',
           'admin/students_import.php',
-          'admin/student_edit.php?id=301'
+          'admin/student_edit.php?id=301',
+          'admin/announcements.php'
         ],
         teacher: [
           'teacher/class.php?class_id=201',
           'teacher/homework.php',
           'teacher/homework_submissions.php?homework_id=701',
-          'teacher/student.php?student_id=301&class_id=201'
+          'teacher/student.php?student_id=301&class_id=201',
+          'teacher/announcements.php'
         ],
         student: [
           'student/grades.php',
           'student/schedule.php',
           'student/homework.php',
-          'student/submit_homework.php?homework_id=701'
+          'student/submit_homework.php?homework_id=701',
+          'student/announcements.php'
         ],
         parent: [
           'parent/grades.php?student_id=301',
-          'parent/student.php?id=301'
+          'parent/student.php?id=301',
+          'parent/announcements.php'
         ]
       };
 
@@ -489,6 +493,23 @@ const assert = require('node:assert/strict');
         assert.ok(!loginTestPage.url().includes('login.php'), `${role} route must keep the authenticated session: ${route}`);
         const routeText = await loginTestPage.locator('body').innerText();
         assert.doesNotMatch(routeText, /Fatal error|Uncaught PDOException|Warning:/, `${role} route should render without PHP runtime errors: ${route}`);
+        if (route.endsWith('/announcements.php')) {
+          assert.ok(routeText.includes('CI seeded announcement'), `${role} should see announcements targeted to their class or role`);
+        }
+      }
+
+      if (role === 'admin') {
+        await loginTestPage.goto('http://127.0.0.1:8000/admin/announcements.php', { waitUntil: 'networkidle' });
+        await loginTestPage.locator('input[name="title"]').fill('CI created announcement');
+        await loginTestPage.locator('textarea[name="body"]').fill('Created by browser smoke test.');
+        await loginTestPage.locator('select[name="audience_role"]').selectOption('student');
+        await loginTestPage.locator('select[name="class_id"]').selectOption('201');
+        await loginTestPage.locator('select[name="status"]').selectOption('published');
+        await Promise.all([
+          loginTestPage.waitForNavigation({ waitUntil: 'networkidle' }),
+          loginTestPage.locator('.announcement-submit').click()
+        ]);
+        assert.match(await loginTestPage.locator('.announcement-flash').innerText(), /اطلاعیه منتشر شد/);
       }
 
       if (role === 'teacher') {

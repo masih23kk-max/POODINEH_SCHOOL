@@ -311,6 +311,11 @@ function teacherDashboardEscape($value)
                 <span>تکالیف</span>
             </a>
 
+            <a href="announcements.php" class="teacher-nav-link">
+                <span>📢</span>
+                <span>اطلاعیه‌های مدرسه</span>
+            </a>
+
             <div class="teacher-nav-link disabled">
                 <span>🧠</span>
                 <span>آزمون‌ها</span>

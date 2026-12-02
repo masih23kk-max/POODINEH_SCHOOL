@@ -150,6 +150,11 @@ try {
                 <span>تکالیف</span>
             </a>
 
+            <a href="announcements.php" class="nav-link">
+                <span>📢</span>
+                <span>اطلاعیه‌های مدرسه</span>
+            </a>
+
             <div class="nav-link disabled">
                 <span>🧠</span>
                 <span>آزمون‌ها</span>
