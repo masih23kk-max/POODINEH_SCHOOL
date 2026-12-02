@@ -239,9 +239,9 @@ CREATE TABLE IF NOT EXISTS teacher_assessments (
   PRIMARY KEY (id),
   KEY idx_assessment_class_time (class_id, status, opens_at, closes_at),
   CONSTRAINT fk_assessment_teacher FOREIGN KEY (teacher_id)
-    REFERENCES users (id) ON DELETE CASCADE,
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_assessment_class FOREIGN KEY (class_id)
-    REFERENCES classes (id) ON DELETE CASCADE
+    REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS assessment_questions (
@@ -253,12 +253,12 @@ CREATE TABLE IF NOT EXISTS assessment_questions (
   option_c VARCHAR(500) NOT NULL,
   option_d VARCHAR(500) NOT NULL,
   correct_option CHAR(1) NOT NULL,
-  points DECIMAL(6,2) NOT NULL DEFAULT 1,
+  points DECIMAL(6,2) NOT NULL DEFAULT 1.00,
   sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 1,
   PRIMARY KEY (id),
   KEY idx_assessment_question_order (assessment_id, sort_order),
   CONSTRAINT fk_assessment_question_assessment FOREIGN KEY (assessment_id)
-    REFERENCES teacher_assessments (id) ON DELETE CASCADE
+    REFERENCES teacher_assessments (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS assessment_attempts (
@@ -274,9 +274,9 @@ CREATE TABLE IF NOT EXISTS assessment_attempts (
   UNIQUE KEY uq_assessment_attempt (assessment_id, student_id, attempt_no),
   KEY idx_assessment_attempt_student (student_id, assessment_id, status),
   CONSTRAINT fk_assessment_attempt_assessment FOREIGN KEY (assessment_id)
-    REFERENCES teacher_assessments (id) ON DELETE CASCADE,
+    REFERENCES teacher_assessments (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_assessment_attempt_student FOREIGN KEY (student_id)
-    REFERENCES students (id) ON DELETE CASCADE
+    REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
