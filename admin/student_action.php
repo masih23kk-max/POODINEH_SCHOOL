@@ -26,9 +26,13 @@ if (
     exit;
 }
 
-/* دریافت اطلاعات */
-$studentId = isset($_POST['student_id'])
-    ? (int) $_POST['student_id']
+/* دریافت اطلاعات؛ شناسه باید یک عدد صحیح مثبت و scalar باشد. */
+$studentIdRaw = isset($_POST['student_id']) && is_string($_POST['student_id'])
+    ? $_POST['student_id']
+    : '';
+
+$studentId = ctype_digit($studentIdRaw) && (int) $studentIdRaw > 0
+    ? (int) $studentIdRaw
     : 0;
 
 $action = isset($_POST['action']) && is_string($_POST['action'])
