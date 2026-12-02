@@ -146,28 +146,28 @@
                         <a href="login.php?role=student"
                            class="role-card active"
                            data-role="student">
-                            <span class="role-icon">🎓</span>
+                            <span class="role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 8.5 12 3l10 5.5L12 14 2 8.5Zm4 3.2v4.1c3.6 2.5 8.4 2.5 12 0v-4.1l-6 3.3-6-3.3Zm14-2.1v5.1h1.5V8.8L20 9.6Z"/></svg></span>
                             <span>دانش‌آموز</span>
                         </a>
                 
                         <a href="login.php?role=teacher"
                            class="role-card"
                            data-role="teacher">
-                            <span class="role-icon">👨‍🏫</span>
+                            <span class="role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4ZM4 21v-2.2a8 8 0 0 1 16 0V21H4Z"/></svg></span>
                             <span>معلم</span>
                         </a>
                 
                         <a href="login.php?role=parent"
                            class="role-card"
                            data-role="parent">
-                            <span class="role-icon">👨‍👩‍👧</span>
+                            <span class="role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.2 11.2a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.6 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM1.5 20v-1.6a6.7 6.7 0 0 1 13.4 0V20H1.5Zm13.2-6.1a5.8 5.8 0 0 1 7.8 5.4V20h-6v-1.6a8.3 8.3 0 0 0-1.8-4.5Z"/></svg></span>
                             <span>والدین</span>
                         </a>
                 
                         <a href="login.php?role=admin"
                            class="role-card"
                            data-role="admin">
-                            <span class="role-icon">🛡️</span>
+                            <span class="role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 20 5v6.2c0 5.2-3.4 8.7-8 10.8-4.6-2.1-8-5.6-8-10.8V5l8-3Zm0 3.1L6.5 7v4.2c0 3.6 2.1 6.1 5.5 7.8 3.4-1.7 5.5-4.2 5.5-7.8V7L12 5.1Z"/></svg></span>
                             <span>مدیر مدرسه</span>
                         </a>
                 
@@ -245,7 +245,7 @@
                 
                 </section>
 
-        <!-- پیش‌نمایش داشبورد -->
+        
                 
 
 
