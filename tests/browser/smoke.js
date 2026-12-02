@@ -185,6 +185,19 @@ const assert = require('node:assert/strict');
     assert.match(await csrfLoginPage.locator('.login-error').innerText(), /درخواست ورود نامعتبر است/, 'Login must reject POST requests without a valid CSRF token');
     await csrfLoginPage.close();
 
+    // Malformed array-shaped credentials must be rejected cleanly, not crash PHP.
+    const malformedLoginPage = await browser.newPage();
+    await malformedLoginPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+    await malformedLoginPage.locator('input[name="username"]').fill('ci_admin');
+    await malformedLoginPage.locator('input[name="password"]').fill('TestPass123!');
+    await malformedLoginPage.locator('input[name="username"]').evaluate(element => { element.name = 'username[]'; });
+    const malformedResponsePromise = malformedLoginPage.waitForNavigation({ waitUntil: 'networkidle' });
+    await malformedLoginPage.locator('button[type="submit"]').click();
+    const malformedResponse = await malformedResponsePromise;
+    assert.equal(malformedResponse.status(), 200, 'Malformed login fields should be handled without a server error');
+    assert.match(await malformedLoginPage.locator('.login-error').innerText(), /نام کاربری و رمز عبور را وارد کنید/, 'Array-shaped username should be treated as missing input');
+    await malformedLoginPage.close();
+
     // Admin assessment overview and its parameterized search/filter UI.
     const assessmentAdminPage = await browser.newPage();
     await assessmentAdminPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
