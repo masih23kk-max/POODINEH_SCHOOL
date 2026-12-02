@@ -15,6 +15,16 @@ const assert = require('node:assert/strict');
       assert.equal(response.status(), 200, 'Homepage should return HTTP 200');
       assert.match(await page.title(), /پودینه/, 'Homepage title should include Poodineh');
       await page.locator('.hero-section').waitFor();
+
+      // First keyboard stop is the visible-on-focus skip link.
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.className), 'skip-link');
+      const skipLinkTransform = await page.locator('.skip-link').evaluate(element => getComputedStyle(element).transform);
+      assert.notEqual(skipLinkTransform, 'matrix(1, 0, 0, 1, 0, -1)', 'Skip link should move into view on keyboard focus');
+      await page.locator('.skip-link').click();
+      assert.equal(new URL(page.url()).hash, '#main-content');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content', 'Skip link should focus the main content target');
+
       await page.locator('.role-card[data-role="admin"]').waitFor();
       await page.locator('#features').waitFor();
       await page.locator('#preview').waitFor();
