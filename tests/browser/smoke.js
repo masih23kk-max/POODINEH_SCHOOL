@@ -498,6 +498,16 @@ const assert = require('node:assert/strict');
           (await loginTestPage.locator('body').innerText()).includes('درس آزمایشی'),
           'Teacher weekly schedule should show the assigned seeded lesson'
         );
+        assert.equal(
+          await loginTestPage.locator('.day-card.today').count(),
+          1,
+          'Teacher weekly schedule should mark exactly one current weekday'
+        );
+        assert.equal(
+          await loginTestPage.locator('.day-card.today .today-label').innerText(),
+          'امروز',
+          'Current weekday should have a Persian today label'
+        );
         await loginTestPage.setViewportSize({ width: 390, height: 844 });
         const scheduleOverflow = await loginTestPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(scheduleOverflow <= 2, `Teacher weekly schedule should not overflow on mobile (overflow: ${scheduleOverflow}px)`);
