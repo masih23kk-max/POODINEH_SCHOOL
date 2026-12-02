@@ -1,146 +1,128 @@
-
 /* ========================================
    POODINEH SCHOOL
    Landing Page Interactions
    ======================================== */
 
-   document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* -------------------------------
-       انتخاب نقش کاربر
-    -------------------------------- */
-
+    /* انتخاب نقش ورود */
     const roleCards = document.querySelectorAll(".role-card");
     const selectedRole = document.getElementById("selectedRole");
 
-    roleCards.forEach(function (card) {
-
-        card.addEventListener("click", function (event) {
-
-            event.preventDefault();
-
-            // حذف حالت فعال از همه نقش‌ها
-            roleCards.forEach(function (item) {
-                item.classList.remove("active");
-            });
-
-            // فعال کردن نقش انتخاب‌شده
-            card.classList.add("active");
-
-            // دریافت نقش از آدرس لینک
-            const link = card.getAttribute("href");
-            const role = new URL(link, window.location.href)
-                .searchParams.get("role");
-
-            // ثبت نقش انتخاب‌شده در فرم
-            if (selectedRole && role) {
-                selectedRole.value = role;
+    function selectRole(card) {
+        roleCards.forEach(function (item) {
+            const isSelected = item === card;
+            item.classList.toggle("active", isSelected);
+            if (isSelected) {
+                item.setAttribute("aria-current", "true");
+            } else {
+                item.removeAttribute("aria-current");
             }
-
         });
 
-    });
-
-
-    /* -------------------------------
-       تغییر حالت روشن و تاریک
-    -------------------------------- */
-
-    const themeToggle = document.getElementById("themeToggle");
-
-    if (themeToggle) {
-
-        themeToggle.addEventListener("click", function () {
-
-            document.body.classList.toggle("dark-mode");
-
-            const darkModeEnabled =
-                document.body.classList.contains("dark-mode");
-
-            themeToggle.textContent =
-                darkModeEnabled ? "☀" : "☾";
-
-        });
-
+        const href = card.getAttribute("href");
+        if (selectedRole && href) {
+            const role = new URL(href, window.location.href).searchParams.get("role");
+            if (role) selectedRole.value = role;
+        }
     }
 
+    roleCards.forEach(function (card) {
+        card.addEventListener("click", function (event) {
+            event.preventDefault();
+            selectRole(card);
+        });
+    });
 
-    /* -------------------------------
-       حرکت پارالاکس تصویر
-    -------------------------------- */
+    const initiallySelectedRole = document.querySelector(".role-card.active") || roleCards[0];
+    if (initiallySelectedRole) selectRole(initiallySelectedRole);
 
+    /* تغییر پوسته با حفظ انتخاب کاربر */
+    const themeToggle = document.getElementById("themeToggle");
+
+    function syncThemeToggle() {
+        if (!themeToggle) return;
+        const isDark = document.body.classList.contains("dark-mode");
+        themeToggle.textContent = isDark ? "☀" : "☾";
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute(
+            "aria-label",
+            isDark ? "فعال کردن حالت روشن" : "فعال کردن حالت تیره"
+        );
+    }
+
+    if (themeToggle) {
+        try {
+            const savedTheme = window.localStorage.getItem("poodineh-theme");
+            if (savedTheme === "dark") {
+                document.body.classList.add("dark-mode");
+            } else if (savedTheme === "light") {
+                document.body.classList.remove("dark-mode");
+            }
+        } catch (error) {
+            // Theme remains usable when browser storage is unavailable.
+        }
+
+        syncThemeToggle();
+
+        themeToggle.addEventListener("click", function () {
+            const isDark = document.body.classList.toggle("dark-mode");
+            try {
+                window.localStorage.setItem("poodineh-theme", isDark ? "dark" : "light");
+            } catch (error) {
+                // Do not block theme switching if storage is disabled.
+            }
+            syncThemeToggle();
+        });
+    }
+
+    /* پارالاکس بسیار ملایم؛ فقط اشاره‌گر دقیق و بدون کاهش حرکت */
     const heroImage = document.querySelector(".hero-image");
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
 
-    if (heroImage && window.matchMedia("(pointer: fine)").matches) {
-
+    if (heroImage && finePointer && !reduceMotion) {
         document.addEventListener("mousemove", function (event) {
-
-            const x =
-                (event.clientX / window.innerWidth - 0.5) * 10;
-
-            const y =
-                (event.clientY / window.innerHeight - 0.5) * 10;
-
-            heroImage.style.transform =
-                "translate(" + x + "px, " + y + "px)";
-
+            const x = (event.clientX / window.innerWidth - 0.5) * 8;
+            const y = (event.clientY / window.innerHeight - 0.5) * 8;
+            heroImage.style.transform = "translate3d(" + x + "px, " + y + "px, 0)";
         });
 
         document.addEventListener("mouseleave", function () {
-
-            heroImage.style.transform = "translate(0, 0)";
-
+            heroImage.style.transform = "translate3d(0, 0, 0)";
         });
-
     }
 
-
-    /* -------------------------------
-       ورود نرم بخش‌ها هنگام اسکرول
-    -------------------------------- */
-
+    /* نمایش بخش‌ها هنگام ورود به دید؛ بدون پنهان‌کردن محتوا در حالت کاهش حرکت */
     const animatedSections = document.querySelectorAll(
         ".feature-card, .section-heading, .about-section"
     );
 
-    if ("IntersectionObserver" in window) {
-
-        const observer = new IntersectionObserver(
-            function (entries) {
-
-                entries.forEach(function (entry) {
-
-                    if (entry.isIntersecting) {
-
-                        entry.target.classList.add("is-visible");
-
-                        observer.unobserve(entry.target);
-
-                    }
-
-                });
-
-            },
-            {
-                threshold: 0.15
-            }
-        );
-
-        animatedSections.forEach(function (section, index) {
-
-            section.classList.add("reveal");
-        
-            // ورود پلکانی کارت‌های امکانات
-            if (section.classList.contains("feature-card")) {
-        
-                section.style.transitionDelay =
-                    (index * 100) + "ms";
-        
-            }
-        
-            observer.observe(section);
-        
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+        animatedSections.forEach(function (section) {
+            section.classList.add("is-visible");
         });
+        return;
     }
 
+    const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.15 });
+
+    let featureIndex = 0;
+    animatedSections.forEach(function (section) {
+        section.classList.add("reveal");
+
+        if (section.classList.contains("feature-card")) {
+            section.style.transitionDelay = (Math.min(featureIndex, 3) * 70) + "ms";
+            featureIndex += 1;
+        }
+
+        observer.observe(section);
+    });
 });
