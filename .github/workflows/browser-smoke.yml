@@ -37,10 +37,98 @@ jobs:
           mkdir -p config
           cat > config/database.php <<'PHP'
           <?php
-          // Temporary SQLite connection used only by the GitHub Actions browser tests.
-          $pdo = new PDO('sqlite::memory:');
+          // Temporary file-backed SQLite database used only by GitHub Actions.
+          $pdo = new PDO('sqlite:/tmp/poodineh-ci.sqlite');
           $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
           PHP
+
+          cat > /tmp/seed-poodineh-ci.php <<'PHP'
+          <?php
+          $pdo = new PDO('sqlite:/tmp/poodineh-ci.sqlite');
+          $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+          $pdo->exec('PRAGMA foreign_keys = ON');
+
+          $schema = [
+              "CREATE TABLE users (
+                  id INTEGER PRIMARY KEY,
+                  username TEXT UNIQUE NOT NULL,
+                  password_hash TEXT NOT NULL,
+                  full_name TEXT NOT NULL,
+                  role TEXT NOT NULL,
+                  is_active INTEGER NOT NULL DEFAULT 1,
+                  must_change_password INTEGER NOT NULL DEFAULT 0,
+                  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+              )",
+              "CREATE TABLE classes (
+                  id INTEGER PRIMARY KEY,
+                  grade INTEGER NOT NULL,
+                  class_name TEXT NOT NULL,
+                  is_active INTEGER NOT NULL DEFAULT 1
+              )",
+              "CREATE TABLE students (
+                  id INTEGER PRIMARY KEY,
+                  user_id INTEGER NOT NULL,
+                  class_id INTEGER NOT NULL,
+                  student_number TEXT,
+                  birth_date TEXT,
+                  gender TEXT,
+                  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+              )",
+              "CREATE TABLE student_grades (
+                  id INTEGER PRIMARY KEY,
+                  student_id INTEGER NOT NULL
+              )",
+              "CREATE TABLE class_schedules (
+                  id INTEGER PRIMARY KEY,
+                  teacher_id INTEGER NOT NULL
+              )",
+              "CREATE TABLE teacher_assignments (
+                  id INTEGER PRIMARY KEY,
+                  teacher_id INTEGER NOT NULL,
+                  class_id INTEGER NOT NULL,
+                  subject_name TEXT NOT NULL
+              )",
+              "CREATE TABLE parents (
+                  id INTEGER PRIMARY KEY,
+                  user_id INTEGER NOT NULL,
+                  phone TEXT
+              )",
+              "CREATE TABLE student_parents (
+                  id INTEGER PRIMARY KEY,
+                  parent_id INTEGER NOT NULL,
+                  student_id INTEGER NOT NULL,
+                  relationship TEXT
+              )"
+          ];
+          foreach ($schema as $sql) {
+              $pdo->exec($sql);
+          }
+
+          $insertUser = $pdo->prepare(
+              'INSERT INTO users (id, username, password_hash, full_name, role, is_active, must_change_password)
+               VALUES (?, ?, ?, ?, ?, 1, 0)'
+          );
+          $passwordHash = password_hash('TestPass123!', PASSWORD_DEFAULT);
+          $accounts = [
+              [101, 'ci_admin', 'CI مدیر آزمایشی', 'admin'],
+              [102, 'ci_teacher', 'CI معلم آزمایشی', 'teacher'],
+              [103, 'ci_student', 'CI دانش‌آموز آزمایشی', 'student'],
+              [104, 'ci_parent', 'CI والد آزمایشی', 'parent']
+          ];
+          foreach ($accounts as $account) {
+              $insertUser->execute([$account[0], $account[1], $passwordHash, $account[2], $account[3]]);
+          }
+
+          $pdo->exec("INSERT INTO classes (id, grade, class_name, is_active) VALUES (201, 7, 'CI-7A', 1)");
+          $pdo->exec("INSERT INTO students (id, user_id, class_id, student_number, birth_date, gender) VALUES (301, 103, 201, 'CI-001', '2013-01-01', 'unknown')");
+          $pdo->exec("INSERT INTO student_grades (id, student_id) VALUES (401, 301)");
+          $pdo->exec("INSERT INTO class_schedules (id, teacher_id) VALUES (501, 102)");
+          $pdo->exec("INSERT INTO teacher_assignments (id, teacher_id, class_id, subject_name) VALUES (601, 102, 201, 'درس آزمایشی')");
+          $pdo->exec("INSERT INTO parents (id, user_id, phone) VALUES (701, 104, '0000000000')");
+          $pdo->exec("INSERT INTO student_parents (id, parent_id, student_id, relationship) VALUES (801, 701, 301, 'والد')");
+          echo "Seeded isolated CI database\\n";
+          PHP
+          php /tmp/seed-poodineh-ci.php
 
           cat > __ci_session.php <<'PHP'
           <?php
