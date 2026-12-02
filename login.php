@@ -13,8 +13,7 @@ $roles = [
     'student'   => 'دانش‌آموز',
     'teacher'   => 'معلم',
     'parent'    => 'والدین',
-    'admin'     => 'مدیر مدرسه',
-    'technical' => 'پنل فنی'
+    'admin'     => 'مدیر مدرسه'
 ];
 
 $role = isset($_GET['role']) && is_string($_GET['role'])
@@ -156,12 +155,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     exit;
                 }
 
-                /* پنل فنی فعلاً آماده نشده */
-                if ($user['role'] === 'technical') {
-
-                    $successMessage =
-                        'ورود موفق بود، اما پنل فنی هنوز آماده نشده است.';
-                }
             }
 
         } catch (PDOException $e) {

@@ -10,8 +10,8 @@ if($assessmentId<=0||$attemptId<=0){http_response_code(400);exit('شناسه آ�
 $st=$pdo->prepare('SELECT a.id,a.title,a.subject_name,c.grade,c.class_name FROM teacher_assessments a JOIN classes c ON c.id=a.class_id WHERE a.id=? AND a.teacher_id=? LIMIT 1');
 $st->execute([$assessmentId,$teacherId]);$assessment=$st->fetch(PDO::FETCH_ASSOC);
 if(!$assessment){http_response_code(404);exit('آزمون پیدا نشد یا دسترسی ندارید.');}
-$st=$pdo->prepare('SELECT t.id,t.attempt_no,t.started_at,t.submitted_at,t.score,t.status,u.full_name,s.student_number FROM assessment_attempts t JOIN students s ON s.id=t.student_id JOIN users u ON u.id=s.user_id WHERE t.id=? AND t.assessment_id=? LIMIT 1');
-$st->execute([$attemptId,$assessmentId]);$attempt=$st->fetch(PDO::FETCH_ASSOC);
+$st=$pdo->prepare('SELECT t.id,t.attempt_no,t.started_at,t.submitted_at,t.score,t.status,u.full_name,s.student_number FROM assessment_attempts t JOIN students s ON s.id=t.student_id JOIN users u ON u.id=s.user_id WHERE t.id=? AND t.assessment_id=? AND t.status IN (?,?) LIMIT 1');
+$st->execute([$attemptId,$assessmentId,'submitted','timed_out']);$attempt=$st->fetch(PDO::FETCH_ASSOC);
 if(!$attempt){http_response_code(404);exit('تلاش آزمون پیدا نشد.');}
 $st=$pdo->prepare('SELECT q.question_text,q.option_a,q.option_b,q.option_c,q.option_d,q.correct_option,q.points,aa.selected_option,aa.is_correct,aa.awarded_points FROM assessment_attempt_answers aa JOIN assessment_questions q ON q.id=aa.question_id WHERE aa.attempt_id=? AND q.assessment_id=? ORDER BY q.sort_order,q.id');
 $st->execute([$attemptId,$assessmentId]);$answers=$st->fetchAll(PDO::FETCH_ASSOC);

@@ -1065,8 +1065,27 @@ const assert = require('node:assert/strict');
     await Promise.all([examStudentPage.waitForNavigation({ waitUntil: 'networkidle' }), examStudentPage.locator('button[type="submit"]').click()]);
     await examStudentPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
     const assessmentCard = examStudentPage.locator('.card').filter({ hasText: 'CI timed assessment' });
+    const assessmentHref = await assessmentCard.locator('a.action').getAttribute('href');
+    const assessmentId = Number(new URL(assessmentHref, 'http://127.0.0.1:8000/student/exams.php').searchParams.get('id'));
+    assert.ok(assessmentId > 0, 'Published assessment link should contain its ID');
     await assessmentCard.locator('a.action').click();
     await examStudentPage.locator('button[name="action"][value="start"]').click();
+    await examStudentPage.waitForURL(/attempt_id=/);
+    const activeAttemptId = new URL(examStudentPage.url()).searchParams.get('attempt_id');
+    assert.ok(activeAttemptId, 'Starting an assessment should create a tracked attempt');
+
+    // A teacher must not see the correct answer key while a student is still answering.
+    const activeReviewTeacher = await browser.newPage();
+    await activeReviewTeacher.goto('http://127.0.0.1:8000/login.php?role=teacher', { waitUntil: 'networkidle' });
+    await activeReviewTeacher.locator('input[name="username"]').fill('ci_teacher');
+    await activeReviewTeacher.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([activeReviewTeacher.waitForNavigation({ waitUntil: 'networkidle' }), activeReviewTeacher.locator('button[type="submit"]').click()]);
+    await activeReviewTeacher.goto(`http://127.0.0.1:8000/teacher/assessment_results.php?id=${assessmentId}`, { waitUntil: 'networkidle' });
+    assert.equal(await activeReviewTeacher.locator(`a[href*="assessment_attempt_review.php"][href*="attempt_id=${activeAttemptId}"]`).count(), 0, 'Results list must not expose review links for in-progress attempts');
+    const activeReviewResponse = await activeReviewTeacher.goto(`http://127.0.0.1:8000/teacher/assessment_attempt_review.php?id=${assessmentId}&attempt_id=${activeAttemptId}`, { waitUntil: 'networkidle' });
+    assert.equal(activeReviewResponse.status(), 404, 'Server must deny answer review for an in-progress attempt');
+    await activeReviewTeacher.close();
+
     await examStudentPage.locator('.choice input[value="a"]').first().check();
     await examStudentPage.locator('.choice input[value="b"]').nth(1).check();
     await Promise.all([examStudentPage.waitForNavigation({ waitUntil: 'networkidle' }), examStudentPage.locator('#answerForm button[type="submit"], #answerForm button:not([type])').click()]);
