@@ -172,6 +172,19 @@ const assert = require('node:assert/strict');
       await rejectedPage.close();
     }
 
+    // Login POST must reject a missing anti-CSRF token before credential processing.
+    const csrfLoginPage = await browser.newPage();
+    await csrfLoginPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+    await csrfLoginPage.locator('input[name="username"]').fill('ci_admin');
+    await csrfLoginPage.locator('input[name="password"]').fill('TestPass123!');
+    await csrfLoginPage.locator('input[name="csrf_token"]').evaluate(element => element.remove());
+    await Promise.all([
+      csrfLoginPage.waitForNavigation({ waitUntil: 'networkidle' }),
+      csrfLoginPage.locator('button[type="submit"]').click()
+    ]);
+    assert.match(await csrfLoginPage.locator('.login-error').innerText(), /درخواست ورود نامعتبر است/, 'Login must reject POST requests without a valid CSRF token');
+    await csrfLoginPage.close();
+
     // Admin assessment overview and its parameterized search/filter UI.
     const assessmentAdminPage = await browser.newPage();
     await assessmentAdminPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
