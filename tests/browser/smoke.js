@@ -19,8 +19,8 @@ const assert = require('node:assert/strict');
       // First keyboard stop is the visible-on-focus skip link.
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.className), 'skip-link');
-      const skipLinkTransform = await page.locator('.skip-link').evaluate(element => getComputedStyle(element).transform);
-      assert.notEqual(skipLinkTransform, 'matrix(1, 0, 0, 1, 0, -1)', 'Skip link should move into view on keyboard focus');
+      const skipLinkTop = await page.locator('.skip-link').evaluate(element => element.getBoundingClientRect().top);
+      assert.ok(skipLinkTop >= 0 && skipLinkTop < 80, 'Skip link should move into view on keyboard focus');
       await page.locator('.skip-link').click();
       assert.equal(new URL(page.url()).hash, '#main-content');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content', 'Skip link should focus the main content target');
