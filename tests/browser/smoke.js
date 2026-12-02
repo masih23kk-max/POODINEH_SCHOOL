@@ -497,6 +497,10 @@ const assert = require('node:assert/strict');
           1,
           'Student dashboard should offer an active school messaging shortcut'
         );
+        const lessonsCard = loginTestPage.locator('.student-feature-grid .disabled-feature').filter({ hasText: 'درس‌های من' });
+        assert.equal(await lessonsCard.count(), 1, 'Lessons card should remain clearly disabled until its page is implemented');
+        assert.equal(await lessonsCard.evaluate(card => card.tagName), 'DIV', 'Disabled lessons card must not be a misleading link');
+        assert.equal(await loginTestPage.locator('.student-feature-grid a[href="exams.php"]').count(), 1, 'Only the actual exams card should link to the exams page');
         await loginTestPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
         assert.equal(await loginTestPage.title(), 'آزمون‌های من | پودینه');
         assert.match(await loginTestPage.locator('h1').innerText(), /آزمون‌ها و کوییزهای من/);
