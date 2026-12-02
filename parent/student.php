@@ -1,18 +1,8 @@
 
 <?php
-session_start();
+$requiredRole = 'parent';
+require_once __DIR__ . '/../includes/auth.php';
 
-/* بررسی ورود والد */
-if (
-    !isset($_SESSION['user_id']) ||
-    !isset($_SESSION['role']) ||
-    $_SESSION['role'] !== 'parent'
-) {
-    header('Location: ../login.php?role=parent');
-    exit;
-}
-
-require_once __DIR__ . '/../config/database.php';
 
 $userId = (int) $_SESSION['user_id'];
 
