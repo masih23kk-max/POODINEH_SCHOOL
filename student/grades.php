@@ -1,16 +1,6 @@
-
 <?php
-session_start();
-
-if (
-    !isset($_SESSION['user_id']) ||
-    !isset($_SESSION['role']) ||
-    $_SESSION['role'] !== 'student'
-) {
-    header('Location: ../login.php?role=student');
-    exit;
-}
-
+$requiredRole = 'student';
+require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../config/database.php';
 
 $userId = (int) $_SESSION['user_id'];
