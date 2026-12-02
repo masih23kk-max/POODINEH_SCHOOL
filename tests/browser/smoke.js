@@ -102,6 +102,36 @@ const assert = require('node:assert/strict');
       await rolePage.close();
     }
 
+    // Exercise real credential authentication and the destination dashboard for every role.
+    const realLoginAccounts = {
+      admin: { username: 'ci_admin', fullName: 'CI مدیر آزمایشی', dashboard: 'admin/dashboard.php', title: /داشبورد مدیریت/ },
+      teacher: { username: 'ci_teacher', fullName: 'CI معلم آزمایشی', dashboard: 'teacher/dashboard.php', title: /داشبورد معلم/ },
+      student: { username: 'ci_student', fullName: 'CI دانش‌آموز آزمایشی', dashboard: 'student/dashboard.php', title: /داشبورد دانش‌آموز/ },
+      parent: { username: 'ci_parent', fullName: 'CI والد آزمایشی', dashboard: 'parent/dashboard.php', title: /پنل والدین/ }
+    };
+
+    for (const [role, account] of Object.entries(realLoginAccounts)) {
+      const loginTestPage = await browser.newPage();
+      loginTestPage.on('pageerror', error => errors.push(error.message));
+      await loginTestPage.goto(`http://127.0.0.1:8000/login.php?role=${role}`, { waitUntil: 'networkidle' });
+      await loginTestPage.locator('input[name="username"]').fill(account.username);
+      await loginTestPage.locator('input[name="password"]').fill('TestPass123!');
+      await Promise.all([
+        loginTestPage.waitForNavigation({ waitUntil: 'networkidle' }),
+        loginTestPage.locator('button[type="submit"]').click()
+      ]);
+      assert.ok(
+        loginTestPage.url().endsWith('/' + account.dashboard),
+        `Successful ${role} login should reach its own dashboard (actual: ${loginTestPage.url()})`
+      );
+      assert.match(await loginTestPage.title(), account.title, `Dashboard title should identify ${role}`);
+      assert.ok(
+        (await loginTestPage.locator('body').innerText()).includes(account.fullName),
+        `The ${role} dashboard should show the authenticated account name`
+      );
+      await loginTestPage.close();
+    }
+
     assert.deepEqual(errors, [], 'No uncaught JavaScript errors should occur');
     console.log('Browser smoke tests passed: homepage, mobile, role login pages, anonymous and wrong-role access');
   } finally {
