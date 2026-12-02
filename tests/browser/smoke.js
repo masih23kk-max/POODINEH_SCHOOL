@@ -13,6 +13,8 @@ const assert = require('node:assert/strict');
       page.on('pageerror', error => errors.push(error.message));
       const response = await page.goto('http://127.0.0.1:8000/index.php', { waitUntil: 'networkidle' });
       assert.equal(response.status(), 200, 'Homepage should return HTTP 200');
+      const databaseDiagnosticResponse = await page.request.get('http://127.0.0.1:8000/test_db.php');
+      assert.equal(databaseDiagnosticResponse.status(), 404, 'Database diagnostic must not be accessible over HTTP');
       assert.match(await page.title(), /پودینه/, 'Homepage title should include Poodineh');
       await page.locator('.hero-section').waitFor();
 
