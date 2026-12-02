@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/session.php';
+poodineh_start_session();
 
 /* پاک کردن اطلاعات نشست */
 $_SESSION = array();
