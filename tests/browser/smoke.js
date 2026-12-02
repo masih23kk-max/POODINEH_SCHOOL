@@ -357,7 +357,8 @@ const assert = require('node:assert/strict');
         ]);
         assert.ok(loginTestPage.url().endsWith('/student/homework.php?submitted=1'), 'Student submission should return to homework list with success state');
         await loginTestPage.goto(`http://127.0.0.1:8000/student/submit_homework.php?homework_id=${e2eHomeworkId}`, { waitUntil: 'networkidle' });
-        assert.ok((await loginTestPage.locator('.status-box').innerText()).includes('پاسخ شما ثبت شده است'));
+        const studentStatusBoxes = await loginTestPage.locator('.status-box').allInnerTexts();
+        assert.ok(studentStatusBoxes.some(statusText => statusText.includes('پاسخ شما ثبت شده است')), 'Student should see the submitted status message');
         assert.equal(await loginTestPage.locator('button.submit-button').count(), 0, 'Submitted homework should be locked while awaiting review');
       }
 
