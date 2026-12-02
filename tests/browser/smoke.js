@@ -498,6 +498,7 @@ const assert = require('node:assert/strict');
           if (role === 'student') {
             assert.ok(routeText.includes('CI created announcement'), 'Student in the target class should see the student-only published announcement');
             assert.ok(!routeText.includes('CI draft announcement'), 'Draft announcements must never appear in student view');
+            await loginTestPage.screenshot({ path: 'test-results/announcements-student.png', fullPage: true });
           } else if (role === 'teacher' || role === 'parent') {
             assert.ok(!routeText.includes('CI created announcement'), `${role} must not see a student-only announcement`);
           }
@@ -528,6 +529,7 @@ const assert = require('node:assert/strict');
         ]);
         assert.match(await loginTestPage.locator('.announcement-flash').innerText(), /پیش‌نویس ذخیره شد/);
         assert.ok((await loginTestPage.locator('body').innerText()).includes('CI draft announcement'), 'Admin should see saved drafts in the management list');
+        await loginTestPage.screenshot({ path: 'test-results/announcements-admin.png', fullPage: true });
 
         // A 100-character Persian title is under the limit even though UTF-8 byte length is larger.
         const unicodeAnnouncementResponse = await loginTestPage.evaluate(async () => {
@@ -593,6 +595,7 @@ const assert = require('node:assert/strict');
         const otherStudentAnnouncementText = await otherStudentAnnouncementsPage.locator('body').innerText();
         assert.ok(!otherStudentAnnouncementText.includes('CI seeded announcement'), 'A student from another class must not see class-targeted announcements');
         assert.ok(!otherStudentAnnouncementText.includes('CI created announcement'), 'A student from another class must not see class-targeted role announcements');
+        await otherStudentAnnouncementsPage.screenshot({ path: 'test-results/announcements-other-class.png', fullPage: true });
         await otherStudentAnnouncementsPage.close();
       }
 

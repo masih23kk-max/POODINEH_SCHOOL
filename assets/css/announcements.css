@@ -1,1 +1,334 @@
-.announcements-page{margin:0;min-height:100vh;background:#f4f0ff;color:#352a56;font-family:inherit;padding:28px 16px 60px}.announcements-shell{width:min(1080px,100%);margin:0 auto}.announcements-header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:12px 0 28px}.announcements-header h1{margin:8px 0;font-size:clamp(25px,4vw,36px)}.announcements-header p{margin:0;color:#817a9b;line-height:1.8}.announcement-eyebrow{font-size:11px;letter-spacing:1.5px;color:#8a79dc}.announcement-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:14px;background:#fff;color:#6d5bd0;text-decoration:none;border:1px solid #e6e0fa}.announcement-panel{margin:18px 0;padding:clamp(18px,3vw,30px);border:1px solid rgba(255,255,255,.9);border-radius:24px;background:rgba(255,255,255,.78);box-shadow:0 14px 40px rgba(89,73,164,.08)}.announcement-panel h2{margin:0 0 20px;font-size:22px}.announcement-form{display:grid;gap:16px}.announcement-form label{display:grid;gap:8px;font-size:13px;color:#6f678d}.announcement-form input,.announcement-form textarea,.announcement-form select{width:100%;min-height:46px;padding:12px 14px;border:1px solid #e3def3;border-radius:13px;background:#fff;color:#352a56;font:inherit;box-sizing:border-box}.announcement-form textarea{resize:vertical;line-height:1.9}.announcement-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.announcement-submit{min-height:48px;padding:0 24px;border:0;border-radius:14px;background:linear-gradient(135deg,#9b8bea,#7562d4);color:#fff;font:inherit;font-weight:700;cursor:pointer;justify-self:start}.announcement-flash{padding:14px 18px;border-radius:14px;margin-bottom:16px;line-height:1.8}.announcement-flash.success{background:#e5f8f0;color:#276b54}.announcement-flash.error{background:#fff0f1;color:#a33c50}.announcement-list{display:grid;gap:14px}.announcement-item{padding:22px;border:1px solid #e9e3f7;border-radius:18px;background:#fff}.announcement-item h3,.announcement-item h2{margin:12px 0;font-size:19px}.announcement-item p{margin:0;color:#625b7c;line-height:2;white-space:normal;overflow-wrap:anywhere}.announcement-item small{display:block;margin-top:14px;color:#8982a4}.announcement-item-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#8982a4;font-size:12px}.announcement-status{padding:5px 10px;border-radius:999px;background:#e8e3ff;color:#6e5bd0}.announcement-status.draft{background:#fff0df;color:#9b5b20}.announcement-empty{padding:24px;text-align:center;color:#817a9b;line-height:1.9}@media(max-width:700px){.announcements-header{align-items:flex-start;flex-direction:column}.announcement-form-grid{grid-template-columns:1fr}.announcement-submit{width:100%}}
+/* Public announcement views keep the soft Poodineh surface; admin management uses the dashboard's dark palette. */
+.announcements-page {
+    margin: 0;
+    min-height: 100vh;
+    padding: 28px 16px 60px;
+    background: #f4f0ff;
+    color: #352a56;
+    font-family: inherit;
+}
+
+.announcements-shell {
+    width: min(1080px, 100%);
+    margin: 0 auto;
+}
+
+.announcements-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 12px 0 28px;
+}
+
+.announcements-header h1 {
+    margin: 8px 0;
+    font-size: clamp(25px, 4vw, 36px);
+}
+
+.announcements-header p {
+    margin: 0;
+    color: #817a9b;
+    line-height: 1.8;
+}
+
+.announcement-eyebrow {
+    color: #8a79dc;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.announcement-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #e6e0fa;
+    border-radius: 14px;
+    background: #fff;
+    color: #6d5bd0;
+    text-decoration: none;
+    transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.announcement-panel {
+    margin: 18px 0;
+    padding: clamp(18px, 3vw, 30px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 14px 40px rgba(89, 73, 164, 0.08);
+}
+
+.announcement-panel h2 {
+    margin: 0 0 20px;
+    font-size: 22px;
+}
+
+.announcement-form {
+    display: grid;
+    gap: 16px;
+}
+
+.announcement-form label {
+    display: grid;
+    gap: 8px;
+    color: #6f678d;
+    font-size: 13px;
+}
+
+.announcement-form input,
+.announcement-form textarea,
+.announcement-form select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #e3def3;
+    border-radius: 13px;
+    background: #fff;
+    color: #352a56;
+    font: inherit;
+}
+
+.announcement-form textarea {
+    resize: vertical;
+    line-height: 1.9;
+}
+
+.announcement-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.announcement-submit {
+    justify-self: start;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #9b8bea, #7562d4);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+
+.announcement-flash {
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    line-height: 1.8;
+}
+
+.announcement-flash.success {
+    background: #e5f8f0;
+    color: #276b54;
+}
+
+.announcement-flash.error {
+    background: #fff0f1;
+    color: #a33c50;
+}
+
+.announcement-list {
+    display: grid;
+    gap: 14px;
+}
+
+.announcement-item {
+    padding: 22px;
+    border: 1px solid #e9e3f7;
+    border-radius: 18px;
+    background: #fff;
+}
+
+.announcement-item h3,
+.announcement-item h2 {
+    margin: 12px 0;
+    font-size: 19px;
+}
+
+.announcement-item p {
+    margin: 0;
+    color: #625b7c;
+    line-height: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.announcement-item small {
+    display: block;
+    margin-top: 14px;
+    color: #8982a4;
+}
+
+.announcement-item-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #8982a4;
+    font-size: 12px;
+}
+
+.announcement-status {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #e8e3ff;
+    color: #6e5bd0;
+}
+
+.announcement-status.draft {
+    background: #fff0df;
+    color: #9b5b20;
+}
+
+.announcement-empty {
+    padding: 24px;
+    color: #817a9b;
+    text-align: center;
+    line-height: 1.9;
+}
+
+/* Admin announcement management: match the dark dashboard tokens. */
+.admin-announcements {
+    background:
+        radial-gradient(circle at 12% 8%, rgba(169, 154, 255, 0.1), transparent 30%),
+        radial-gradient(circle at 88% 16%, rgba(125, 224, 192, 0.06), transparent 28%),
+        #11101b;
+    color: #f3f0ff;
+}
+
+.admin-announcements .announcements-header p {
+    color: #b4accf;
+}
+
+.admin-announcements .announcement-panel {
+    border-color: rgba(169, 154, 255, 0.18);
+    background: #1c1a2a;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
+}
+
+.admin-announcements .announcement-form label {
+    color: #d2cbed;
+}
+
+.admin-announcements .announcement-form input,
+.admin-announcements .announcement-form textarea,
+.admin-announcements .announcement-form select {
+    border-color: rgba(169, 154, 255, 0.24);
+    background: #11101b;
+    color: #f4f1ff;
+}
+
+.admin-announcements .announcement-form input::placeholder,
+.admin-announcements .announcement-form textarea::placeholder {
+    color: #8f87aa;
+}
+
+.admin-announcements .announcement-back {
+    border-color: rgba(169, 154, 255, 0.24);
+    background: #1c1a2a;
+    color: #a99aff;
+}
+
+.admin-announcements .announcement-item {
+    border-color: rgba(169, 154, 255, 0.16);
+    background: #171523;
+}
+
+.admin-announcements .announcement-item p {
+    color: #d2cbed;
+}
+
+.admin-announcements .announcement-item small,
+.admin-announcements .announcement-item-meta {
+    color: #9f96bd;
+}
+
+.admin-announcements .announcement-status {
+    background: rgba(169, 154, 255, 0.16);
+    color: #c5baff;
+}
+
+.admin-announcements .announcement-status.draft {
+    background: rgba(255, 177, 125, 0.14);
+    color: #ffbf91;
+}
+
+.admin-announcements .announcement-flash.success {
+    border: 1px solid rgba(125, 224, 192, 0.2);
+    background: rgba(125, 224, 192, 0.1);
+    color: #aef5db;
+}
+
+.admin-announcements .announcement-flash.error {
+    border: 1px solid rgba(255, 177, 125, 0.2);
+    background: rgba(255, 177, 125, 0.1);
+    color: #ffb17d;
+}
+
+.announcement-back:hover,
+.announcement-submit:hover {
+    transform: translateY(-2px);
+}
+
+.announcement-back:hover {
+    border-color: #a99aff;
+}
+
+.announcement-submit:hover {
+    box-shadow: 0 10px 24px rgba(169, 154, 255, 0.22);
+}
+
+.announcement-back:active,
+.announcement-submit:active {
+    transform: translateY(0);
+}
+
+.announcement-submit:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.announcement-back:focus-visible,
+.announcement-submit:focus-visible,
+.announcement-form input:focus-visible,
+.announcement-form textarea:focus-visible,
+.announcement-form select:focus-visible {
+    outline: 3px solid #a99aff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .announcements-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .announcement-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .announcement-submit {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .announcement-back,
+    .announcement-submit {
+        transition: none;
+    }
+
+    .announcement-back:hover,
+    .announcement-submit:hover,
+    .announcement-back:active,
+    .announcement-submit:active {
+        transform: none;
+    }
+}
