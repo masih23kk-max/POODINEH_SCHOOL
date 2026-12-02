@@ -796,6 +796,7 @@ const assert = require('node:assert/strict');
     assert.ok(resultPageText.includes('میانگین نمره'));
     const attemptReviewLink = resultTeacherPage.locator('a[href*="assessment_attempt_review.php"]').first();
     assert.ok(await attemptReviewLink.count(), 'Teacher results should link to question-by-question review');
+    const attemptReviewHref = await attemptReviewLink.getAttribute('href');
     await attemptReviewLink.click();
     const reviewText = await resultTeacherPage.locator('body').innerText();
     assert.ok(reviewText.includes('پایتخت ایران کدام شهر است؟'));
@@ -822,6 +823,8 @@ const assert = require('node:assert/strict');
     assert.ok((await unauthorizedTeacherPage.locator('body').innerText()).includes('آزمون پیدا نشد یا دسترسی ندارید.'));
     const unauthorizedCsvResponse = await unauthorizedTeacherPage.request.get('http://127.0.0.1:8000/teacher/assessment_results.php?id=' + csvAssessmentId + '&export=csv');
     assert.equal(unauthorizedCsvResponse.status(), 404, 'CSV export must enforce the same teacher ownership check');
+    const unauthorizedReviewResponse = await unauthorizedTeacherPage.goto('http://127.0.0.1:8000/teacher/' + attemptReviewHref, { waitUntil: 'networkidle' });
+    assert.equal(unauthorizedReviewResponse.status(), 404, 'A different teacher must not access another teacher’s question-by-question review');
     await unauthorizedTeacherPage.close();
 
     // Private messaging, sender-only editing, class group access, and replies; messages have no delete action.
