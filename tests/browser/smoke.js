@@ -940,8 +940,13 @@ const assert = require('node:assert/strict');
     await Promise.all([approvalAdmin.waitForNavigation({ waitUntil: 'networkidle' }), pendingParentNews.locator('form button[value="approve"]').click()]);
     await approvalAdmin.close();
 
-    await notificationStudent.goto('http://127.0.0.1:8000/student/announcements.php', { waitUntil: 'networkidle' });
-    const studentNewsBody = await notificationStudent.locator('body').innerText();
+    const announcementStudent = await browser.newPage();
+    await announcementStudent.goto('http://127.0.0.1:8000/login.php?role=student', { waitUntil: 'networkidle' });
+    await announcementStudent.locator('input[name="username"]').fill('ci_student');
+    await announcementStudent.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([announcementStudent.waitForNavigation({ waitUntil: 'networkidle' }), announcementStudent.locator('button[type="submit"]').click()]);
+    await announcementStudent.goto('http://127.0.0.1:8000/student/announcements.php', { waitUntil: 'networkidle' });
+    const studentNewsBody = await announcementStudent.locator('body').innerText();
     assert.ok(studentNewsBody.includes('CI approved student news'));
     assert.ok(!studentNewsBody.includes('CI approved parent news'), 'Student must not see parent-only news');
     const announcementParent = await browser.newPage();
@@ -954,7 +959,7 @@ const assert = require('node:assert/strict');
     assert.ok(parentNewsBody.includes('CI approved parent news'));
     assert.ok(!parentNewsBody.includes('CI approved student news'), 'Parent must not see student-only news');
     await announcementParent.close();
-    await notificationStudent.close();
+    await announcementStudent.close();
 
 // Check PHP server output for fatal runtime failures during the browser suite.
     const fs = require('node:fs');
