@@ -78,18 +78,19 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* پارالاکس بسیار ملایم؛ فقط اشاره‌گر دقیق و بدون کاهش حرکت */
-    const heroImage = document.querySelector(".hero-image");
+    const heroIllustration = document.querySelector(".hero-illustration");
     const finePointer = window.matchMedia("(pointer: fine)").matches;
 
-    if (heroImage && finePointer && !reduceMotion) {
+    if (heroIllustration && finePointer && !reduceMotion) {
         document.addEventListener("mousemove", function (event) {
             const x = (event.clientX / window.innerWidth - 0.5) * 8;
             const y = (event.clientY / window.innerHeight - 0.5) * 8;
-            heroImage.style.transform = "translate3d(" + x + "px, " + y + "px, 0)";
+            // Move the wrapper so the image's independent floating animation keeps its transform.
+            heroIllustration.style.transform = "translate3d(" + x + "px, " + y + "px, 0)";
         });
 
         document.addEventListener("mouseleave", function () {
-            heroImage.style.transform = "translate3d(0, 0, 0)";
+            heroIllustration.style.transform = "";
         });
     }
 
