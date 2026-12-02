@@ -528,6 +528,14 @@ const assert = require('node:assert/strict');
         assert.match(await classesPage.locator('.classes-message').innerText(), /قبلاً برای این پایه ساخته شده است/);
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3, 'Duplicate class must not be inserted');
 
+        // Array-shaped grade input must be rejected without PHP conversion warnings.
+        await classesPage.locator('#grade').evaluate(select => select.name = 'grade[]');
+        await classesPage.locator('#grade').selectOption('8');
+        await classesPage.locator('#class_name').fill('CI-array-grade');
+        await submitClassForm();
+        assert.match(await classesPage.locator('.classes-message').innerText(), /پایه تحصیلی معتبر نیست/);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
+
         // Reject grades outside the supported 7th, 8th, and 9th grades.
         await classesPage.locator('#grade').evaluate(select => {
           const option = document.createElement('option');
