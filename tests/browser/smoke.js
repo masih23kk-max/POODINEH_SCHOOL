@@ -204,7 +204,7 @@ const assert = require('node:assert/strict');
       }
 
       if (role === 'admin') {
-        const classesPage = await loginTestPage.context().newPage();
+        const classesPage = loginTestPage;
         classesPage.on('pageerror', error => errors.push(error.message));
         await classesPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
         await classesPage.setViewportSize({ width: 390, height: 844 });
@@ -283,7 +283,6 @@ const assert = require('node:assert/strict');
         assert.match(await classesPage.locator('.classes-message').innerText(), /کلاس با موفقیت ساخته شد/);
         assert.equal(await classesPage.locator('b').count(), 0, 'User markup must not create HTML elements');
         assert.ok((await classesPage.locator('body').innerText()).includes(htmlName), 'Escaped markup should remain visible as text');
-        await classesPage.close();
       }
 
       await loginTestPage.close();
