@@ -199,6 +199,24 @@ const assert = require('node:assert/strict');
     assert.ok(forcedTeacherPage.url().endsWith('/change_password.php'), 'Teacher dashboard must enforce mandatory password change');
     await forcedTeacherPage.close();
 
+    // Homework attachment endpoints must authorize the actual student/teacher owner, not just the role.
+    const homeworkFileCases = [
+      { role: 'student', session: 'owner=1', route: 'student/homework_file.php?submission_id=901', status: 200, mime: 'image/png' },
+      { role: 'student', session: 'other=1', route: 'student/homework_file.php?submission_id=901', status: 404 },
+      { role: 'teacher', session: 'owner=1', route: 'teacher/homework_file.php?submission_id=901', status: 200, mime: 'image/png' },
+      { role: 'teacher', session: 'other=1', route: 'teacher/homework_file.php?submission_id=901', status: 404 }
+    ];
+    for (const testCase of homeworkFileCases) {
+      const filePage = await browser.newPage();
+      await filePage.goto(`http://127.0.0.1:8000/__ci_session.php?role=${testCase.role}&${testCase.session}`, { waitUntil: 'networkidle' });
+      const fileResponse = await filePage.goto(`http://127.0.0.1:8000/${testCase.route}`, { waitUntil: 'networkidle' });
+      assert.equal(fileResponse.status(), testCase.status, `${testCase.role} attachment access should return ${testCase.status} for ${testCase.session}`);
+      if (testCase.mime) {
+        assert.equal(fileResponse.headers()['content-type'].split(';')[0], testCase.mime, 'Authorized attachment should be served with its verified image MIME type');
+      }
+      await filePage.close();
+    }
+
     const protectedPages = {
       admin: 'admin/dashboard.php',
       teacher: 'teacher/dashboard.php',
