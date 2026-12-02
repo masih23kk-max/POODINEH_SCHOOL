@@ -54,8 +54,8 @@ if (isset($_SESSION['schedule_flash'])) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $token = isset($_POST['csrf_token'])
-        ? (string) $_POST['csrf_token']
+    $token = isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])
+        ? $_POST['csrf_token']
         : '';
 
     if (!hash_equals($csrfToken, $token)) {
