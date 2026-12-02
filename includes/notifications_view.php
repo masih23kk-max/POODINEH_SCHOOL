@@ -3,6 +3,7 @@ date_default_timezone_set('Asia/Tehran');$notificationUserId=(int)$_SESSION['use
 if(empty($_SESSION['notifications_csrf']))$_SESSION['notifications_csrf']=bin2hex(random_bytes(32));
 function poodinehNotificationEscape($v){return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');}
 function poodinehNotificationLength($v){return function_exists('mb_strlen')?mb_strlen($v,'UTF-8'):strlen($v);}
+require_once __DIR__.'/assessment_datetime.php';
 function poodinehNotificationFail($message){$_SESSION['notifications_flash']=$message;header('Location: notifications.php');exit;}
 $classRows=[];
 if($notificationRole==='admin'){$st=$pdo->query('SELECT id,grade,class_name FROM classes WHERE is_active=1 ORDER BY grade,class_name');$classRows=$st->fetchAll(PDO::FETCH_ASSOC);}
@@ -15,8 +16,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $csrf=isset($_POST['csrf_token'])&&is_string($_POST['csrf_token'])?$_POST['csrf_token']:'';if(!$csrf||!hash_equals($_SESSION['notifications_csrf'],$csrf))poodinehNotificationFail('درخواست معتبر نیست؛ صفحه را تازه‌سازی کنید.');
  if(!in_array($notificationRole,['admin','teacher'],true))poodinehNotificationFail('این بخش فقط برای مدیر و معلم است.');
  $title=isset($_POST['title'])&&is_string($_POST['title'])?trim($_POST['title']):'';$body=isset($_POST['body'])&&is_string($_POST['body'])?trim($_POST['body']):'';$audience=isset($_POST['audience_role'])&&is_string($_POST['audience_role'])?$_POST['audience_role']:'';
- $classId=isset($_POST['class_id'])?(int)$_POST['class_id']:0;$expiry=isset($_POST['expires_at'])&&is_string($_POST['expires_at'])?trim($_POST['expires_at']):'';$expiresAt=null;
- if($expiry!==''){$date=DateTime::createFromFormat('!Y-m-d\TH:i',$expiry);if(!$date)poodinehNotificationFail('زمان پایان معتبر نیست.');$expiresAt=$date->format('Y-m-d H:i:s');if(strtotime($expiresAt)<=time())poodinehNotificationFail('زمان پایان باید در آینده باشد.');}
+ $classId=isset($_POST['class_id'])&&is_string($_POST['class_id'])&&preg_match('/^\d+$/D',$_POST['class_id'])===1?(int)$_POST['class_id']:-1;$expiry=isset($_POST['expires_at'])&&is_string($_POST['expires_at'])?trim($_POST['expires_at']):'';$expiresAt=null;
+ if($expiry!==''){$date=poodinehParseAssessmentDateTime($expiry);if(!$date)poodinehNotificationFail('زمان پایان معتبر نیست.');$expiresAt=$date->format('Y-m-d H:i:s');if(strtotime($expiresAt)<=time())poodinehNotificationFail('زمان پایان باید در آینده باشد.');}
  if($title===''||poodinehNotificationLength($title)>150||$body===''||poodinehNotificationLength($body)>4000)poodinehNotificationFail('عنوان و متن اعلان را کامل کنید؛ حداکثر ۱۵۰ و ۴۰۰۰ کاراکتر.');
  if($notificationRole==='admin'){if(!in_array($audience,['all','student','teacher','parent'],true))poodinehNotificationFail('مخاطب معتبر نیست.');if($classId&&!isset($classMap[$classId]))poodinehNotificationFail('کلاس انتخابی معتبر نیست.');}
  else{if(!in_array($audience,['student','parent'],true)||!isset($classMap[$classId]))poodinehNotificationFail('معلم باید کلاس اختصاص‌یافته و مخاطب دانش‌آموز یا والد را انتخاب کند.');}

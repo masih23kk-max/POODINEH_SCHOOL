@@ -10,7 +10,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $csrf=isset($_POST['csrf_token'])&&is_string($_POST['csrf_token'])?$_POST['csrf_token']:'';
  if(!hash_equals($_SESSION['assessment_csrf'],$csrf)){$msg='درخواست نامعتبر است.';}
  else{
-  $aid=(int)($_POST['assignment_id']??0);$title=trim((string)($_POST['title']??''));$kind=(string)($_POST['kind']??'exam');$duration=(int)($_POST['duration_minutes']??20);$limit=(int)($_POST['attempt_limit']??1);$open=(string)($_POST['opens_at']??'');$close=(string)($_POST['closes_at']??'');$desc=trim((string)($_POST['description']??''));
+  $aid=isset($_POST['assignment_id'])&&is_string($_POST['assignment_id'])&&ctype_digit($_POST['assignment_id'])?(int)$_POST['assignment_id']:0;$title=isset($_POST['title'])&&is_string($_POST['title'])?trim($_POST['title']):'';$kind=isset($_POST['kind'])&&is_string($_POST['kind'])?$_POST['kind']:'exam';$duration=isset($_POST['duration_minutes'])&&is_string($_POST['duration_minutes'])?(int)$_POST['duration_minutes']:0;$limit=isset($_POST['attempt_limit'])&&is_string($_POST['attempt_limit'])?(int)$_POST['attempt_limit']:0;$open=isset($_POST['opens_at'])&&is_string($_POST['opens_at'])?$_POST['opens_at']:'';$close=isset($_POST['closes_at'])&&is_string($_POST['closes_at'])?$_POST['closes_at']:'';$desc=isset($_POST['description'])&&is_string($_POST['description'])?trim($_POST['description']):'';
   $assignment=null;foreach($assignments as $a){if((int)$a['id']===$aid){$assignment=$a;break;}}
   $rawQuestions=isset($_POST['questions'])&&is_array($_POST['questions'])?$_POST['questions']:[];$questions=[];$questionInvalid=false;
   foreach($rawQuestions as $q){if(!is_array($q))continue;$qtext=isset($q['text'])&&is_string($q['text'])?trim($q['text']):'';$opts=[];foreach(['a','b','c','d'] as $k)$opts[$k]=isset($q[$k])&&is_string($q[$k])?trim($q[$k]):'';$correct=isset($q['correct'])&&is_string($q['correct'])?$q['correct']:'a';$points=isset($q['points'])&&is_numeric($q['points'])?(float)$q['points']:1;
@@ -20,7 +20,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   }
   $op=poodinehParseAssessmentDateTime($open);$cl=poodinehParseAssessmentDateTime($close);
   if(!$assignment)$msg='این کلاس و درس به شما اختصاص ندارد.';
-  elseif($title===''||strlen($title)>150||!in_array($kind,['exam','quiz'],true)||$duration<1||$duration>180||$limit<1||$limit>20)$msg='عنوان، نوع یا مدت آزمون معتبر نیست.';
+  elseif($title===''||strlen($title)>150||strlen($desc)>12000||!in_array($kind,['exam','quiz'],true)||$duration<1||$duration>180||$limit<1||$limit>20)$msg='عنوان، نوع یا مدت آزمون معتبر نیست.';
   elseif(!$op||!$cl||$cl<=$op)$msg='زمان پایان باید بعد از شروع باشد.';
   elseif($questionInvalid||count($questions)<1||count($questions)>30)$msg='حداقل یک و حداکثر ۳۰ سؤال معتبر با چهار گزینه وارد کنید.';
   else{
