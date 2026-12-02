@@ -98,12 +98,18 @@ $now = new DateTime('now', new DateTimeZone('Asia/Tehran'));
 </section>
 
 <section class="admin-assessment-panel">
+  <form class="assessment-filter" method="get" action="assessments.php">
+    <label><span>جست‌وجو در عنوان، درس، کلاس یا معلم</span><input type="search" name="q" value="<?php echo adminAssessmentEscape($searchTerm); ?>" placeholder="عنوان آزمون یا نام معلم"></label>
+    <label><span>وضعیت</span><select name="status"><option value="">همه وضعیت‌ها</option><option value="published" <?php echo $statusFilter === 'published' ? 'selected' : ''; ?>>منتشرشده</option><option value="draft" <?php echo $statusFilter === 'draft' ? 'selected' : ''; ?>>پیش‌نویس</option></select></label>
+    <button type="submit">جست‌وجو</button>
+    <?php if ($searchTerm !== '' || $statusFilter !== ''): ?><a href="assessments.php">پاک‌کردن</a><?php endif; ?>
+  </form>
   <div class="panel-heading">
     <h2>فهرست آزمون‌ها</h2>
     <span>حداکثر ۱۰۰ مورد اخیر</span>
   </div>
   <?php if (!$assessments): ?>
-    <div class="admin-assessment-empty">هنوز آزمونی در سامانه ثبت نشده است.</div>
+    <div class="admin-assessment-empty">با این فیلتر آزمونی پیدا نشد.</div>
   <?php else: ?>
   <div class="admin-assessment-table-wrap">
     <table>
