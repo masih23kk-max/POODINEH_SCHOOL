@@ -332,3 +332,5 @@
         transform: none;
     }
 }
+
+.announcement-status.pending{background:rgba(255,177,125,.15);color:#ffbf91}.announcement-status.rejected{background:rgba(255,100,120,.12);color:#ff9eae}.announcement-review-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.announcement-review-actions form{margin:0}.announcement-review-reject{min-height:48px;padding:0 22px;border:1px solid rgba(255,120,140,.28);border-radius:14px;background:rgba(255,120,140,.1);color:#ff9eae;font:inherit;font-weight:700;cursor:pointer}.announcement-review-actions button{min-height:44px}.announcement-header-actions{display:flex;gap:10px;flex-wrap:wrap}

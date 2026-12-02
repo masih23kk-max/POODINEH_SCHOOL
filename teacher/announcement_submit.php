@@ -1,0 +1,21 @@
+<?php
+$requiredRole = 'teacher';
+require_once __DIR__ . '/../includes/auth.php';
+date_default_timezone_set('Asia/Tehran');
+$userId=(int)$_SESSION['user_id'];
+if(empty($_SESSION['announcement_submit_csrf']))$_SESSION['announcement_submit_csrf']=bin2hex(random_bytes(32));
+function teacherAnnouncementEscape($value){return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');}
+function teacherAnnouncementLength($value){if(function_exists('mb_strlen'))return mb_strlen($value,'UTF-8');$n=preg_match_all('/./us',$value,$m);return $n===false?strlen($value):$n;}
+$assignQuery=$pdo->prepare('SELECT DISTINCT c.id,c.grade,c.class_name FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id WHERE ta.teacher_id=? AND c.is_active=1 ORDER BY c.grade,c.class_name');
+$assignQuery->execute([$userId]);$classes=$assignQuery->fetchAll(PDO::FETCH_ASSOC);$message='';$error=false;
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ $token=isset($_POST['csrf_token'])&&is_string($_POST['csrf_token'])?$_POST['csrf_token']:'';
+ if(!$token||!hash_equals($_SESSION['announcement_submit_csrf'],$token)){$message='درخواست معتبر نیست؛ صفحه را تازه‌سازی کنید.';$error=true;}
+ else{$classId=isset($_POST['class_id'])?(int)$_POST['class_id']:0;$audience=isset($_POST['audience_role'])&&is_string($_POST['audience_role'])?$_POST['audience_role']:'';$title=isset($_POST['title'])&&is_string($_POST['title'])?trim($_POST['title']):'';$body=isset($_POST['body'])&&is_string($_POST['body'])?trim($_POST['body']):'';$allowed=false;foreach($classes as $class){if((int)$class['id']===$classId){$allowed=true;break;}}
+  if(!$allowed){$message='این کلاس به شما تخصیص داده نشده است.';$error=true;}
+  elseif(!in_array($audience,['student','parent'],true)){$message='مخاطب اعلان معتبر نیست.';$error=true;}
+  elseif($title===''||$body===''||teacherAnnouncementLength($title)>150||teacherAnnouncementLength($body)>12000){$message='عنوان و متن را کامل کنید؛ حداکثر ۱۵۰ و ۱۲۰۰۰ کاراکتر.';$error=true;}
+  else{try{$st=$pdo->prepare("INSERT INTO school_announcements(author_id,title,body,audience_role,class_id,status,published_at) VALUES(?,?,?,?,?,'pending',NULL)");$st->execute([$userId,$title,$body,$audience,$classId]);$message='برای بررسی مدیر ارسال شد.';}catch(PDOException $e){$message='ارسال اطلاعیه انجام نشد.';$error=true;}}
+ }
+}
+?><!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ارسال خبر | پودینه</title><link rel="stylesheet" href="../assets/css/main.css"><link rel="stylesheet" href="../assets/css/announcements.css"></head><body class="announcements-page"><main class="announcements-shell"><header class="announcements-header"><div><span class="announcement-eyebrow">POODINEH SCHOOL · TEACHER</span><h1>ارسال خبر برای تأیید</h1><p>خبر شما پس از بررسی و تأیید مدیر برای مخاطبان کلاس منتشر می‌شود.</p></div><a class="announcement-back" href="announcements.php">بازگشت</a></header><?php if($message!==''):?><div class="announcement-flash <?php echo $error?'error':'success';?>" role="status"><?php echo teacherAnnouncementEscape($message);?></div><?php endif;?><section class="announcement-panel"><h2>پیشنهاد اطلاعیه</h2><?php if(!$classes):?><p class="announcement-empty">هنوز کلاسی به شما تخصیص داده نشده است.</p><?php else:?><form method="post" class="announcement-form"><input type="hidden" name="csrf_token" value="<?php echo teacherAnnouncementEscape($_SESSION['announcement_submit_csrf']);?>"><label>عنوان<input name="title" maxlength="150" required></label><label>متن<textarea name="body" rows="6" maxlength="12000" required></textarea></label><div class="announcement-form-grid"><label>کلاس<select name="class_id" required><?php foreach($classes as $class):?><option value="<?php echo (int)$class['id'];?>">پایه <?php echo (int)$class['grade'];?> · <?php echo teacherAnnouncementEscape($class['class_name']);?></option><?php endforeach;?></select></label><label>مخاطب<select name="audience_role" required><option value="student">دانش‌آموزان کلاس</option><option value="parent">والدین کلاس</option></select></label></div><button class="announcement-submit" type="submit">ارسال برای تأیید مدیر</button></form><?php endif;?></section></main></body></html>

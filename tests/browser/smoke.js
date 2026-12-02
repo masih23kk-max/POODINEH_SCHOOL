@@ -907,6 +907,55 @@ const assert = require('node:assert/strict');
     assert.ok((await notificationStudent.locator('body').innerText()).includes('CI teacher notification'));
     await notificationStudent.close();
 
+    // Teacher submits news for admin review; approved items are published only to the selected audience.
+    const submitTeacher = await browser.newPage();
+    await submitTeacher.goto('http://127.0.0.1:8000/login.php?role=teacher', { waitUntil: 'networkidle' });
+    await submitTeacher.locator('input[name="username"]').fill('ci_teacher');
+    await submitTeacher.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([submitTeacher.waitForNavigation({ waitUntil: 'networkidle' }), submitTeacher.locator('button[type="submit"]').click()]);
+    await submitTeacher.goto('http://127.0.0.1:8000/teacher/announcement_submit.php', { waitUntil: 'networkidle' });
+    await submitTeacher.locator('input[name="title"]').fill('CI approved student news');
+    await submitTeacher.locator('textarea[name="body"]').fill('CI news body for enrolled students');
+    await submitTeacher.locator('select[name="class_id"]').selectOption('201');
+    await submitTeacher.locator('select[name="audience_role"]').selectOption('student');
+    await submitTeacher.locator('.announcement-submit').click();
+    assert.ok((await submitTeacher.locator('body').innerText()).includes('برای بررسی مدیر ارسال شد.'));
+    await submitTeacher.locator('input[name="title"]').fill('CI approved parent news');
+    await submitTeacher.locator('textarea[name="body"]').fill('CI news body for linked parents');
+    await submitTeacher.locator('select[name="audience_role"]').selectOption('parent');
+    await submitTeacher.locator('.announcement-submit').click();
+    assert.ok((await submitTeacher.locator('body').innerText()).includes('برای بررسی مدیر ارسال شد.'));
+    await submitTeacher.close();
+
+    const approvalAdmin = await browser.newPage();
+    await approvalAdmin.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+    await approvalAdmin.locator('input[name="username"]').fill('ci_admin');
+    await approvalAdmin.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([approvalAdmin.waitForNavigation({ waitUntil: 'networkidle' }), approvalAdmin.locator('button[type="submit"]').click()]);
+    await approvalAdmin.goto('http://127.0.0.1:8000/admin/announcements.php', { waitUntil: 'networkidle' });
+    const pendingStudentNews = approvalAdmin.locator('[data-pending-announcement]').filter({ hasText: 'CI approved student news' });
+    await Promise.all([approvalAdmin.waitForNavigation({ waitUntil: 'networkidle' }), pendingStudentNews.locator('form button[value="approve"]').click()]);
+    await approvalAdmin.goto('http://127.0.0.1:8000/admin/announcements.php', { waitUntil: 'networkidle' });
+    const pendingParentNews = approvalAdmin.locator('[data-pending-announcement]').filter({ hasText: 'CI approved parent news' });
+    await Promise.all([approvalAdmin.waitForNavigation({ waitUntil: 'networkidle' }), pendingParentNews.locator('form button[value="approve"]').click()]);
+    await approvalAdmin.close();
+
+    await notificationStudent.goto('http://127.0.0.1:8000/student/announcements.php', { waitUntil: 'networkidle' });
+    const studentNewsBody = await notificationStudent.locator('body').innerText();
+    assert.ok(studentNewsBody.includes('CI approved student news'));
+    assert.ok(!studentNewsBody.includes('CI approved parent news'), 'Student must not see parent-only news');
+    const announcementParent = await browser.newPage();
+    await announcementParent.goto('http://127.0.0.1:8000/login.php?role=parent', { waitUntil: 'networkidle' });
+    await announcementParent.locator('input[name="username"]').fill('ci_parent');
+    await announcementParent.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([announcementParent.waitForNavigation({ waitUntil: 'networkidle' }), announcementParent.locator('button[type="submit"]').click()]);
+    await announcementParent.goto('http://127.0.0.1:8000/parent/announcements.php', { waitUntil: 'networkidle' });
+    const parentNewsBody = await announcementParent.locator('body').innerText();
+    assert.ok(parentNewsBody.includes('CI approved parent news'));
+    assert.ok(!parentNewsBody.includes('CI approved student news'), 'Parent must not see student-only news');
+    await announcementParent.close();
+    await notificationStudent.close();
+
 // Check PHP server output for fatal runtime failures during the browser suite.
     const fs = require('node:fs');
     const phpLog = fs.readFileSync('/tmp/poodineh-php.log', 'utf8');
