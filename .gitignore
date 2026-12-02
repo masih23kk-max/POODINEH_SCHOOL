@@ -1,0 +1,8 @@
+config/database.php
+includes/config.php
+includes/database.php
+uploads/
+storage/
+*.sql
+*.log
+*.tmp
