@@ -170,6 +170,10 @@ try {
                 <span>💬</span>
                 <span>پیام‌رسان مدرسه</span>
             </a>
+            <a href="notifications.php" class="nav-link">
+                <span>🔔</span>
+                <span>اعلان‌های مدرسه</span>
+            </a>
 
         </nav>
 

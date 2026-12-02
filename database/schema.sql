@@ -329,4 +329,39 @@ CREATE TABLE IF NOT EXISTS school_messages (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
+
+CREATE TABLE IF NOT EXISTS school_notifications (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  author_id INT UNSIGNED NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  body TEXT NOT NULL,
+  audience_role VARCHAR(20) NOT NULL DEFAULT 'all',
+  class_id INT UNSIGNED DEFAULT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'published',
+  expires_at DATETIME DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_school_notifications_audience (audience_role, status, created_at),
+  KEY idx_school_notifications_class (class_id, status, expires_at),
+  CONSTRAINT fk_school_notification_author FOREIGN KEY (author_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_school_notification_class FOREIGN KEY (class_id)
+    REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS notification_reads (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  notification_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  read_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_notification_read_user (notification_id, user_id),
+  KEY idx_notification_reads_user (user_id, read_at),
+  CONSTRAINT fk_notification_read_notification FOREIGN KEY (notification_id)
+    REFERENCES school_notifications (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_notification_read_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 SET FOREIGN_KEY_CHECKS = 1;

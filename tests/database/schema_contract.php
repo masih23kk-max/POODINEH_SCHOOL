@@ -33,7 +33,9 @@ $contract = [
     'assessment_attempts' => ['assessment_id', 'student_id', 'attempt_no', 'started_at', 'submitted_at', 'score', 'status'],
     'school_conversations' => ['type', 'class_id', 'title', 'created_by', 'created_at', 'updated_at'],
     'conversation_members' => ['conversation_id', 'user_id', 'last_read_at', 'joined_at'],
-    'school_messages' => ['conversation_id', 'sender_id', 'body', 'created_at', 'edited_at']
+    'school_messages' => ['conversation_id', 'sender_id', 'body', 'created_at', 'edited_at'],
+    'school_notifications' => ['author_id', 'title', 'body', 'audience_role', 'class_id', 'status', 'expires_at', 'created_at'],
+    'notification_reads' => ['notification_id', 'user_id', 'read_at']
 ];
 
 $errors = [];

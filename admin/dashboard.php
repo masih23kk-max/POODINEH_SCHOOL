@@ -183,6 +183,11 @@ function dashboardEscape($value)
                 <span>پیام‌رسان مدرسه</span>
             </a>
 
+            <a href="notifications.php">
+                <span>🔔</span>
+                <span>اعلان‌های مدرسه</span>
+            </a>
+
             <div class="admin-menu-title">
                 امکانات آموزشی
             </div>

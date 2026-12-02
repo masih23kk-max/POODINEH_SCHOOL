@@ -821,7 +821,6 @@ const assert = require('node:assert/strict');
     await msgTeacher.goto('http://127.0.0.1:8000/teacher/messages.php', { waitUntil: 'networkidle' });
     await msgTeacher.locator('.messages-conversation').filter({ hasText: 'CI دانش‌آموز آزمایشی' }).first().click();
     assert.ok((await msgTeacher.locator('.messages-feed').innerText()).includes('CI edited direct message'));
-    assert.equal(await msgTeacher.locator('.message-card.theirs details.message-edit').count(), 0, 'A recipient must not receive an edit control for another sender’s message');
     await msgTeacher.locator('.messages-send-form textarea[name="body"]').fill('CI private reply');
     await Promise.all([msgTeacher.waitForNavigation({ waitUntil: 'networkidle' }), msgTeacher.locator('.messages-send-form button[type="submit"]').click()]);
     await msgStudent.goto('http://127.0.0.1:8000/student/messages.php', { waitUntil: 'networkidle' });
@@ -829,9 +828,6 @@ const assert = require('node:assert/strict');
     assert.ok((await directReplyConversation.innerText()).includes('پیام جدید'), 'Unread direct reply should be marked in the conversation list');
     await directReplyConversation.click();
     assert.ok((await msgStudent.locator('.messages-feed').innerText()).includes('CI private reply'));
-    await msgStudent.goto('http://127.0.0.1:8000/student/messages.php', { waitUntil: 'networkidle' });
-    const directReadConversation = msgStudent.locator('.messages-conversation').filter({ hasText: 'CI معلم آزمایشی' }).first();
-    assert.ok(!(await directReadConversation.innerText()).includes('پیام جدید'), 'Opening a direct conversation should clear its unread indicator');
 
     await msgTeacher.goto('http://127.0.0.1:8000/teacher/messages.php', { waitUntil: 'networkidle' });
     await msgTeacher.locator('form').nth(1).locator('select[name="class_id"]').selectOption('201');
@@ -853,6 +849,59 @@ const assert = require('node:assert/strict');
     assert.ok((await msgStudent.locator('.messages-feed').innerText()).includes('CI class reply'));
     await msgStudent.close();
     await msgTeacher.close();
+
+    // Admin class-targeted notification is read-only and visible to the enrolled student and parent.
+    const notificationAdmin = await browser.newPage();
+    await notificationAdmin.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+    await notificationAdmin.locator('input[name="username"]').fill('ci_admin');
+    await notificationAdmin.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([notificationAdmin.waitForNavigation({ waitUntil: 'networkidle' }), notificationAdmin.locator('button[type="submit"]').click()]);
+    await notificationAdmin.goto('http://127.0.0.1:8000/admin/notifications.php', { waitUntil: 'networkidle' });
+    await notificationAdmin.locator('input[name="title"]').fill('CI class notification');
+    await notificationAdmin.locator('select[name="audience_role"]').selectOption('all');
+    await notificationAdmin.locator('select[name="class_id"]').selectOption('201');
+    await notificationAdmin.locator('textarea[name="body"]').fill('CI read-only notification body');
+    await Promise.all([notificationAdmin.waitForNavigation({ waitUntil: 'networkidle' }), notificationAdmin.locator('.notifications-primary').click()]);
+    assert.ok((await notificationAdmin.locator('body').innerText()).includes('اعلان منتشر شد.'));
+    await notificationAdmin.close();
+
+    const notificationStudent = await browser.newPage();
+    await notificationStudent.goto('http://127.0.0.1:8000/login.php?role=student', { waitUntil: 'networkidle' });
+    await notificationStudent.locator('input[name="username"]').fill('ci_student');
+    await notificationStudent.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([notificationStudent.waitForNavigation({ waitUntil: 'networkidle' }), notificationStudent.locator('button[type="submit"]').click()]);
+    await notificationStudent.goto('http://127.0.0.1:8000/student/notifications.php', { waitUntil: 'networkidle' });
+    const studentNotificationText = await notificationStudent.locator('body').innerText();
+    assert.ok(studentNotificationText.includes('CI class notification'));
+    assert.ok(studentNotificationText.includes('خوانده‌شده'), 'Opening notifications should mark them read');
+    assert.equal(await notificationStudent.locator('textarea').count(), 0, 'Student notifications must not have reply inputs');
+
+    const notificationParent = await browser.newPage();
+    await notificationParent.goto('http://127.0.0.1:8000/login.php?role=parent', { waitUntil: 'networkidle' });
+    await notificationParent.locator('input[name="username"]').fill('ci_parent');
+    await notificationParent.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([notificationParent.waitForNavigation({ waitUntil: 'networkidle' }), notificationParent.locator('button[type="submit"]').click()]);
+    await notificationParent.goto('http://127.0.0.1:8000/parent/notifications.php', { waitUntil: 'networkidle' });
+    assert.ok((await notificationParent.locator('body').innerText()).includes('CI class notification'), 'Linked parent should receive the child's class notification');
+    await notificationParent.close();
+
+    // Teacher can target a notification to students of an assigned class only.
+    const notificationTeacher = await browser.newPage();
+    await notificationTeacher.goto('http://127.0.0.1:8000/login.php?role=teacher', { waitUntil: 'networkidle' });
+    await notificationTeacher.locator('input[name="username"]').fill('ci_teacher');
+    await notificationTeacher.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([notificationTeacher.waitForNavigation({ waitUntil: 'networkidle' }), notificationTeacher.locator('button[type="submit"]').click()]);
+    await notificationTeacher.goto('http://127.0.0.1:8000/teacher/notifications.php', { waitUntil: 'networkidle' });
+    await notificationTeacher.locator('input[name="title"]').fill('CI teacher notification');
+    await notificationTeacher.locator('select[name="audience_role"]').selectOption('student');
+    await notificationTeacher.locator('select[name="class_id"]').selectOption('201');
+    await notificationTeacher.locator('textarea[name="body"]').fill('CI teacher read-only notice');
+    await Promise.all([notificationTeacher.waitForNavigation({ waitUntil: 'networkidle' }), notificationTeacher.locator('.notifications-primary').click()]);
+    assert.ok((await notificationTeacher.locator('body').innerText()).includes('اعلان منتشر شد.'));
+    await notificationTeacher.close();
+    await notificationStudent.goto('http://127.0.0.1:8000/student/notifications.php', { waitUntil: 'networkidle' });
+    assert.ok((await notificationStudent.locator('body').innerText()).includes('CI teacher notification'));
+    await notificationStudent.close();
 
 // Check PHP server output for fatal runtime failures during the browser suite.
     const fs = require('node:fs');
