@@ -218,6 +218,21 @@ const assert = require('node:assert/strict');
     ]);
     assert.ok(assessmentAdminPage.url().includes('q=NoSuchAssessmentSearchQuery98765'), 'Assessment search should retain the query in the URL');
     assert.ok((await assessmentAdminPage.locator('body').innerText()).includes('با این فیلتر آزمونی پیدا نشد'), 'An unmatched query should show the empty filtered state without an error');
+    // Logout must require a session-bound CSRF token and preserve the session on rejection.
+    await assessmentAdminPage.goto('http://127.0.0.1:8000/logout.php', { waitUntil: 'networkidle' });
+    assert.match(await assessmentAdminPage.locator('#logout-title').innerText(), /از حساب پودینه خارج می‌شوید/, 'Logout GET should show a confirmation page');
+    const invalidLogoutResponse = await assessmentAdminPage.request.post('http://127.0.0.1:8000/logout.php', { form: {} });
+    assert.equal(invalidLogoutResponse.status(), 403, 'Logout POST without CSRF token must be rejected');
+    await assessmentAdminPage.goto('http://127.0.0.1:8000/admin/assessments.php', { waitUntil: 'networkidle' });
+    assert.match(await assessmentAdminPage.locator('h1').innerText(), /نظارت بر آزمون‌ها/, 'Rejected logout must leave the authenticated session intact');
+    await assessmentAdminPage.goto('http://127.0.0.1:8000/logout.php', { waitUntil: 'networkidle' });
+    await Promise.all([
+      assessmentAdminPage.waitForNavigation({ waitUntil: 'networkidle' }),
+      assessmentAdminPage.locator('button.logout-confirm').click()
+    ]);
+    assert.ok(assessmentAdminPage.url().endsWith('/login.php'), 'Valid CSRF logout should end the session and redirect to login');
+    await assessmentAdminPage.goto('http://127.0.0.1:8000/admin/dashboard.php', { waitUntil: 'networkidle' });
+    assert.ok(assessmentAdminPage.url().includes('login.php?role=admin'), 'Dashboard access after logout must redirect to role login');
     await assessmentAdminPage.close();
 
     // Mandatory password changes must be enforced both after login and on direct dashboard access.
