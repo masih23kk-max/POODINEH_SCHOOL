@@ -1,16 +1,7 @@
-
 <?php
-session_start();
+$requiredRole = 'teacher';
+require_once __DIR__ . '/../includes/auth.php';
 date_default_timezone_set('Asia/Tehran');
-if (
-    !isset($_SESSION['user_id']) ||
-    !isset($_SESSION['role']) ||
-    $_SESSION['role'] !== 'teacher'
-) {
-    header('Location: ../login.php?role=teacher');
-    exit;
-}
-
 require_once __DIR__ . '/../config/database.php';
 if (empty($_SESSION['homework_csrf_token'])) {
     $_SESSION['homework_csrf_token'] = bin2hex(random_bytes(32));
