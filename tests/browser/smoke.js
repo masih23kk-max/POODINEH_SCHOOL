@@ -108,7 +108,7 @@ const assert = require('node:assert/strict');
     await anonymousPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
     assert.match(
       anonymousPage.url(),
-      /login\\.php\\?role=admin$/,
+      /login\.php\?role=admin$/,
       'Anonymous access to class management must redirect to admin login'
     );
     await anonymousPage.close();
@@ -136,10 +136,10 @@ const assert = require('node:assert/strict');
     const nonAdminClassesPage = await browser.newPage();
     await nonAdminClassesPage.goto('http://127.0.0.1:8000/__ci_session.php?role=student', { waitUntil: 'networkidle' });
     await nonAdminClassesPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
-    assert.match(nonAdminClassesPage.url(), /login\\.php\\?role=admin$/, 'Student session must not access admin class management');
+    assert.match(nonAdminClassesPage.url(), /login\.php\?role=admin$/, 'Student session must not access admin class management');
     await nonAdminClassesPage.close();
 
-    // Exercise real credential authentication and the destination dashboard for every role. and the destination dashboard for every role.
+    // Exercise real credential authentication and the destination dashboard for every role.
     const realLoginAccounts = {
       admin: { username: 'ci_admin', fullName: 'CI مدیر آزمایشی', dashboard: 'admin/dashboard.php', title: /داشبورد مدیریت/ },
       teacher: { username: 'ci_teacher', fullName: 'CI معلم آزمایشی', dashboard: 'teacher/dashboard.php', title: /داشبورد معلم/ },
@@ -235,13 +235,13 @@ const assert = require('node:assert/strict');
         assert.match(await classesPage.locator('.classes-message').innerText(), /نام کلاس را وارد کنید/);
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
 
-        // User-supplied class names must be HTML-escaped when displayed.
-        const xssName = '<script>alert(1)</script>';
-        await classesPage.locator('#class_name').fill(xssName);
+        // User-supplied markup must be escaped and rendered as text.
+        const htmlName = '<b>CI escaped</b>';
+        await classesPage.locator('#class_name').fill(htmlName);
         await submitClassForm();
         assert.match(await classesPage.locator('.classes-message').innerText(), /کلاس با موفقیت ساخته شد/);
-        assert.equal(await classesPage.locator('script').count(), 0, 'Class name must not inject executable HTML');
-        assert.ok((await classesPage.locator('body').innerText()).includes(xssName), 'Escaped class name should remain visible as text');
+        assert.equal(await classesPage.locator('b').count(), 0, 'User markup must not create HTML elements');
+        assert.ok((await classesPage.locator('body').innerText()).includes(htmlName), 'Escaped markup should remain visible as text');
         await classesPage.close();
       }
 
