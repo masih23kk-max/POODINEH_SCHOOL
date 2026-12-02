@@ -69,6 +69,27 @@ try {
     $errorMessage = 'دریافت برنامه هفتگی با مشکل مواجه شد.';
 }
 
+/* برنامه امروز و نزدیک‌ترین جلسه */
+$todayLessons = array();
+$todayScheduleDay = (int) ((date('w') + 6) % 7);
+$currentSchoolClock = date('H:i:s');
+try {
+    $todayStmt = $pdo->prepare("
+        SELECT cs.start_time, cs.end_time, cs.subject_name, cs.room,
+               c.grade, c.class_name
+        FROM class_schedules cs
+        INNER JOIN classes c ON c.id = cs.class_id
+        WHERE cs.teacher_id = ?
+            AND cs.weekday = ?
+            AND c.is_active = 1
+        ORDER BY cs.start_time ASC
+    ");
+    $todayStmt->execute(array($userId, $todayScheduleDay));
+    $todayLessons = $todayStmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $todayLessons = array();
+}
+
 /* دریافت کلاس‌ها و درس‌های تخصیص‌یافته */
 
 try {
@@ -517,6 +538,38 @@ function teacherDashboardEscape($value)
                 </div>
             </a>
 
+        </section>
+
+        <!-- برنامه امروز معلم -->
+        <section class="teacher-content-section teacher-today-section">
+            <div class="teacher-section-heading">
+                <div>
+                    <span>برنامه روزانه</span>
+                    <h2>جلسه‌های امروز</h2>
+                </div>
+                <a class="teacher-today-all" href="schedule.php">مشاهده برنامه هفتگی ←</a>
+            </div>
+            <?php if (count($todayLessons) === 0): ?>
+                <div class="teacher-empty-assignments">برای امروز جلسه‌ای در برنامه شما ثبت نشده است.</div>
+            <?php else: ?>
+                <div class="teacher-today-list">
+                    <?php foreach ($todayLessons as $todayLesson): ?>
+                        <?php $lessonIsNext = $todayLesson['start_time'] >= $currentSchoolClock; ?>
+                        <article class="teacher-today-lesson<?php echo $lessonIsNext ? ' next' : ''; ?>">
+                            <div class="teacher-today-time">
+                                <strong><?php echo teacherDashboardEscape(substr($todayLesson['start_time'], 0, 5)); ?></strong>
+                                <span>تا <?php echo teacherDashboardEscape(substr($todayLesson['end_time'], 0, 5)); ?></span>
+                            </div>
+                            <div class="teacher-today-info">
+                                <h3><?php echo teacherDashboardEscape($todayLesson['subject_name']); ?></h3>
+                                <p>پایه <?php echo teacherPersianNumber($todayLesson['grade']); ?> · کلاس <?php echo teacherDashboardEscape($todayLesson['class_name']); ?></p>
+                                <?php if (!empty($todayLesson['room'])): ?><span>اتاق <?php echo teacherDashboardEscape($todayLesson['room']); ?></span><?php endif; ?>
+                            </div>
+                            <?php if ($lessonIsNext): ?><span class="teacher-next-label">جلسه پیشِ‌رو</span><?php endif; ?>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
         </section>
 
         <!-- کلاس‌ها و درس‌های تخصیص‌یافته -->
