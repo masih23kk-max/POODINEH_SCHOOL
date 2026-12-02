@@ -20,6 +20,9 @@ $assessments = array();
 $totalCount = 0;
 $publishedCount = 0;
 $attemptCount = 0;
+$filteredCount = 0;
+$pageSize = 50;
+$page = isset($_GET['page']) && is_scalar($_GET['page']) ? max(1, (int) $_GET['page']) : 1;
 $errorMessage = '';
 $searchTerm = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
 $statusFilter = isset($_GET['status']) && in_array($_GET['status'], array('draft', 'published'), true) ? $_GET['status'] : '';
@@ -62,7 +65,16 @@ try {
         $sql .= " AND a.kind = ?";
         $params[] = $kindFilter;
     }
-    $sql .= " ORDER BY a.created_at DESC, a.id DESC LIMIT 100";
+    $countSql = preg_replace('/SELECT.*?FROM teacher_assessments a/s', 'SELECT COUNT(*) FROM teacher_assessments a', $sql, 1);
+    $countStmt = $pdo->prepare($countSql);
+    $countStmt->execute($params);
+    $filteredCount = (int) $countStmt->fetchColumn();
+    $pageCount = max(1, (int) ceil($filteredCount / $pageSize));
+    if ($page > $pageCount) {
+        $page = $pageCount;
+    }
+    $offset = ($page - 1) * $pageSize;
+    $sql .= " ORDER BY a.created_at DESC, a.id DESC LIMIT " . (int) $pageSize . " OFFSET " . (int) $offset;
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $assessments = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -113,7 +125,7 @@ $now = new DateTime('now', new DateTimeZone('Asia/Tehran'));
   </form>
   <div class="panel-heading">
     <h2>فهرست آزمون‌ها</h2>
-    <span>حداکثر ۱۰۰ مورد اخیر</span>
+    <span><?php echo adminAssessmentPersianNumber($filteredCount); ?> مورد · صفحه <?php echo adminAssessmentPersianNumber($page); ?> از <?php echo adminAssessmentPersianNumber(max(1, (int) ceil($filteredCount / $pageSize))); ?></span>
   </div>
   <?php if (!$assessments): ?>
     <div class="admin-assessment-empty">با این فیلتر آزمونی پیدا نشد.</div>
@@ -156,6 +168,23 @@ $now = new DateTime('now', new DateTimeZone('Asia/Tehran'));
       </tbody>
     </table>
   </div>
+  <?php endif; ?>
+  <?php if ($filteredCount > $pageSize):
+    $pageCount = (int) ceil($filteredCount / $pageSize);
+    $baseQuery = array();
+    if ($searchTerm !== '') { $baseQuery['q'] = $searchTerm; }
+    if ($statusFilter !== '') { $baseQuery['status'] = $statusFilter; }
+    if ($kindFilter !== '') { $baseQuery['kind'] = $kindFilter; }
+  ?>
+  <nav class="assessment-pagination" aria-label="صفحه‌های فهرست آزمون‌ها">
+    <?php if ($page > 1): $baseQuery['page'] = $page - 1; ?>
+      <a href="assessments.php?<?php echo adminAssessmentEscape(http_build_query($baseQuery)); ?>">صفحه قبلی</a>
+    <?php endif; ?>
+    <span>صفحه <?php echo adminAssessmentPersianNumber($page); ?> / <?php echo adminAssessmentPersianNumber($pageCount); ?></span>
+    <?php if ($page < $pageCount): $baseQuery['page'] = $page + 1; ?>
+      <a href="assessments.php?<?php echo adminAssessmentEscape(http_build_query($baseQuery)); ?>">صفحه بعدی</a>
+    <?php endif; ?>
+  </nav>
   <?php endif; ?>
 </section>
 <?php endif; ?>
