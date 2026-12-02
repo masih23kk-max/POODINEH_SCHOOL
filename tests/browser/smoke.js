@@ -199,6 +199,34 @@ const assert = require('node:assert/strict');
     assert.ok(forcedTeacherPage.url().endsWith('/change_password.php'), 'Teacher dashboard must enforce mandatory password change');
     await forcedTeacherPage.close();
 
+    // Student secondary routes must honor inactive-account and mandatory-password guards too.
+    const inactiveStudentPage = await browser.newPage();
+    await inactiveStudentPage.goto('http://127.0.0.1:8000/__ci_session.php?role=student&inactive=1', { waitUntil: 'networkidle' });
+    await inactiveStudentPage.goto('http://127.0.0.1:8000/student/dashboard.php', { waitUntil: 'networkidle' });
+    assert.match(inactiveStudentPage.url(), /login\.php\?role=student$/, 'Inactive student must be redirected away from dashboard');
+    await inactiveStudentPage.goto('http://127.0.0.1:8000/student/homework.php', { waitUntil: 'networkidle' });
+    assert.match(inactiveStudentPage.url(), /login\.php\?role=student$/, 'Inactive student must be denied homework page');
+    await inactiveStudentPage.close();
+
+    const forcedStudentPage = await browser.newPage();
+    await forcedStudentPage.goto('http://127.0.0.1:8000/__ci_session.php?role=student&force_password=1', { waitUntil: 'networkidle' });
+    await forcedStudentPage.goto('http://127.0.0.1:8000/student/dashboard.php', { waitUntil: 'networkidle' });
+    assert.ok(forcedStudentPage.url().endsWith('/change_password.php'), 'Student dashboard must enforce mandatory password change');
+    await forcedStudentPage.goto('http://127.0.0.1:8000/student/homework.php', { waitUntil: 'networkidle' });
+    assert.ok(forcedStudentPage.url().endsWith('/change_password.php'), 'Student homework page must enforce mandatory password change');
+    await forcedStudentPage.close();
+
+    const forcedStudentLogin = await browser.newPage();
+    await forcedStudentLogin.goto('http://127.0.0.1:8000/login.php?role=student', { waitUntil: 'networkidle' });
+    await forcedStudentLogin.locator('input[name="username"]').fill('ci_force_student_password');
+    await forcedStudentLogin.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([
+      forcedStudentLogin.waitForNavigation({ waitUntil: 'networkidle' }),
+      forcedStudentLogin.locator('button[type="submit"]').click()
+    ]);
+    assert.ok(forcedStudentLogin.url().endsWith('/change_password.php'), 'Student login must redirect to required password change');
+    await forcedStudentLogin.close();
+
     // Homework attachment endpoints must authorize the actual student/teacher owner, not just the role.
     const homeworkFileCases = [
       { role: 'student', session: 'owner=1', route: 'student/homework_file.php?submission_id=901', status: 200, mime: 'image/png' },
