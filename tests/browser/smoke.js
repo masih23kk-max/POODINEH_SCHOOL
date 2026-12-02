@@ -619,6 +619,20 @@ const assert = require('node:assert/strict');
         assert.match(classesPage.url(), /students\.php\?status=invalid/);
         assert.match(await classesPage.locator('.student-action.toggle').first().innerText(), /غیرفعال کردن/,
           'Forged CSRF must not deactivate the seeded active student');
+
+        // Array-shaped student IDs must be rejected instead of coercing to an integer.
+        await classesPage.goto('http://127.0.0.1:8000/admin/students.php', { waitUntil: 'networkidle' });
+        const malformedStudentIdForm = classesPage.locator('form[action="student_action.php"]').filter({
+          has: classesPage.locator('input[name="action"][value="toggle"]')
+        }).first();
+        await malformedStudentIdForm.locator('input[name="student_id"]').evaluate(element => { element.name = 'student_id[]'; });
+        await Promise.all([
+          classesPage.waitForNavigation({ waitUntil: 'networkidle' }),
+          malformedStudentIdForm.locator('button[type="submit"]').click()
+        ]);
+        assert.match(classesPage.url(), /students\\.php\\?status=invalid/);
+        assert.match(await classesPage.locator('.student-action.toggle').first().innerText(), /غیرفعال کردن/,
+          'Array-shaped student ID must not change the seeded active student');
       }
 
       // Smoke-test the real role-specific pages using the seeded isolated database.
