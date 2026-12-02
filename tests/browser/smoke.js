@@ -202,6 +202,12 @@ const assert = require('node:assert/strict');
     for (const oversizedField of ['username', 'password']) {
       const oversizedLoginPage = await browser.newPage();
       await oversizedLoginPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+      // Bypass browser maxlength only in this test so the server-side guard is exercised.
+      if (oversizedField === 'username') {
+        await oversizedLoginPage.locator('input[name="username"]').evaluate(element => element.removeAttribute('maxlength'));
+      } else {
+        await oversizedLoginPage.locator('input[name="password"]').evaluate(element => element.removeAttribute('maxlength'));
+      }
       await oversizedLoginPage.locator('input[name="username"]').fill(oversizedField === 'username' ? 'u'.repeat(51) : 'ci_admin');
       await oversizedLoginPage.locator('input[name="password"]').fill(oversizedField === 'password' ? 'P'.repeat(1025) : 'TestPass123!');
       await Promise.all([
