@@ -4799,3 +4799,152 @@ body.dark-mode .hero-section {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* Final visual fidelity fixes for the approved reference */
+.main-header {
+    box-sizing: border-box;
+}
+
+.main-header .brand-logo {
+    width: 188px;
+}
+
+.hero-image {
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 62%, rgba(0,0,0,.92) 74%, transparent 100%);
+    mask-image: radial-gradient(ellipse at center, #000 62%, rgba(0,0,0,.92) 74%, transparent 100%);
+}
+
+.hero-login .role-card {
+    background: rgba(235, 231, 255, .9) !important;
+    border-color: rgba(151, 133, 225, .18) !important;
+    color: #433779 !important;
+}
+
+.hero-login .role-card.active {
+    background: linear-gradient(145deg, #fff, #e1d9ff) !important;
+    border-color: rgba(130, 105, 255, .65) !important;
+    color: #4c35bd !important;
+}
+
+.hero-login .login-form input[type="text"],
+.hero-login .login-form input[type="password"] {
+    background: rgba(255, 255, 255, .94) !important;
+    border-color: rgba(155, 143, 207, .24) !important;
+    color: #30264f !important;
+    opacity: 1 !important;
+    box-shadow: inset 0 1px 2px rgba(89, 73, 164, .04), 0 3px 12px rgba(89, 73, 164, .05);
+}
+
+.hero-login .login-form input::placeholder {
+    color: #9189ac !important;
+}
+
+.hero-login .login-form label {
+    color: #6f678d !important;
+}
+
+.hero-login .role-icon svg {
+    display: block;
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+}
+
+/* The paired dashboard preview keeps its intentional light/dark contrast
+   regardless of the public page's theme toggle. */
+.student-dashboard-preview {
+    background: #fff !important;
+    color: #40365f !important;
+}
+
+.student-dashboard-preview .preview-sidebar {
+    background: #1c1a2a !important;
+    color: #c9c0ff !important;
+}
+
+.student-dashboard-preview .preview-logo {
+    color: #b7a9ff !important;
+}
+
+.student-dashboard-preview .preview-menu {
+    color: #8c88a6 !important;
+}
+
+.student-dashboard-preview .preview-menu.active {
+    background: #332d50 !important;
+    color: #e8e1ff !important;
+}
+
+.student-dashboard-preview .preview-content {
+    background: #fff !important;
+    color: #40365f !important;
+}
+
+.student-dashboard-preview .preview-topbar h3 {
+    color: #40365f !important;
+}
+
+body:not(.dark-mode) .admin-dashboard-preview {
+    background: #11101b !important;
+    border-color: #29263c !important;
+    color: #f5f2ff !important;
+}
+
+body:not(.dark-mode) .admin-preview-sidebar {
+    background: #1c1a2a !important;
+}
+
+body:not(.dark-mode) .admin-preview-logo {
+    color: #b7a9ff !important;
+}
+
+body:not(.dark-mode) .admin-preview-user {
+    background: #29263d !important;
+    color: #a99aff !important;
+}
+
+body:not(.dark-mode) .admin-preview-menu {
+    background: transparent !important;
+    color: #8c88a6 !important;
+}
+
+body:not(.dark-mode) .admin-preview-menu.active {
+    background: #332d50 !important;
+    color: #c8beff !important;
+}
+
+body:not(.dark-mode) .admin-preview-content {
+    background: #11101b !important;
+}
+
+body:not(.dark-mode) .admin-preview-content > h3 {
+    color: #f0edff !important;
+}
+
+body:not(.dark-mode) .admin-stat {
+    background: #1c1a2a !important;
+    border-color: #302c47 !important;
+}
+
+body:not(.dark-mode) .admin-stat span {
+    color: #a29dbb !important;
+}
+
+body:not(.dark-mode) .admin-chart-placeholder {
+    background: #1c1a2a !important;
+    border-color: #302c47 !important;
+    color: #8c88a6 !important;
+}
+
+@media (max-width: 820px) {
+    .main-header .brand-logo {
+        width: 150px;
+    }
+}
+
+@media (max-width: 520px) {
+    .main-header .brand-logo {
+        width: 132px;
+    }
+}
