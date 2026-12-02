@@ -492,6 +492,16 @@ const assert = require('node:assert/strict');
           1,
           'Teacher dashboard should offer a weekly schedule shortcut'
         );
+        await loginTestPage.goto('http://127.0.0.1:8000/teacher/schedule.php', { waitUntil: 'networkidle' });
+        assert.equal(await loginTestPage.title(), 'برنامه هفتگی من | پودینه');
+        assert.ok(
+          (await loginTestPage.locator('body').innerText()).includes('درس آزمایشی'),
+          'Teacher weekly schedule should show the assigned seeded lesson'
+        );
+        await loginTestPage.setViewportSize({ width: 390, height: 844 });
+        const scheduleOverflow = await loginTestPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        assert.ok(scheduleOverflow <= 2, `Teacher weekly schedule should not overflow on mobile (overflow: ${scheduleOverflow}px)`);
+        await loginTestPage.goto('http://127.0.0.1:8000/teacher/dashboard.php', { waitUntil: 'networkidle' });
         assert.equal(
           await loginTestPage.locator('.teacher-navigation a[href="exams.php"]').count(),
           1,
