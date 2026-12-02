@@ -29,10 +29,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $title = isset($_POST['title']) && is_string($_POST['title']) ? trim($_POST['title']) : '';
         $body = isset($_POST['body']) && is_string($_POST['body']) ? trim($_POST['body']) : '';
         $audience = isset($_POST['audience_role']) && is_string($_POST['audience_role']) ? $_POST['audience_role'] : '';
-        $classIdInput = isset($_POST['class_id']) && is_string($_POST['class_id']) ? $_POST['class_id'] : '0';
+        $classIdInput = !isset($_POST['class_id']) ? '0' : (is_string($_POST['class_id']) ? $_POST['class_id'] : '');
         $classIdValid = preg_match('/^\\d+$/D', $classIdInput) === 1;
         $classId = $classIdValid ? (int) $classIdInput : -1;
-        $status = isset($_POST['status']) && is_string($_POST['status']) ? $_POST['status'] : 'published';
+        $status = isset($_POST['status']) && is_string($_POST['status']) ? $_POST['status'] : '';
         if (!$classIdValid || $classId < 0) {
             $message = 'کلاس انتخاب‌شده معتبر نیست.';
             $messageType = 'error';
