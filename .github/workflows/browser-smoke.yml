@@ -22,6 +22,10 @@ jobs:
           extensions: pdo_sqlite
           coverage: none
 
+      - name: Lint every PHP source file
+        run: |
+          find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -63,7 +67,8 @@ jobs:
                   id INTEGER PRIMARY KEY,
                   grade INTEGER NOT NULL,
                   class_name TEXT NOT NULL,
-                  is_active INTEGER NOT NULL DEFAULT 1
+                  is_active INTEGER NOT NULL DEFAULT 1,
+                  created_at TEXT DEFAULT CURRENT_TIMESTAMP
               )",
               "CREATE TABLE students (
                   id INTEGER PRIMARY KEY,
@@ -113,11 +118,13 @@ jobs:
               [101, 'ci_admin', 'CI مدیر آزمایشی', 'admin'],
               [102, 'ci_teacher', 'CI معلم آزمایشی', 'teacher'],
               [103, 'ci_student', 'CI دانش‌آموز آزمایشی', 'student'],
-              [104, 'ci_parent', 'CI والد آزمایشی', 'parent']
+              [104, 'ci_parent', 'CI والد آزمایشی', 'parent'],
+              [105, 'ci_inactive_admin', 'CI مدیر غیرفعال', 'admin']
           ];
           foreach ($accounts as $account) {
               $insertUser->execute([$account[0], $account[1], $passwordHash, $account[2], $account[3]]);
           }
+          $pdo->exec("UPDATE users SET is_active = 0 WHERE username = 'ci_inactive_admin'");
 
           $pdo->exec("INSERT INTO classes (id, grade, class_name, is_active) VALUES (201, 7, 'CI-7A', 1)");
           $pdo->exec("INSERT INTO students (id, user_id, class_id, student_number, birth_date, gender) VALUES (301, 103, 201, 'CI-001', '2013-01-01', 'unknown')");
