@@ -1,20 +1,20 @@
-
 <?php
 
-ini_set('display_errors', 1);
+// This diagnostic is intended for local command-line use only.
+// Never expose database connection details through a public HTTP endpoint.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
-echo "شروع تست اتصال...<br>";
-
-require_once __DIR__ . '/config/database.php';
-
-echo "فایل اتصال بارگذاری شد.<br>";
-
-$stmt = $pdo->query("SELECT DATABASE()");
-$databaseName = $stmt->fetchColumn();
-
-echo "اتصال به دیتابیس موفق بود!<br>";
-echo "نام دیتابیس: " .
-    htmlspecialchars($databaseName, ENT_QUOTES, 'UTF-8');
-
-?>
+try {
+    require_once __DIR__ . '/config/database.php';
+    $pdo->query('SELECT 1');
+    fwrite(STDOUT, "Database connection OK.\n");
+} catch (Throwable $e) {
+    fwrite(STDERR, "Database connection failed. Check the local database configuration.\n");
+    exit(1);
+}
