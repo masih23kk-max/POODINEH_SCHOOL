@@ -35,3 +35,23 @@ body{background:radial-gradient(circle at 8% 0,rgba(169,154,255,.13),transparent
 footer{padding:28px 0 8px;color:#77728f;text-align:center;font-size:12px}
 @media(max-width:980px){.weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.teacher-schedule-page{padding:16px}.schedule-header{align-items:flex-start;flex-direction:column;padding:20px}.schedule-header h1{font-size:23px}.schedule-back{width:100%;text-align:center}.weekly-grid{grid-template-columns:1fr}.day-card{padding:17px}}
+
+
+/* Today's column */
+.day-card.today {
+    border-color: rgba(125,224,192,0.42);
+    box-shadow: 0 0 0 1px rgba(125,224,192,0.08), 0 14px 34px rgba(0,0,0,0.16);
+}
+.day-card.today .day-header {
+    background: linear-gradient(135deg, rgba(125,224,192,0.12), rgba(169,154,255,0.08));
+}
+.today-label {
+    display: inline-block;
+    margin-right: 9px;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: rgba(125,224,192,0.12);
+    color: #7de0c0;
+    font-size: 11px;
+    vertical-align: middle;
+}
