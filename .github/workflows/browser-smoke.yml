@@ -32,7 +32,10 @@ jobs:
 
       - name: Validate tracked MySQL schema contract
         run: php tests/database/schema_contract.php
-\n      - name: Validate assessment datetime inputs\n        run: php tests/security/assessment_datetime_contract.php\n
+
+      - name: Validate assessment datetime inputs
+        run: php tests/security/assessment_datetime_contract.php
+
       - name: Validate Apache access-control rules
         run: php tests/security/apache_hardening_contract.php
 
@@ -350,7 +353,10 @@ jobs:
 
       - name: Validate database schema contract on PHP 7.4
         run: php tests/database/schema_contract.php
-\n      - name: Validate assessment datetime inputs on PHP 7.4\n        run: php tests/security/assessment_datetime_contract.php\n  mysql-schema-test:
+
+      - name: Validate assessment datetime inputs on PHP 7.4
+        run: php tests/security/assessment_datetime_contract.php
+  mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
