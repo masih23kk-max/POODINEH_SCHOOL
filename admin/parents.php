@@ -105,12 +105,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($action === 'create') {
 
-                $fullName = parentPostString('full_name');
-                $username = strtolower(parentPostString('username'));
+                $fullName = (isset($_POST['full_name']) && is_string($_POST['full_name']) ? trim($_POST['full_name']) : '');
+                $username = strtolower((isset($_POST['username']) && is_string($_POST['username']) ? trim($_POST['username']) : ''));
                 $password = isset($_POST['password']) && is_string($_POST['password']) ? $_POST['password'] : '';
-                $phone = parentPostString('phone');
-                $studentId = parentPostId('student_id');
-                $relationship = parentPostString('relationship');
+                $phone = (isset($_POST['phone']) && is_string($_POST['phone']) ? trim($_POST['phone']) : '');
+                $studentId = (isset($_POST['student_id']) && is_scalar($_POST['student_id']) ? (int) $_POST['student_id'] : 0);
+                $relationship = (isset($_POST['relationship']) && is_string($_POST['relationship']) ? trim($_POST['relationship']) : '');
 
                 if (
                     $fullName === '' ||
@@ -219,10 +219,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             elseif ($action === 'update') {
 
-                $parentId = parentPostId('parent_id');
-                $fullName = parentPostString('full_name');
-                $username = strtolower(parentPostString('username'));
-                $phone = parentPostString('phone');
+                $parentId = (isset($_POST['parent_id']) && is_scalar($_POST['parent_id']) ? (int) $_POST['parent_id'] : 0);
+                $fullName = (isset($_POST['full_name']) && is_string($_POST['full_name']) ? trim($_POST['full_name']) : '');
+                $username = strtolower((isset($_POST['username']) && is_string($_POST['username']) ? trim($_POST['username']) : ''));
+                $phone = (isset($_POST['phone']) && is_string($_POST['phone']) ? trim($_POST['phone']) : '');
 
                 if ($parentId <= 0 || $fullName === '' || $username === '') {
                     throw new Exception('اطلاعات ویرایش کامل نیست.');
@@ -298,7 +298,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             elseif ($action === 'toggle') {
 
-                $parentId = parentPostId('parent_id');
+                $parentId = (isset($_POST['parent_id']) && is_scalar($_POST['parent_id']) ? (int) $_POST['parent_id'] : 0);
                 $parent = parentGetById($pdo, $parentId);
 
                 if (!$parent) {
@@ -327,9 +327,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             elseif ($action === 'link') {
 
-                $parentId = parentPostId('parent_id');
-                $studentId = parentPostId('student_id');
-                $relationship = parentPostString('relationship');
+                $parentId = (isset($_POST['parent_id']) && is_scalar($_POST['parent_id']) ? (int) $_POST['parent_id'] : 0);
+                $studentId = (isset($_POST['student_id']) && is_scalar($_POST['student_id']) ? (int) $_POST['student_id'] : 0);
+                $relationship = (isset($_POST['relationship']) && is_string($_POST['relationship']) ? trim($_POST['relationship']) : '');
 
                 $parent = parentGetById($pdo, $parentId);
 
@@ -391,8 +391,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             elseif ($action === 'unlink') {
 
-                $parentId = parentPostId('parent_id');
-                $studentId = parentPostId('student_id');
+                $parentId = (isset($_POST['parent_id']) && is_scalar($_POST['parent_id']) ? (int) $_POST['parent_id'] : 0);
+                $studentId = (isset($_POST['student_id']) && is_scalar($_POST['student_id']) ? (int) $_POST['student_id'] : 0);
 
                 $parent = parentGetById($pdo, $parentId);
 
