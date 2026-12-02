@@ -481,6 +481,18 @@ const assert = require('node:assert/strict');
         `The ${role} dashboard should show the authenticated account name`
       );
 
+      if (role === 'student') {
+        assert.equal(
+          await loginTestPage.locator('.student-navigation a[href="exams.php"]').count(),
+          1,
+          'Student sidebar should link to the implemented exams and quizzes page'
+        );
+        await loginTestPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
+        assert.equal(await loginTestPage.title(), 'آزمون‌های من | پودینه');
+        assert.match(await loginTestPage.locator('h1').innerText(), /آزمون‌ها و کوییزهای من/);
+        await loginTestPage.goto('http://127.0.0.1:8000/student/dashboard.php', { waitUntil: 'networkidle' });
+      }
+
       if (role === 'teacher') {
         assert.equal(
           await loginTestPage.locator('.teacher-navigation a[href="schedule.php"]').count(),
