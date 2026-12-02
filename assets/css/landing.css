@@ -5339,3 +5339,19 @@ body.dark-mode .theme-toggle {
         transform: none !important;
     }
 }
+
+
+/* Dark login controls must override the reference's high-specificity light
+   input rules above, otherwise the field remains white after theme switch. */
+body.dark-mode .hero-login .login-form input[type="text"],
+body.dark-mode .hero-login .login-form input[type="password"] {
+    background: #11101b !important;
+    border-color: #38324f !important;
+    color: #f0edff !important;
+}
+body.dark-mode .hero-login .login-form input::placeholder {
+    color: #77718f !important;
+}
+body.dark-mode .hero-login .login-form label {
+    color: #c5bedf !important;
+}
