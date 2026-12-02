@@ -1,0 +1,424 @@
+
+/* ========================================
+   Poodineh - Login Page
+   ======================================== */
+
+   .login-page {
+    min-height: 100vh;
+    margin: 0;
+    padding: 30px 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+    overflow: hidden;
+
+    font-family: inherit;
+
+    background: #f5f1ff;
+    color: #29243f;
+}
+
+/* پس‌زمینه */
+
+.login-background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.login-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: 0.65;
+    animation: loginFloat 12s ease-in-out infinite;
+}
+
+.orb-one {
+    width: 320px;
+    height: 320px;
+
+    background: #d9ceff;
+
+    top: -100px;
+    right: -80px;
+}
+
+.orb-two {
+    width: 260px;
+    height: 260px;
+
+    background: #c6f3e5;
+
+    bottom: -80px;
+    left: -60px;
+
+    animation-delay: -4s;
+}
+
+.orb-three {
+    width: 180px;
+    height: 180px;
+
+    background: #ffe0c7;
+
+    top: 45%;
+    left: 12%;
+
+    animation-delay: -7s;
+}
+
+@keyframes loginFloat {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+
+    50% {
+        transform: translateY(-35px) scale(1.08);
+    }
+}
+
+/* محتوای صفحه */
+
+.login-wrapper {
+    width: 100%;
+    max-width: 480px;
+
+    position: relative;
+    z-index: 1;
+}
+
+/* لینک بازگشت */
+
+.login-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 22px;
+
+    color: #7866d8;
+    text-decoration: none;
+    font-size: 14px;
+
+    transition: 0.25s ease;
+}
+
+.login-back:hover {
+    transform: translateX(5px);
+    color: #5945c0;
+}
+
+/* کارت ورود */
+
+.login-card {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 38px;
+
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+
+    border-radius: 30px;
+
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+
+    box-shadow:
+        0 25px 70px rgba(93, 73, 160, 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+    animation: loginCardAppear 0.7s ease both;
+}
+
+@keyframes loginCardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* برند */
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+
+    margin-bottom: 35px;
+}
+
+.login-brand-icon {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 28px;
+
+    background: #ebe5ff;
+    border-radius: 19px;
+}
+
+.login-brand h1 {
+    margin: 0;
+
+    font-size: 27px;
+    font-weight: 800;
+
+    color: #7866d8;
+}
+
+.login-brand div span {
+    display: block;
+    margin-top: 3px;
+
+    font-size: 12px;
+    letter-spacing: 2px;
+
+    color: #9991b8;
+}
+
+/* عنوان */
+
+.login-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-label {
+    display: inline-block;
+
+    padding: 7px 14px;
+    margin-bottom: 12px;
+
+    background: #eee9ff;
+    color: #7866d8;
+
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.login-heading h2 {
+    margin: 0 0 12px;
+
+    font-size: 25px;
+    font-weight: 800;
+
+    color: #29243f;
+}
+
+.login-heading p {
+    margin: 0;
+
+    font-size: 13px;
+    line-height: 2;
+
+    color: #89839f;
+}
+
+/* فرم */
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-form label {
+    margin: 0 0 9px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #51496f;
+}
+
+.login-form input {
+    width: 100%;
+    box-sizing: border-box;
+
+    height: 54px;
+    padding: 0 16px;
+
+    margin-bottom: 22px;
+
+    border: 1px solid #e5e0f2;
+    border-radius: 15px;
+
+    outline: none;
+
+    background: rgba(255, 255, 255, 0.75);
+
+    color: #29243f;
+    font-family: inherit;
+    font-size: 13px;
+
+    transition: 0.25s ease;
+}
+
+.login-form input::placeholder {
+    color: #aaa4bf;
+}
+
+.login-form input:focus {
+    border-color: #a99aff;
+
+    background: #ffffff;
+
+    box-shadow: 0 0 0 4px rgba(169, 154, 255, 0.15);
+}
+
+/* دکمه ورود */
+
+.login-submit {
+    width: 100%;
+    height: 56px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    margin-top: 5px;
+
+    border: none;
+    border-radius: 16px;
+
+    background: linear-gradient(
+        135deg,
+        #8c78e8,
+        #7866d8
+    );
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow: 0 12px 25px rgba(120, 102, 216, 0.25);
+
+    transition: 0.25s ease;
+}
+
+.login-submit span {
+    font-size: 20px;
+    transition: 0.25s ease;
+}
+
+.login-submit:hover {
+    transform: translateY(-3px);
+
+    box-shadow: 0 16px 30px rgba(120, 102, 216, 0.35);
+}
+
+.login-submit:hover span {
+    transform: translateX(-5px);
+}
+
+.login-submit:active {
+    transform: scale(0.98);
+}
+
+/* پایین کارت */
+
+.login-footer {
+    margin-top: 28px;
+
+    text-align: center;
+
+    font-size: 12px;
+    color: #aaa4bf;
+}
+
+/* موبایل */
+
+@media (max-width: 520px) {
+
+    .login-page {
+        padding: 20px 14px;
+    }
+
+    .login-card {
+        padding: 28px 22px;
+        border-radius: 25px;
+    }
+
+    .login-brand {
+        margin-bottom: 28px;
+    }
+
+    .login-heading h2 {
+        font-size: 22px;
+    }
+
+    .orb-one {
+        width: 220px;
+        height: 220px;
+    }
+
+    .orb-two {
+        width: 190px;
+        height: 190px;
+    }
+}
+
+/* کاهش حرکت برای کاربرانی که انیمیشن نمی‌خواهند */
+
+@media (prefers-reduced-motion: reduce) {
+    .login-orb,
+    .login-card {
+        animation: none;
+    }
+
+    * {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* پیام خطای ورود */
+
+.login-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 13px 15px;
+    margin-bottom: 22px;
+
+    background: rgba(255, 177, 125, 0.16);
+    border: 1px solid rgba(255, 177, 125, 0.55);
+    border-radius: 14px;
+
+    color: #a65d2c;
+
+    animation: loginCardAppear 0.3s ease both;
+}
+
+.login-error span {
+    flex-shrink: 0;
+    font-size: 17px;
+}
+
+.login-error p {
+    margin: 0;
+
+    font-size: 12px;
+    line-height: 1.9;
+}

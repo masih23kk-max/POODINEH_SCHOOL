@@ -1,0 +1,205 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 35px 20px;
+
+    direction: rtl;
+    font-family: Tahoma, Arial, sans-serif;
+    color: #f4f1ff;
+
+    background:
+        radial-gradient(
+            circle at 10% 10%,
+            rgba(169, 154, 255, 0.13),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 90% 90%,
+            rgba(125, 224, 192, 0.08),
+            transparent 35%
+        ),
+        #11101b;
+}
+
+.grades-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.grades-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    margin-bottom: 28px;
+}
+
+.grades-header h1 {
+    margin: 12px 0;
+    font-size: 28px;
+}
+
+.grades-header p {
+    color: #aaa6c3;
+    line-height: 1.8;
+}
+
+.grades-label {
+    color: #a99aff;
+    font-size: 13px;
+}
+
+.grades-back {
+    display: inline-block;
+    padding: 12px 18px;
+
+    color: #b9adff;
+    text-decoration: none;
+
+    background: rgba(169, 154, 255, 0.12);
+    border: 1px solid rgba(169, 154, 255, 0.2);
+    border-radius: 12px;
+}
+
+.grades-panel {
+    padding: 30px;
+
+    background: #1c1a2a;
+    border: 1px solid rgba(169, 154, 255, 0.13);
+    border-radius: 22px;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.grades-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.grades-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.grades-field.full {
+    grid-column: 1 / -1;
+}
+
+.grades-field label {
+    color: #d9d4f2;
+    font-size: 14px;
+}
+
+.grades-field input,
+.grades-field select,
+.grades-field textarea {
+    width: 100%;
+    padding: 14px;
+
+    color: #f4f1ff;
+    background: #11101b;
+
+    border: 1px solid rgba(169, 154, 255, 0.17);
+    border-radius: 12px;
+
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.grades-field select {
+    cursor: pointer;
+}
+
+.grades-field option {
+    background: #1c1a2a;
+    color: #f4f1ff;
+}
+
+.grades-field input:focus,
+.grades-field select:focus,
+.grades-field textarea:focus {
+    border-color: #a99aff;
+    box-shadow: 0 0 0 3px rgba(169, 154, 255, 0.1);
+}
+
+.grades-field textarea {
+    resize: vertical;
+    line-height: 1.8;
+}
+
+.grades-submit {
+    width: 100%;
+    margin-top: 28px;
+    padding: 15px;
+
+    color: #11101b;
+    background: #a99aff;
+
+    border: none;
+    border-radius: 13px;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.grades-submit:hover {
+    background: #b9adff;
+    transform: translateY(-2px);
+}
+
+.grades-message {
+    padding: 15px 18px;
+    margin-bottom: 22px;
+
+    border-radius: 12px;
+    line-height: 1.8;
+}
+
+.grades-message.error {
+    color: #ffb17d;
+    background: rgba(255, 177, 125, 0.1);
+    border: 1px solid rgba(255, 177, 125, 0.2);
+}
+
+.grades-message.success {
+    color: #7de0c0;
+    background: rgba(125, 224, 192, 0.1);
+    border: 1px solid rgba(125, 224, 192, 0.2);
+}
+
+@media (max-width: 650px) {
+    body {
+        padding: 20px 12px;
+    }
+
+    .grades-panel {
+        padding: 20px;
+    }
+
+    .grades-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .grades-field.full {
+        grid-column: auto;
+    }
+
+    .grades-header h1 {
+        font-size: 23px;
+    }
+}

@@ -1,0 +1,240 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body.parent-grades-page {
+    margin: 0;
+    min-height: 100vh;
+    background: #11101b;
+    color: #f4f1ff;
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+.grades-container {
+    width: min(1150px, 94%);
+    margin: 0 auto;
+    padding: 35px 0;
+}
+
+.grades-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 35px;
+}
+
+.grades-label {
+    color: #a99aff;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.grades-header h1 {
+    margin: 12px 0;
+    font-size: 30px;
+}
+
+.grades-header p {
+    color: #aaa6c2;
+    margin: 0;
+    line-height: 1.8;
+}
+
+.back-button {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 14px;
+    background: #a99aff;
+    color: #171323;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.25s;
+}
+
+.back-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(169, 154, 255, 0.2);
+}
+
+.student-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 25px;
+    margin-bottom: 30px;
+    border: 1px solid rgba(169, 154, 255, 0.15);
+    border-radius: 22px;
+    background: #1c1a2a;
+}
+
+.student-info span {
+    color: #a99aff;
+    font-size: 13px;
+}
+
+.student-info h2 {
+    margin: 10px 0;
+    font-size: 23px;
+}
+
+.student-info p {
+    color: #aaa6c2;
+    margin: 0;
+    font-size: 13px;
+}
+
+.child-select-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.child-select-form label {
+    color: #aaa6c2;
+    font-size: 13px;
+}
+
+.child-select-form select {
+    min-width: 200px;
+    padding: 12px;
+    border: 1px solid #39344f;
+    border-radius: 12px;
+    outline: none;
+    background: #11101b;
+    color: #f4f1ff;
+    font-family: inherit;
+}
+
+.grades-section {
+    padding: 25px;
+    border: 1px solid rgba(169, 154, 255, 0.12);
+    border-radius: 22px;
+    background: #1c1a2a;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.section-heading span {
+    color: #7de0c0;
+    font-size: 13px;
+}
+
+.grades-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.grades-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+}
+
+.grades-table th,
+.grades-table td {
+    padding: 17px 14px;
+    text-align: right;
+    border-bottom: 1px solid #302c42;
+    line-height: 1.8;
+}
+
+.grades-table th {
+    color: #a99aff;
+    font-size: 13px;
+    font-weight: normal;
+    background: rgba(169, 154, 255, 0.06);
+}
+
+.grades-table td {
+    color: #e8e4f8;
+    font-size: 13px;
+}
+
+.grades-table tbody tr {
+    transition: background 0.2s;
+}
+
+.grades-table tbody tr:hover {
+    background: rgba(169, 154, 255, 0.05);
+}
+
+.grade-value {
+    color: #7de0c0;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.grade-max {
+    color: #aaa6c2;
+    font-size: 12px;
+}
+
+.grades-message {
+    padding: 30px;
+    margin: 20px 0;
+    text-align: center;
+    border: 1px solid #39344f;
+    border-radius: 20px;
+    background: #1c1a2a;
+}
+
+.grades-message h2,
+.grades-message h3 {
+    margin-top: 0;
+}
+
+.grades-message p {
+    color: #aaa6c2;
+    line-height: 1.9;
+}
+
+.error-message {
+    color: #ffb17d;
+}
+
+.grades-footer {
+    margin-top: 35px;
+    text-align: center;
+    color: #77728f;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .grades-container {
+        padding: 22px 0;
+    }
+
+    .grades-header h1 {
+        font-size: 25px;
+    }
+
+    .student-selector,
+    .grades-section {
+        padding: 18px;
+    }
+
+    .student-selector {
+        align-items: stretch;
+    }
+
+    .child-select-form select {
+        width: 100%;
+    }
+}

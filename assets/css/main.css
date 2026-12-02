@@ -1,0 +1,370 @@
+
+/* ========================================
+   POODINEH SCHOOL
+   Main Design System
+   ======================================== */
+
+/* فونت اصلی */
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/Vazirmatn-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/Vazirmatn-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/Vazirmatn-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+
+/* ========================================
+   متغیرهای طراحی
+   ======================================== */
+
+:root {
+    --color-background: #F5F1FF;
+    --color-background-soft: #FBF9FF;
+
+    --color-primary: #7866D8;
+    --color-primary-dark: #5D4CC0;
+    --color-primary-light: #E5DEFF;
+
+    --color-mint: #7DE0C0;
+    --color-peach: #FFB17D;
+    --color-blue: #82C9FF;
+    --color-pink: #F7A9D2;
+
+    --color-text: #29243F;
+    --color-text-soft: #77718F;
+    --color-white: #FFFFFF;
+
+    --color-dark: #11101B;
+    --color-dark-panel: #1C1A2A;
+    --color-dark-card: #252237;
+
+    --font-main: 'Vazirmatn', Tahoma, sans-serif;
+
+    --radius-small: 14px;
+    --radius-medium: 22px;
+    --radius-large: 32px;
+    --radius-pill: 999px;
+
+    --shadow-soft:
+        12px 12px 30px rgba(115, 99, 174, 0.10),
+        -10px -10px 30px rgba(255, 255, 255, 0.85);
+
+    --shadow-card:
+        0 18px 50px rgba(93, 76, 192, 0.12);
+
+    --transition-fast: 0.25s ease;
+    --transition-normal: 0.4s ease;
+}
+
+
+/* ========================================
+   تنظیمات پایه
+   ======================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    font-family: var(--font-main);
+    background: var(--color-background);
+    color: var(--color-text);
+
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    line-height: 1.8;
+    direction: rtl;
+    position: relative;
+}
+
+body,
+button,
+input,
+textarea,
+select {
+    font-family: var(--font-main);
+}
+
+button,
+input,
+textarea,
+select {
+    font-size: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+section {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* ========================================
+   پس‌زمینه متحرک
+   ======================================== */
+
+.background-effects {
+    position: fixed;
+    inset: 0;
+
+    overflow: hidden;
+    pointer-events: none;
+
+    z-index: 0;
+}
+
+.bubble {
+    position: absolute;
+    display: block;
+
+    border-radius: 50%;
+    filter: blur(2px);
+
+    opacity: 0.55;
+
+    animation: floatingBubble 12s ease-in-out infinite;
+}
+
+.bubble-one {
+    width: 280px;
+    height: 280px;
+
+    background: radial-gradient(
+        circle,
+        rgba(166, 145, 255, 0.38),
+        rgba(166, 145, 255, 0)
+    );
+
+    top: 8%;
+    right: -100px;
+}
+
+.bubble-two {
+    width: 350px;
+    height: 350px;
+
+    background: radial-gradient(
+        circle,
+        rgba(125, 224, 192, 0.35),
+        rgba(125, 224, 192, 0)
+    );
+
+    top: 38%;
+    left: -140px;
+
+    animation-delay: -4s;
+}
+
+.bubble-three {
+    width: 240px;
+    height: 240px;
+
+    background: radial-gradient(
+        circle,
+        rgba(255, 177, 125, 0.30),
+        rgba(255, 177, 125, 0)
+    );
+
+    bottom: 8%;
+    right: 15%;
+
+    animation-delay: -7s;
+}
+
+.bubble-four {
+    width: 180px;
+    height: 180px;
+
+    background: radial-gradient(
+        circle,
+        rgba(130, 201, 255, 0.30),
+        rgba(130, 201, 255, 0)
+    );
+
+    top: 60%;
+    right: 45%;
+
+    animation-delay: -2s;
+}
+
+@keyframes floatingBubble {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    50% {
+        transform: translate3d(0, -35px, 0);
+    }
+}
+
+
+/* ========================================
+   دکمه‌های عمومی
+   ======================================== */
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    padding: 13px 26px;
+
+    border: none;
+    border-radius: var(--radius-pill);
+
+    font-weight: 600;
+    font-size: 14px;
+
+    transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast);
+}
+
+.button:hover {
+    transform: translateY(-4px);
+}
+
+.button-primary {
+    color: var(--color-white);
+
+    background: linear-gradient(
+        135deg,
+        #8D7BEA,
+        #6E5BD0
+    );
+
+    box-shadow:
+        0 10px 25px rgba(120, 102, 216, 0.28);
+}
+
+.button-primary:hover {
+    box-shadow:
+        0 15px 32px rgba(120, 102, 216, 0.38);
+}
+
+.button-secondary {
+    color: var(--color-primary);
+
+    background: rgba(255, 255, 255, 0.75);
+
+    border: 1px solid rgba(120, 102, 216, 0.12);
+
+    box-shadow: var(--shadow-soft);
+}
+
+
+/* ========================================
+   انتخاب متن
+   ======================================== */
+
+::selection {
+    background: var(--color-primary);
+    color: white;
+}
+
+
+/* ========================================
+   اسکرول‌بار
+   ======================================== */
+
+::-webkit-scrollbar {
+    width: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: #EEE9FA;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #B7A9EC;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+}
+
+
+/* ========================================
+   نمایش در موبایل
+   ======================================== */
+
+@media (max-width: 768px) {
+
+    body {
+        font-size: 14px;
+    }
+
+    .bubble-one {
+        width: 180px;
+        height: 180px;
+    }
+
+    .bubble-two {
+        width: 220px;
+        height: 220px;
+    }
+
+    .bubble-three {
+        width: 160px;
+        height: 160px;
+    }
+
+}
+
+
+/* ========================================
+   کاهش حرکت برای دسترسی‌پذیری
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}

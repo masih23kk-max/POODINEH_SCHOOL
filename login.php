@@ -1,0 +1,350 @@
+
+<?php
+session_start();
+
+require_once __DIR__ . '/config/database.php';
+
+$roles = [
+    'student'   => 'دانش‌آموز',
+    'teacher'   => 'معلم',
+    'parent'    => 'والدین',
+    'admin'     => 'مدیر مدرسه',
+    'technical' => 'پنل فنی'
+];
+
+$role = isset($_GET['role']) ? $_GET['role'] : 'student';
+
+if (!array_key_exists($role, $roles)) {
+    $role = 'student';
+}
+
+$roleTitle = $roles[$role];
+
+$errorMessage = '';
+$successMessage = '';
+$username = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $username = isset($_POST['username'])
+        ? trim($_POST['username'])
+        : '';
+
+    $password = isset($_POST['password'])
+        ? $_POST['password']
+        : '';
+
+    $submittedRole = isset($_POST['role'])
+        ? $_POST['role']
+        : '';
+
+    if (!array_key_exists($submittedRole, $roles)) {
+
+        $errorMessage = 'نقش انتخاب‌شده معتبر نیست.';
+
+    } elseif ($username === '' || $password === '') {
+
+        $errorMessage = 'نام کاربری و رمز عبور را وارد کنید.';
+
+    } else {
+
+        try {
+
+            $stmt = $pdo->prepare("
+                SELECT
+                    id,
+                    username,
+                    password_hash,
+                    full_name,
+                    role,
+                    is_active,
+                    must_change_password
+                FROM users
+                WHERE username = ?
+                LIMIT 1
+            ");
+
+            $stmt->execute([$username]);
+
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (
+                !$user ||
+                !password_verify(
+                    $password,
+                    $user['password_hash']
+                ) ||
+                $user['role'] !== $submittedRole
+            ) {
+
+                $errorMessage =
+                    'نام کاربری، رمز عبور یا نقش اشتباه است.';
+
+            } elseif ((int) $user['is_active'] !== 1) {
+
+                $errorMessage =
+                    'حساب کاربری شما غیرفعال است.';
+
+            } else {
+
+                /* ایجاد نشست امن جدید */
+                session_regenerate_id(true);
+
+                $_SESSION['user_id'] = (int) $user['id'];
+                $_SESSION['username'] = $user['username'];
+                $_SESSION['full_name'] = $user['full_name'];
+                $_SESSION['role'] = $user['role'];
+
+                $_SESSION['must_change_password'] =
+                    (int) $user['must_change_password'];
+
+                /*
+                 * تغییر رمز اجباری برای مدیر، معلم و دانش‌آموز
+                 * باید قبل از هدایت به داشبورد انجام شود.
+                 */
+                if (
+                    (int) $user['must_change_password'] === 1 &&
+                    in_array(
+                        $user['role'],
+                        ['admin', 'teacher', 'student'],
+                        true
+                    )
+                ) {
+                    header('Location: change_password.php');
+                    exit;
+                }
+
+                /* هدایت مدیر */
+                if ($user['role'] === 'admin') {
+                    header('Location: admin/dashboard.php');
+                    exit;
+                }
+
+                /* هدایت معلم */
+                if ($user['role'] === 'teacher') {
+                    header('Location: teacher/dashboard.php');
+                    exit;
+                }
+
+                /* هدایت والدین */
+                if ($user['role'] === 'parent') {
+                    header('Location: parent/dashboard.php');
+                    exit;
+                }
+
+                /* هدایت دانش‌آموز */
+                if ($user['role'] === 'student') {
+                    header('Location: student/dashboard.php');
+                    exit;
+                }
+
+                /* پنل فنی فعلاً آماده نشده */
+                if ($user['role'] === 'technical') {
+
+                    $successMessage =
+                        'ورود موفق بود، اما پنل فنی هنوز آماده نشده است.';
+                }
+            }
+
+        } catch (PDOException $e) {
+
+            $errorMessage =
+                'خطا در بررسی حساب کاربری. اتصال دیتابیس را بررسی کنید.';
+        }
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        ورود <?php
+        echo htmlspecialchars(
+            $roleTitle,
+            ENT_QUOTES,
+            'UTF-8'
+        );
+        ?> | پودینه
+    </title>
+
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/login.css">
+</head>
+
+<body class="login-page">
+
+    <div class="login-background">
+
+        <div class="login-orb orb-one"></div>
+        <div class="login-orb orb-two"></div>
+        <div class="login-orb orb-three"></div>
+
+    </div>
+
+    <main class="login-wrapper">
+
+        <a href="index.php" class="login-back">
+            ← بازگشت به صفحه اصلی
+        </a>
+
+        <section class="login-card">
+
+            <div class="login-brand">
+
+                <span class="login-brand-icon">
+                    🎓
+                </span>
+
+                <div>
+                    <h1>پودینه</h1>
+                    <span>Poodineh</span>
+                </div>
+
+            </div>
+
+            <div class="login-heading">
+
+                <span class="login-label">
+                    ورود به سامانه
+                </span>
+
+                <h2>
+                    سلام،
+                    <?php
+                    echo htmlspecialchars(
+                        $roleTitle,
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
+                    ?>!
+                </h2>
+
+                <p>
+                    برای ورود به فضای آموزشی پودینه،
+                    اطلاعات حساب خود را وارد کنید.
+                </p>
+
+            </div>
+
+            <?php if ($errorMessage !== ''): ?>
+
+                <div class="login-error">
+
+                    <span>⚠️</span>
+
+                    <p>
+                        <?php
+                        echo htmlspecialchars(
+                            $errorMessage,
+                            ENT_QUOTES,
+                            'UTF-8'
+                        );
+                        ?>
+                    </p>
+
+                </div>
+
+            <?php endif; ?>
+
+            <?php if ($successMessage !== ''): ?>
+
+                <div class="login-success">
+
+                    <span>✓</span>
+
+                    <p>
+                        <?php
+                        echo htmlspecialchars(
+                            $successMessage,
+                            ENT_QUOTES,
+                            'UTF-8'
+                        );
+                        ?>
+                    </p>
+
+                </div>
+
+            <?php endif; ?>
+
+            <form
+                class="login-form"
+                method="post"
+                action="login.php?role=<?php
+                echo urlencode($role);
+                ?>"
+            >
+
+                <input
+                    type="hidden"
+                    name="role"
+                    value="<?php
+                    echo htmlspecialchars(
+                        $role,
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
+                    ?>"
+                >
+
+                <label for="username">
+                    نام کاربری
+                </label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    value="<?php
+                    echo htmlspecialchars(
+                        $username,
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
+                    ?>"
+                    placeholder="نام کاربری خود را وارد کنید"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="password">
+                    رمز عبور
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="رمز عبور خود را وارد کنید"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="login-submit"
+                >
+                    ورود به پنل
+                    <span>←</span>
+                </button>
+
+            </form>
+
+            <div class="login-footer">
+                مدرسه، یک قدم هوشمندتر
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

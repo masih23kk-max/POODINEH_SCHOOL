@@ -1,0 +1,268 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --student-bg: #11101b;
+    --student-panel: #1c1a2a;
+    --student-panel-light: #252238;
+    --student-purple: #a99aff;
+    --student-mint: #7de0c0;
+    --student-orange: #ffb17d;
+    --student-blue: #82c9ff;
+    --student-text: #f4f1ff;
+    --student-muted: #aaa5c2;
+    --student-border: rgba(255, 255, 255, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    color: var(--student-text);
+    background:
+        radial-gradient(circle at 10% 10%, rgba(169, 154, 255, 0.13), transparent 30%),
+        radial-gradient(circle at 90% 80%, rgba(125, 224, 192, 0.09), transparent 28%),
+        var(--student-bg);
+}
+
+.student-schedule-page {
+    width: min(1250px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 40px 0 70px;
+}
+
+.student-schedule-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.schedule-label {
+    display: inline-block;
+    color: var(--student-mint);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.student-schedule-header h1 {
+    margin: 0;
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 800;
+}
+
+.student-schedule-header p {
+    margin: 12px 0 0;
+    color: var(--student-muted);
+    font-size: 14px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border: 1px solid var(--student-border);
+    border-radius: 14px;
+    background: var(--student-panel);
+    color: var(--student-text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.25s ease;
+}
+
+.back-link:hover {
+    border-color: var(--student-purple);
+    background: var(--student-panel-light);
+    transform: translateY(-2px);
+}
+
+.weekly-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.day-card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--student-border);
+    border-radius: 22px;
+    background: rgba(28, 26, 42, 0.88);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(12px);
+    transition: 0.25s ease;
+}
+
+.day-card:hover {
+    border-color: rgba(169, 154, 255, 0.25);
+    transform: translateY(-3px);
+}
+
+.day-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 17px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--student-border);
+}
+
+.day-card-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.day-card-header span {
+    padding: 6px 11px;
+    border-radius: 10px;
+    background: rgba(169, 154, 255, 0.1);
+    color: var(--student-purple);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.lesson-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.lesson-card {
+    position: relative;
+    overflow: hidden;
+    padding: 16px;
+    border: 1px solid var(--student-border);
+    border-radius: 16px;
+    background: #171624;
+}
+
+.lesson-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--student-purple);
+    opacity: 0.8;
+}
+
+.lesson-card:nth-child(2n)::before {
+    background: var(--student-mint);
+}
+
+.lesson-card:nth-child(3n)::before {
+    background: var(--student-blue);
+}
+
+.lesson-time {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--student-mint);
+    font-size: 12px;
+    font-weight: 700;
+    direction: ltr;
+    justify-content: flex-end;
+}
+
+.time-divider {
+    color: var(--student-muted);
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.lesson-card h3 {
+    margin: 13px 0 8px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.lesson-card p {
+    margin: 0;
+    color: var(--student-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.lesson-room {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 5px 10px;
+    border-radius: 9px;
+    background: rgba(130, 201, 255, 0.08);
+    color: var(--student-blue);
+    font-size: 11px;
+}
+
+.no-class {
+    margin: 0;
+    padding: 20px 12px;
+    border: 1px dashed var(--student-border);
+    border-radius: 14px;
+    color: var(--student-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.schedule-message {
+    padding: 35px;
+    border: 1px solid var(--student-border);
+    border-radius: 22px;
+    background: var(--student-panel);
+    text-align: center;
+}
+
+.schedule-message h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+}
+
+.schedule-message p {
+    margin: 0;
+    color: var(--student-muted);
+    font-size: 14px;
+    line-height: 2;
+}
+
+@media (max-width: 1000px) {
+    .weekly-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .student-schedule-page {
+        width: calc(100% - 24px);
+        padding-top: 25px;
+    }
+
+    .student-schedule-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .weekly-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .day-card {
+        padding: 18px;
+    }
+
+    .back-link {
+        width: 100%;
+    }
+}
