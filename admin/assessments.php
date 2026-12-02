@@ -35,30 +35,29 @@ try {
         $publishedCount = (int) $summary['published_count'];
     }
 
-    $stmt = $pdo->query("
-        SELECT
-            a.id,
-            a.title,
-            a.kind,
-            a.status,
-            a.subject_name,
-            a.opens_at,
-            a.closes_at,
-            a.duration_minutes,
-            a.attempt_limit,
-            c.grade,
-            c.class_name,
-            u.full_name AS teacher_name,
-            (SELECT COUNT(*) FROM assessment_questions q
-             WHERE q.assessment_id = a.id) AS question_count,
-            (SELECT COUNT(*) FROM assessment_attempts t
-             WHERE t.assessment_id = a.id) AS attempt_count
+    $sql = "
+        SELECT a.id, a.title, a.kind, a.status, a.subject_name,
+            a.opens_at, a.closes_at, a.duration_minutes, a.attempt_limit,
+            c.grade, c.class_name, u.full_name AS teacher_name,
+            (SELECT COUNT(*) FROM assessment_questions q WHERE q.assessment_id = a.id) AS question_count,
+            (SELECT COUNT(*) FROM assessment_attempts t WHERE t.assessment_id = a.id) AS attempt_count
         FROM teacher_assessments a
         INNER JOIN classes c ON c.id = a.class_id
         INNER JOIN users u ON u.id = a.teacher_id
-        ORDER BY a.created_at DESC, a.id DESC
-        LIMIT 100
-    ");
+        WHERE 1 = 1";
+    $params = array();
+    if ($searchTerm !== '') {
+        $sql .= " AND (a.title LIKE ? OR a.subject_name LIKE ? OR c.class_name LIKE ? OR u.full_name LIKE ?)";
+        $needle = '%' . $searchTerm . '%';
+        $params = array($needle, $needle, $needle, $needle);
+    }
+    if ($statusFilter !== '') {
+        $sql .= " AND a.status = ?";
+        $params[] = $statusFilter;
+    }
+    $sql .= " ORDER BY a.created_at DESC, a.id DESC LIMIT 100";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
     $assessments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $stmt = $pdo->query("SELECT COUNT(*) FROM assessment_attempts");
