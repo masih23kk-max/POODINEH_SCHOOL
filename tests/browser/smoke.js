@@ -570,7 +570,6 @@ const assert = require('node:assert/strict');
         await submitClassForm();
         assert.match(await classesPage.locator('.classes-message').innerText(), /نام کلاس را وارد کنید/);
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
-        await classesPage.locator('input[name="class_name[]"]').evaluate(input => input.name = 'class_name');
 
         await classesPage.locator('#grade').selectOption('9');
         await classesPage.locator('#class_name').evaluate(input => input.required = false);
