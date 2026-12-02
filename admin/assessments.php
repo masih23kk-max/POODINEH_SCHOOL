@@ -23,6 +23,7 @@ $attemptCount = 0;
 $errorMessage = '';
 $searchTerm = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
 $statusFilter = isset($_GET['status']) && in_array($_GET['status'], array('draft', 'published'), true) ? $_GET['status'] : '';
+$kindFilter = isset($_GET['kind']) && in_array($_GET['kind'], array('exam', 'quiz'), true) ? $_GET['kind'] : '';
 
 try {
     $stmt = $pdo->query("
@@ -56,6 +57,10 @@ try {
     if ($statusFilter !== '') {
         $sql .= " AND a.status = ?";
         $params[] = $statusFilter;
+    }
+    if ($kindFilter !== '') {
+        $sql .= " AND a.kind = ?";
+        $params[] = $kindFilter;
     }
     $sql .= " ORDER BY a.created_at DESC, a.id DESC LIMIT 100";
     $stmt = $pdo->prepare($sql);
@@ -102,8 +107,9 @@ $now = new DateTime('now', new DateTimeZone('Asia/Tehran'));
   <form class="assessment-filter" method="get" action="assessments.php">
     <label><span>جست‌وجو در عنوان، درس، کلاس یا معلم</span><input type="search" name="q" value="<?php echo adminAssessmentEscape($searchTerm); ?>" placeholder="عنوان آزمون یا نام معلم"></label>
     <label><span>وضعیت</span><select name="status"><option value="">همه وضعیت‌ها</option><option value="published" <?php echo $statusFilter === 'published' ? 'selected' : ''; ?>>منتشرشده</option><option value="draft" <?php echo $statusFilter === 'draft' ? 'selected' : ''; ?>>پیش‌نویس</option></select></label>
+    <label><span>نوع</span><select name="kind"><option value="">همه نوع‌ها</option><option value="exam" <?php echo $kindFilter === 'exam' ? 'selected' : ''; ?>>آزمون</option><option value="quiz" <?php echo $kindFilter === 'quiz' ? 'selected' : ''; ?>>کوییز</option></select></label>
     <button type="submit">جست‌وجو</button>
-    <?php if ($searchTerm !== '' || $statusFilter !== ''): ?><a href="assessments.php">پاک‌کردن</a><?php endif; ?>
+    <?php if ($searchTerm !== '' || $statusFilter !== '' || $kindFilter !== ''): ?><a href="assessments.php">پاک‌کردن</a><?php endif; ?>
   </form>
   <div class="panel-heading">
     <h2>فهرست آزمون‌ها</h2>
