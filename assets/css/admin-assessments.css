@@ -1,0 +1,34 @@
+.admin-assessments{min-height:100vh;background:#11101b;color:#f4f1ff;padding:28px 18px;font-family:inherit}
+.assessment-admin-shell{max-width:1380px;margin:0 auto}
+.assessment-admin-header{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 28px}
+.assessment-admin-header .eyebrow{color:#a99aff;font-size:12px;letter-spacing:1.5px}
+.assessment-admin-header h1{margin:8px 0;font-size:clamp(25px,4vw,36px)}
+.assessment-admin-header p{margin:0;color:#b9b3d2;line-height:1.8}
+.back-link{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border:1px solid rgba(169,154,255,.3);border-radius:13px;color:#e8e2ff;text-decoration:none;white-space:nowrap}
+.back-link:hover{background:rgba(169,154,255,.1)}
+.admin-assessment-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.admin-assessment-stats article,.admin-assessment-panel{background:#1c1a2a;border:1px solid rgba(169,154,255,.14);border-radius:20px}
+.admin-assessment-stats article{padding:20px 24px}
+.admin-assessment-stats span{display:block;color:#b9b3d2;font-size:14px}
+.admin-assessment-stats strong{display:block;margin-top:12px;color:#a99aff;font-size:30px}
+.admin-assessment-panel{overflow:hidden}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;border-bottom:1px solid rgba(255,255,255,.07)}
+.panel-heading h2{margin:0;font-size:19px}
+.panel-heading span{color:#9e98b9;font-size:13px}
+.admin-assessment-table-wrap{overflow-x:auto}
+.admin-assessment-table-wrap table{width:100%;border-collapse:collapse;min-width:950px}
+.admin-assessment-table-wrap th,.admin-assessment-table-wrap td{padding:15px 16px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+.admin-assessment-table-wrap th{color:#aaa4c8;font-size:13px;font-weight:600;background:rgba(255,255,255,.025)}
+.admin-assessment-table-wrap td{color:#e9e5f7;font-size:14px}
+.admin-assessment-table-wrap tbody tr:hover{background:rgba(169,154,255,.045)}
+.admin-assessment-table-wrap td strong{font-weight:600}
+.admin-assessment-table-wrap td small{display:block;margin-top:5px;color:#9e98b9;font-size:12px;white-space:nowrap}
+.state{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px;white-space:nowrap}
+.state.draft{background:rgba(255,177,125,.12);color:#ffb17d}
+.state.upcoming{background:rgba(130,201,255,.12);color:#82c9ff}
+.state.active{background:rgba(125,224,192,.12);color:#7de0c0}
+.state.closed{background:rgba(180,175,205,.12);color:#c3bddb}
+.admin-assessment-empty{padding:48px 20px;text-align:center;color:#b9b3d2}
+.admin-assessment-error{padding:18px;border:1px solid rgba(255,120,140,.25);border-radius:15px;background:rgba(255,120,140,.08);color:#ffb6c1}
+.admin-assessments footer{margin:20px 4px;color:#918ba9;font-size:12px;line-height:1.8}
+@media(max-width:680px){.assessment-admin-header{align-items:flex-start;flex-direction:column}.admin-assessment-stats{grid-template-columns:1fr}.admin-assessment-stats article{padding:16px 20px}.admin-assessment-stats strong{font-size:26px}}
