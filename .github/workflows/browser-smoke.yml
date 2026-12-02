@@ -10,7 +10,6 @@ jobs:
   homepage-browser-test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
