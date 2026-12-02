@@ -5,6 +5,7 @@ date_default_timezone_set('Asia/Tehran');
 
 $teacherId = (int) $_SESSION['user_id'];
 $todayWeekday = (int) ((date('w') + 1) % 7);
+$currentSchoolClock = date('H:i:s');
 $days = array(
     0 => 'شنبه',
     1 => 'یکشنبه',
@@ -119,12 +120,18 @@ try {
                         <?php else: ?>
                             <div class="lesson-list">
                                 <?php foreach ($weeklySchedule[$dayNumber] as $lesson): ?>
-                                    <article class="lesson-card">
+                                    <?php
+                                    $lessonIsCurrent = $dayNumber === $todayWeekday
+                                        && $lesson['start_time'] <= $currentSchoolClock
+                                        && $lesson['end_time'] > $currentSchoolClock;
+                                    ?>
+                                    <article class="lesson-card<?php echo $lessonIsCurrent ? ' current' : ''; ?>">
                                         <div class="lesson-time">
                                             <span><?php echo teacherScheduleEscape(substr($lesson['start_time'], 0, 5)); ?></span>
                                             <span class="time-separator">تا</span>
                                             <span><?php echo teacherScheduleEscape(substr($lesson['end_time'], 0, 5)); ?></span>
                                         </div>
+                                        <?php if ($lessonIsCurrent): ?><span class="lesson-current-label">در حال برگزاری</span><?php endif; ?>
                                         <h3><?php echo teacherScheduleEscape($lesson['subject_name']); ?></h3>
                                         <p>پایه <?php echo teacherSchedulePersianNumber($lesson['grade']); ?> · <?php echo teacherScheduleEscape($lesson['class_name']); ?></p>
                                         <?php if (!empty($lesson['room'])): ?>
