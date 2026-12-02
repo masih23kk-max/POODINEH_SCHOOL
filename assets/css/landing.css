@@ -5355,3 +5355,13 @@ body.dark-mode .hero-login .login-form input::placeholder {
 body.dark-mode .hero-login .login-form label {
     color: #c5bedf !important;
 }
+
+
+/* ID-level theme override for the homepage credential fields. */
+body.dark-mode .hero-login #username,
+body.dark-mode .hero-login #password {
+    background-color: #11101b !important;
+    background-image: none !important;
+    color: #f0edff !important;
+    border-color: #38324f !important;
+}
