@@ -549,6 +549,17 @@ const assert = require('node:assert/strict');
         assert.match(await classesPage.locator('.classes-message').innerText(), /درخواست نامعتبر است/);
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
 
+        // Array-shaped CSRF input must be rejected cleanly, not trigger a PHP TypeError.
+        await classesPage.locator('input[name="csrf_token"]').evaluate(input => {
+          input.name = 'csrf_token[]';
+          input.value = 'malformed-token';
+        });
+        await classesPage.locator('#grade').selectOption('9');
+        await classesPage.locator('#class_name').fill('CI-CSRF-array');
+        await submitClassForm();
+        assert.match(await classesPage.locator('.classes-message').innerText(), /درخواست نامعتبر است/);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
+
         // Restore the valid token and verify server-side empty/length validation.
         await classesPage.locator('input[name="csrf_token"]').evaluate((input, value) => input.value = value, validCsrf);
         await classesPage.locator('#grade').selectOption('9');
