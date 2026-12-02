@@ -509,14 +509,20 @@ const assert = require('node:assert/strict');
           'Current weekday should have a Persian today label'
         );
         assert.ok(
-          await loginTestPage.locator('.lesson-card.current').count() <= 1,
-          'Weekly timetable should mark at most one lesson as currently in progress'
+          await loginTestPage.locator('.lesson-card.current, .lesson-card.next').count() <= 1,
+          'Weekly timetable should highlight at most one current or upcoming lesson'
         );
         if (await loginTestPage.locator('.lesson-card.current').count()) {
           assert.equal(
             await loginTestPage.locator('.lesson-card.current .lesson-current-label').innerText(),
             'در حال برگزاری',
             'Current lesson should have a clear status label'
+          );
+        } else if (await loginTestPage.locator('.lesson-card.next').count()) {
+          assert.equal(
+            await loginTestPage.locator('.lesson-card.next .lesson-next-label').innerText(),
+            'جلسه بعدی',
+            'Next upcoming lesson should have a clear status label'
           );
         }
         await loginTestPage.setViewportSize({ width: 390, height: 844 });
