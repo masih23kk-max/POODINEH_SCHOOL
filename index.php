@@ -27,6 +27,8 @@
     </div>
 
     
+<a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+
 <!-- هدر اصلی پودینه -->
 <header class="main-header">
 
@@ -64,7 +66,7 @@
 
 
     <!-- بخش معرفی -->
-    <main>
+    <main id="main-content">
 
         <section class="hero-section" id="home">
 
