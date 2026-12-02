@@ -170,6 +170,8 @@ const assert = require('node:assert/strict');
       parent: { username: 'ci_parent', fullName: 'CI والد آزمایشی', dashboard: 'parent/dashboard.php', title: /پنل والدین/ }
     };
 
+    let e2eHomeworkId = 0;
+
     for (const [role, account] of Object.entries(realLoginAccounts)) {
       const loginTestPage = await browser.newPage();
       loginTestPage.on('pageerror', error => errors.push(error.message));
@@ -323,8 +325,84 @@ const assert = require('node:assert/strict');
         assert.doesNotMatch(routeText, /Fatal error|Uncaught PDOException|Warning:/, `${role} route should render without PHP runtime errors: ${route}`);
       }
 
+      if (role === 'teacher') {
+        // Create a real homework using the teacher's assigned class and subject.
+        const homeworkTitle = 'CI functional homework';
+        await loginTestPage.goto('http://127.0.0.1:8000/teacher/homework.php', { waitUntil: 'networkidle' });
+        await loginTestPage.locator('#assignment').selectOption('201|درس آزمایشی');
+        await loginTestPage.locator('#title').fill(homeworkTitle);
+        await loginTestPage.locator('#description').fill('Homework created by the end-to-end browser test.');
+        await loginTestPage.locator('#due_at').evaluate(input => input.value = '2099-12-31T23:59');
+        await Promise.all([
+          loginTestPage.waitForNavigation({ waitUntil: 'networkidle' }),
+          loginTestPage.locator('.homework-submit').click()
+        ]);
+        assert.match(loginTestPage.url(), /homework\.php\?success=1$/, 'Teacher should be redirected after creating homework');
+        const homeworkCard = loginTestPage.locator('.homework-item').filter({ hasText: homeworkTitle }).first();
+        const reviewHref = await homeworkCard.locator('a.homework-review-link').getAttribute('href');
+        const homeworkMatch = reviewHref.match(/homework_id=(\d+)/);
+        assert.ok(homeworkMatch, 'Created homework should have a review link containing its ID');
+        e2eHomeworkId = Number(homeworkMatch[1]);
+      }
+
+      if (role === 'student') {
+        assert.ok(e2eHomeworkId > 0, 'Teacher homework must exist before student submission');
+        const answerText = 'CI student answer for the new homework.';
+        await loginTestPage.goto(`http://127.0.0.1:8000/student/submit_homework.php?homework_id=${e2eHomeworkId}`, { waitUntil: 'networkidle' });
+        assert.ok((await loginTestPage.locator('body').innerText()).includes('CI functional homework'));
+        await loginTestPage.locator('#answer_text').fill(answerText);
+        await Promise.all([
+          loginTestPage.waitForNavigation({ waitUntil: 'networkidle' }),
+          loginTestPage.locator('button.submit-button').click()
+        ]);
+        assert.ok(loginTestPage.url().endsWith('/student/homework.php?submitted=1'), 'Student submission should return to homework list with success state');
+        await loginTestPage.goto(`http://127.0.0.1:8000/student/submit_homework.php?homework_id=${e2eHomeworkId}`, { waitUntil: 'networkidle' });
+        assert.ok((await loginTestPage.locator('body').innerText()).includes(answerText), "Student's answer should be saved");
+        assert.ok((await loginTestPage.locator('.status-box').innerText()).includes('پاسخ شما ثبت شده است'));
+        assert.equal(await loginTestPage.locator('button.submit-button').count(), 0, 'Submitted homework should be locked while awaiting review');
+      }
+
       await loginTestPage.close();
     }
+
+    // Teacher reviews the submitted answer and records feedback and a grade.
+    assert.ok(e2eHomeworkId > 0, 'End-to-end homework ID should be available for review');
+    const reviewPage = await browser.newPage();
+    await reviewPage.goto('http://127.0.0.1:8000/login.php?role=teacher', { waitUntil: 'networkidle' });
+    await reviewPage.locator('input[name="username"]').fill('ci_teacher');
+    await reviewPage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([
+      reviewPage.waitForNavigation({ waitUntil: 'networkidle' }),
+      reviewPage.locator('button[type="submit"]').click()
+    ]);
+    await reviewPage.goto(`http://127.0.0.1:8000/teacher/homework_submissions.php?homework_id=${e2eHomeworkId}`, { waitUntil: 'networkidle' });
+    assert.equal(await reviewPage.locator('.submission-card').count(), 1, 'Teacher should see the student's submission for the new homework');
+    const reviewForm = reviewPage.locator('.review-form').first();
+    await reviewForm.locator('select[name="status"]').selectOption('reviewed');
+    await reviewForm.locator('input[name="grade"]').fill('18.5');
+    await reviewForm.locator('textarea[name="teacher_feedback"]').fill('CI review feedback: well done.');
+    await Promise.all([
+      reviewPage.waitForNavigation({ waitUntil: 'networkidle' }),
+      reviewForm.locator('button.review-button').click()
+    ]);
+    assert.match(await reviewPage.locator('.review-message.success').innerText(), /بررسی تکلیف با موفقیت ثبت شد/);
+    await reviewPage.close();
+
+    // Student can see the reviewed status, grade, and teacher feedback.
+    const finalStudentPage = await browser.newPage();
+    await finalStudentPage.goto('http://127.0.0.1:8000/login.php?role=student', { waitUntil: 'networkidle' });
+    await finalStudentPage.locator('input[name="username"]').fill('ci_student');
+    await finalStudentPage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([
+      finalStudentPage.waitForNavigation({ waitUntil: 'networkidle' }),
+      finalStudentPage.locator('button[type="submit"]').click()
+    ]);
+    await finalStudentPage.goto(`http://127.0.0.1:8000/student/submit_homework.php?homework_id=${e2eHomeworkId}`, { waitUntil: 'networkidle' });
+    const reviewedBody = await finalStudentPage.locator('body').innerText();
+    assert.ok(reviewedBody.includes('18.5'), 'Student should see the teacher-recorded grade');
+    assert.ok(reviewedBody.includes('CI review feedback: well done.'), 'Student should see teacher feedback');
+    assert.equal(await finalStudentPage.locator('button.submit-button').count(), 0, 'Reviewed homework must remain locked');
+    await finalStudentPage.close();
 
     // Check PHP server output for fatal runtime failures during the browser suite.
     const fs = require('node:fs');

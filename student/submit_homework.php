@@ -303,14 +303,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  * برای جلوگیری از تغییر وضعیت هم‌زمان
                  */
 
+                $lockClause = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite'
+                    ? ''
+                    : ' FOR UPDATE';
+
                 $stmt = $pdo->prepare("
                     SELECT id, status, file_name
                     FROM student_homework_submissions
                     WHERE homework_id = ?
                       AND student_id = ?
                     LIMIT 1
-                    FOR UPDATE
-                ");
+                " . $lockClause);
 
                 $stmt->execute([
                     $homeworkId,
@@ -343,7 +346,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             status = 'submitted',
                             teacher_feedback = NULL,
                             grade = NULL,
-                            submitted_at = NOW()
+                            submitted_at = CURRENT_TIMESTAMP
                         WHERE id = ?
                           AND student_id = ?
                           AND homework_id = ?
@@ -371,7 +374,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             status,
                             submitted_at
                         )
-                        VALUES (?, ?, ?, ?, 'submitted', NOW())
+                        VALUES (?, ?, ?, ?, 'submitted', CURRENT_TIMESTAMP)
                     ");
 
                     $stmt->execute([
