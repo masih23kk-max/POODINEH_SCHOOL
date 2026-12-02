@@ -7,3 +7,14 @@ Options -Indexes
     RewriteRule ^(\.git|README\.md|AGENTS\.md|\.gitignore)(/|$) - [F,L,NC]
     RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
 </IfModule>
+
+# Deny hidden configuration files and common backup/database artifacts.
+<FilesMatch "(?i)(^\\.|.*\\.(sql|bak|backup|log|ini|dist|old|orig|swp|zip|tar|gz)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -17,6 +17,11 @@ function securityContractRequire($condition, $message)
 $rootRules = file_get_contents($root . '/.htaccess');
 securityContractRequire($rootRules !== false, 'Root .htaccess is missing.');
 securityContractRequire(strpos($rootRules, 'Options -Indexes') !== false, 'Directory listing must be disabled.');
+securityContractRequire(strpos($rootRules, '<FilesMatch') !== false, 'Hidden and sensitive artifact files must be denied.');
+securityContractRequire(
+    preg_match('/FilesMatch.*sql.*bak.*backup.*log.*ini.*swp/s', $rootRules) === 1,
+    'Root rules must block database dumps, backups, logs, and hidden files.'
+);
 securityContractRequire(
     preg_match('/RewriteRule\s+\^\(config\|database\|includes\|tests\|tools\|\\\.github\|\\\.agents\)/', $rootRules) === 1,
     'Root rules must block internal application directories.'
