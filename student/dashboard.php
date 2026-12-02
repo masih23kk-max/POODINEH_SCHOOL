@@ -365,7 +365,7 @@ try {
 
                     </a>
 
-                    <a href="exams.php" class="feature-card">
+                    <div class="feature-card disabled-feature" aria-disabled="true">
 
                         <div class="feature-icon blue-icon">
                             📚
