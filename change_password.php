@@ -217,11 +217,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             $pdo->commit();
 
+                            /*
+                             * Rotate the session identifier after a credential
+                             * change to reduce the risk of session fixation.
+                             */
+                            if (!session_regenerate_id(true)) {
+                                $_SESSION = array();
+                                session_destroy();
+                                header('Location: login.php');
+                                exit;
+                            }
+
                             $successMessage =
                                 'رمز ورود شما با موفقیت تغییر کرد.';
 
-                            /* تعویض توکن فرم */
+                            /* Rotate form and logout CSRF tokens after password change. */
                             $_SESSION['change_password_csrf'] =
+                                bin2hex(random_bytes(32));
+                            $_SESSION['logout_csrf'] =
                                 bin2hex(random_bytes(32));
 
                             $csrfToken =
