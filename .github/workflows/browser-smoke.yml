@@ -32,7 +32,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
 
-      - name: Create isolated test database config
+      - name: Create isolated test database config and session helper
         run: |
           mkdir -p config
           cat > config/database.php <<'PHP'
@@ -40,6 +40,23 @@ jobs:
           // Temporary SQLite connection used only by the GitHub Actions browser tests.
           $pdo = new PDO('sqlite::memory:');
           $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+          PHP
+
+          cat > __ci_session.php <<'PHP'
+          <?php
+          // Temporary CI-only helper; never committed to the repository.
+          $allowed = ['admin', 'teacher', 'student', 'parent'];
+          $role = isset($_GET['role']) ? $_GET['role'] : '';
+          if (!in_array($role, $allowed, true)) {
+              http_response_code(400);
+              exit('Invalid test role');
+          }
+          session_start();
+          $_SESSION['user_id'] = 999;
+          $_SESSION['role'] = $role;
+          $_SESSION['full_name'] = 'Browser Test';
+          $_SESSION['must_change_password'] = 0;
+          echo 'CI test session initialized';
           PHP
 
       - name: Start PHP development server
@@ -56,7 +73,7 @@ jobs:
           cat /tmp/poodineh-php.log
           exit 1
 
-      - name: Run desktop, mobile, and login-role browser checks
+      - name: Run homepage, login, and role access browser checks
         run: node tests/browser/smoke.js
 
       - name: Upload screenshots and server log
