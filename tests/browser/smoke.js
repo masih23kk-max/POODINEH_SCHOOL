@@ -763,6 +763,19 @@ const assert = require('node:assert/strict');
     assert.ok((await examTeacherPage.locator('body').innerText()).includes('آزمون با موفقیت منتشر شد.'));
     await examTeacherPage.close();
 
+    // Admin search should find a real published assessment after the teacher creates it.
+    const assessmentSearchPage = await browser.newPage();
+    await assessmentSearchPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+    await assessmentSearchPage.locator('input[name="username"]').fill('ci_admin');
+    await assessmentSearchPage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([assessmentSearchPage.waitForNavigation({ waitUntil: 'networkidle' }), assessmentSearchPage.locator('button[type="submit"]').click()]);
+    await assessmentSearchPage.goto('http://127.0.0.1:8000/admin/assessments.php', { waitUntil: 'networkidle' });
+    await assessmentSearchPage.locator('form.assessment-filter input[name="q"]').fill('CI timed assessment');
+    await assessmentSearchPage.locator('form.assessment-filter select[name="status"]').selectOption('published');
+    await Promise.all([assessmentSearchPage.waitForNavigation({ waitUntil: 'networkidle' }), assessmentSearchPage.locator('form.assessment-filter button[type="submit"]').click()]);
+    assert.ok((await assessmentSearchPage.locator('body').innerText()).includes('CI timed assessment'), 'Admin should find the newly published assessment using search and status filter');
+    await assessmentSearchPage.close();
+
     const examStudentPage = await browser.newPage();
     await examStudentPage.goto('http://127.0.0.1:8000/login.php?role=student', { waitUntil: 'networkidle' });
     await examStudentPage.locator('input[name="username"]').fill('ci_student');
