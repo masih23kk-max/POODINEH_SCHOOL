@@ -1,0 +1,204 @@
+-- Poodineh School database schema
+-- MySQL 5.7+ / MariaDB 10.2+; compatible with XAMPP.
+-- Import this file into phpMyAdmin after selecting/creating the poodineh_school database.
+
+CREATE DATABASE IF NOT EXISTS poodineh_school
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+USE poodineh_school;
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  username VARCHAR(50) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  full_name VARCHAR(100) NOT NULL,
+  role VARCHAR(20) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  must_change_password TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_users_username (username),
+  KEY idx_users_role_active (role, is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS classes (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  grade TINYINT UNSIGNED NOT NULL,
+  class_name VARCHAR(50) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_classes_grade_name (grade, class_name),
+  KEY idx_classes_active_grade (is_active, grade)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS students (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id INT UNSIGNED NOT NULL,
+  class_id INT UNSIGNED NOT NULL,
+  student_number VARCHAR(50) DEFAULT NULL,
+  birth_date DATE DEFAULT NULL,
+  gender VARCHAR(20) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_students_user (user_id),
+  UNIQUE KEY uq_students_number (student_number),
+  KEY idx_students_class (class_id),
+  CONSTRAINT fk_students_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_students_class FOREIGN KEY (class_id)
+    REFERENCES classes (id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS student_grades (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  student_id INT UNSIGNED NOT NULL,
+  subject_name VARCHAR(100) NOT NULL DEFAULT '',
+  assessment_title VARCHAR(150) NOT NULL DEFAULT '',
+  grade DECIMAL(5,2) DEFAULT NULL,
+  max_grade DECIMAL(5,2) NOT NULL DEFAULT 20.00,
+  term VARCHAR(50) NOT NULL DEFAULT '',
+  description TEXT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_student_grades_student_created (student_id, created_at),
+  CONSTRAINT fk_student_grades_student FOREIGN KEY (student_id)
+    REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS class_schedules (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  class_id INT UNSIGNED NOT NULL,
+  teacher_id INT UNSIGNED DEFAULT NULL,
+  weekday TINYINT UNSIGNED NOT NULL,
+  start_time TIME NOT NULL,
+  end_time TIME NOT NULL,
+  subject_name VARCHAR(100) NOT NULL,
+  room VARCHAR(50) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_class_schedules_class_day_time (class_id, weekday, start_time),
+  KEY idx_class_schedules_teacher_day (teacher_id, weekday),
+  CONSTRAINT fk_class_schedules_class FOREIGN KEY (class_id)
+    REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_class_schedules_teacher FOREIGN KEY (teacher_id)
+    REFERENCES users (id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS teacher_assignments (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  teacher_id INT UNSIGNED NOT NULL,
+  class_id INT UNSIGNED NOT NULL,
+  subject_name VARCHAR(100) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_teacher_assignment (teacher_id, class_id, subject_name),
+  KEY idx_teacher_assignments_class (class_id),
+  CONSTRAINT fk_teacher_assignments_teacher FOREIGN KEY (teacher_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_teacher_assignments_class FOREIGN KEY (class_id)
+    REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS teacher_subjects (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  teacher_id INT UNSIGNED NOT NULL,
+  subject_name VARCHAR(100) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_teacher_subject (teacher_id, subject_name),
+  CONSTRAINT fk_teacher_subjects_teacher FOREIGN KEY (teacher_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS teacher_grades (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  teacher_id INT UNSIGNED NOT NULL,
+  grade TINYINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_teacher_grade (teacher_id, grade),
+  CONSTRAINT fk_teacher_grades_teacher FOREIGN KEY (teacher_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS password_history (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id INT UNSIGNED NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_password_history_user_created (user_id, created_at),
+  CONSTRAINT fk_password_history_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS teacher_homework (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  teacher_id INT UNSIGNED NOT NULL,
+  class_id INT UNSIGNED NOT NULL,
+  subject_name VARCHAR(100) NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  description TEXT DEFAULT NULL,
+  due_at DATETIME NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_teacher_homework_class_due (class_id, is_active, due_at),
+  KEY idx_teacher_homework_teacher (teacher_id, created_at),
+  CONSTRAINT fk_teacher_homework_teacher FOREIGN KEY (teacher_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_teacher_homework_class FOREIGN KEY (class_id)
+    REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS student_homework_submissions (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  homework_id INT UNSIGNED NOT NULL,
+  student_id INT UNSIGNED NOT NULL,
+  answer_text TEXT DEFAULT NULL,
+  file_name VARCHAR(255) DEFAULT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'submitted',
+  teacher_feedback TEXT DEFAULT NULL,
+  grade DECIMAL(5,2) DEFAULT NULL,
+  submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_homework_submission_student (homework_id, student_id),
+  KEY idx_homework_submissions_student_status (student_id, status),
+  CONSTRAINT fk_homework_submissions_homework FOREIGN KEY (homework_id)
+    REFERENCES teacher_homework (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_homework_submissions_student FOREIGN KEY (student_id)
+    REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS parents (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id INT UNSIGNED NOT NULL,
+  phone VARCHAR(20) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_parents_user (user_id),
+  CONSTRAINT fk_parents_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS student_parents (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  parent_id INT UNSIGNED NOT NULL,
+  student_id INT UNSIGNED NOT NULL,
+  relationship VARCHAR(50) DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_student_parent (parent_id, student_id),
+  KEY idx_student_parents_student (student_id),
+  CONSTRAINT fk_student_parents_parent FOREIGN KEY (parent_id)
+    REFERENCES parents (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_student_parents_student FOREIGN KEY (student_id)
+    REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;
