@@ -553,8 +553,16 @@ function teacherDashboardEscape($value)
                 <div class="teacher-empty-assignments">برای امروز جلسه‌ای در برنامه شما ثبت نشده است.</div>
             <?php else: ?>
                 <div class="teacher-today-list">
-                    <?php foreach ($todayLessons as $todayLesson): ?>
-                        <?php $lessonIsNext = $todayLesson['start_time'] >= $currentSchoolClock; ?>
+                    <?php
+                    $nextLessonIndex = null;
+                    foreach ($todayLessons as $lessonIndex => $lessonCandidate) {
+                        if ($nextLessonIndex === null && $lessonCandidate['start_time'] >= $currentSchoolClock) {
+                            $nextLessonIndex = $lessonIndex;
+                        }
+                    }
+                    ?>
+                    <?php foreach ($todayLessons as $lessonIndex => $todayLesson): ?>
+                        <?php $lessonIsNext = $lessonIndex === $nextLessonIndex; ?>
                         <article class="teacher-today-lesson<?php echo $lessonIsNext ? ' next' : ''; ?>">
                             <div class="teacher-today-time">
                                 <strong><?php echo teacherDashboardEscape(substr($todayLesson['start_time'], 0, 5)); ?></strong>
