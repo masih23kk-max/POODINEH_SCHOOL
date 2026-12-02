@@ -33,7 +33,7 @@ $expectedTables = [
     'users', 'classes', 'students', 'student_grades', 'class_schedules',
     'teacher_assignments', 'teacher_subjects', 'teacher_grades', 'password_history',
     'teacher_homework', 'student_homework_submissions', 'parents', 'student_parents',
-    'school_announcements'
+    'school_announcements', 'teacher_assessments', 'assessment_questions', 'assessment_attempts'
 ];
 
 $tableCheck = $pdo->prepare(
