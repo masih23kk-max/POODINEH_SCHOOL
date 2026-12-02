@@ -44,27 +44,6 @@ document.addEventListener("DOMContentLoaded", function () {
     function syncThemeToggle() {
         if (!themeToggle) return;
         const isDark = document.body.classList.contains("dark-mode");
-
-        // Keep credential fields legible even when legacy high-priority
-        // stylesheet rules from the landing design are present.
-        document.querySelectorAll(".hero-login .login-form input").forEach(function (input) {
-            input.style.setProperty(
-                "background-color",
-                isDark ? "#11101b" : "rgba(255, 255, 255, .94)",
-                "important"
-            );
-            input.style.setProperty(
-                "color",
-                isDark ? "#f0edff" : "#30264f",
-                "important"
-            );
-            input.style.setProperty(
-                "border-color",
-                isDark ? "#38324f" : "rgba(155, 143, 207, .24)",
-                "important"
-            );
-        });
-
         themeToggle.textContent = isDark ? "☀" : "☾";
         themeToggle.setAttribute("aria-pressed", String(isDark));
         themeToggle.setAttribute(
@@ -96,16 +75,6 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             syncThemeToggle();
         });
-
-        // Re-sync when another site script or restored theme state changes
-        // the body class, so the control and credential surfaces cannot drift.
-        if ("MutationObserver" in window) {
-            const themeObserver = new MutationObserver(syncThemeToggle);
-            themeObserver.observe(document.body, {
-                attributes: true,
-                attributeFilter: ["class"]
-            });
-        }
     }
 
     /* پارالاکس بسیار ملایم؛ فقط اشاره‌گر دقیق و بدون کاهش حرکت */
