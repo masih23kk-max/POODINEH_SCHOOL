@@ -36,6 +36,9 @@ jobs:
       - name: Validate Apache access-control rules
         run: php tests/security/apache_hardening_contract.php
 
+      - name: Validate secure session configuration
+        run: php tests/security/session_contract.php
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
