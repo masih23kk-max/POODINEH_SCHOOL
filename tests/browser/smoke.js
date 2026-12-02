@@ -380,7 +380,7 @@ const assert = require('node:assert/strict');
         assert.ok(classesOverflow <= 2, `Admin class management should not overflow on mobile (overflow: ${classesOverflow}px)`);
         await classesPage.setViewportSize({ width: 1440, height: 1000 });
         assert.equal(await classesPage.title(), 'مدیریت کلاس‌ها | پودینه');
-        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 1, 'Seeded class should appear initially');
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3, 'Both seeded classes should appear initially');
         const validCsrf = await classesPage.locator('input[name="csrf_token"]').inputValue();
 
         const submitClassForm = async () => {
@@ -395,7 +395,7 @@ const assert = require('node:assert/strict');
         await classesPage.locator('#class_name').fill('CI-Auto-8A');
         await submitClassForm();
         assert.match(await classesPage.locator('.classes-message').innerText(), /کلاس با موفقیت ساخته شد/);
-        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
         assert.ok((await classesPage.locator('.classes-list').innerText()).includes('CI-Auto-8A'));
 
         // Duplicate class names within the same grade must be rejected.
@@ -403,7 +403,7 @@ const assert = require('node:assert/strict');
         await classesPage.locator('#class_name').fill('CI-Auto-8A');
         await submitClassForm();
         assert.match(await classesPage.locator('.classes-message').innerText(), /قبلاً برای این پایه ساخته شده است/);
-        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2, 'Duplicate class must not be inserted');
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3, 'Duplicate class must not be inserted');
 
         // Reject grades outside the supported 7th, 8th, and 9th grades.
         await classesPage.locator('#grade').evaluate(select => {
@@ -416,7 +416,7 @@ const assert = require('node:assert/strict');
         await classesPage.locator('#class_name').fill('CI-invalid-grade');
         await submitClassForm();
         assert.match(await classesPage.locator('.classes-message').innerText(), /پایه تحصیلی معتبر نیست/);
-        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
 
         // Reject a forged CSRF token without changing the class list.
         await classesPage.locator('input[name="csrf_token"]').evaluate(input => input.value = 'forged-token');
@@ -424,7 +424,7 @@ const assert = require('node:assert/strict');
         await classesPage.locator('#class_name').fill('CI-CSRF');
         await submitClassForm();
         assert.match(await classesPage.locator('.classes-message').innerText(), /درخواست نامعتبر است/);
-        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
 
         // Restore the valid token and verify server-side empty/length validation.
         await classesPage.locator('input[name="csrf_token"]').evaluate((input, value) => input.value = value, validCsrf);
@@ -433,7 +433,7 @@ const assert = require('node:assert/strict');
         await classesPage.locator('#class_name').fill('');
         await submitClassForm();
         assert.match(await classesPage.locator('.classes-message').innerText(), /نام کلاس را وارد کنید/);
-        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
 
         await classesPage.locator('#class_name').evaluate(input => {
           input.required = true;
@@ -443,7 +443,7 @@ const assert = require('node:assert/strict');
         await classesPage.locator('#class_name').fill('X'.repeat(51));
         await submitClassForm();
         assert.match(await classesPage.locator('.classes-message').innerText(), /نام کلاس را وارد کنید/);
-        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
 
         // User-supplied markup must be escaped and rendered as text.
         const htmlName = '<b>CI escaped</b>';
@@ -495,6 +495,12 @@ const assert = require('node:assert/strict');
         assert.doesNotMatch(routeText, /Fatal error|Uncaught PDOException|Warning:/, `${role} route should render without PHP runtime errors: ${route}`);
         if (route.endsWith('/announcements.php')) {
           assert.ok(routeText.includes('CI seeded announcement'), `${role} should see announcements targeted to their class or role`);
+          if (role === 'student') {
+            assert.ok(routeText.includes('CI created announcement'), 'Student in the target class should see the student-only published announcement');
+            assert.ok(!routeText.includes('CI draft announcement'), 'Draft announcements must never appear in student view');
+          } else if (role === 'teacher' || role === 'parent') {
+            assert.ok(!routeText.includes('CI created announcement'), `${role} must not see a student-only announcement`);
+          }
         }
       }
 
@@ -510,6 +516,84 @@ const assert = require('node:assert/strict');
           loginTestPage.locator('.announcement-submit').click()
         ]);
         assert.match(await loginTestPage.locator('.announcement-flash').innerText(), /اطلاعیه منتشر شد/);
+
+        await loginTestPage.locator('input[name="title"]').fill('CI draft announcement');
+        await loginTestPage.locator('textarea[name="body"]').fill('Draft content must remain private.');
+        await loginTestPage.locator('select[name="audience_role"]').selectOption('all');
+        await loginTestPage.locator('select[name="class_id"]').selectOption('201');
+        await loginTestPage.locator('select[name="status"]').selectOption('draft');
+        await Promise.all([
+          loginTestPage.waitForNavigation({ waitUntil: 'networkidle' }),
+          loginTestPage.locator('.announcement-submit').click()
+        ]);
+        assert.match(await loginTestPage.locator('.announcement-flash').innerText(), /پیش‌نویس ذخیره شد/);
+        assert.ok((await loginTestPage.locator('body').innerText()).includes('CI draft announcement'), 'Admin should see saved drafts in the management list');
+
+        // A 100-character Persian title is under the limit even though UTF-8 byte length is larger.
+        const unicodeAnnouncementResponse = await loginTestPage.evaluate(async () => {
+          const form = new URLSearchParams();
+          form.set('csrf_token', document.querySelector('input[name="csrf_token"]').value);
+          form.set('title', 'آ'.repeat(100));
+          form.set('body', 'متن فارسی آزمایشی');
+          form.set('audience_role', 'all');
+          form.set('class_id', '0');
+          form.set('status', 'draft');
+          const response = await fetch('announcements.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: form.toString()
+          });
+          return { status: response.status, text: await response.text() };
+        });
+        assert.equal(unicodeAnnouncementResponse.status, 200);
+        assert.match(unicodeAnnouncementResponse.text, /پیش‌نویس ذخیره شد/, 'Persian character limits should count Unicode characters, not UTF-8 bytes');
+
+        // Malformed array inputs must be rejected without a PHP TypeError or accidental public announcement.
+        const malformedTitleResponse = await loginTestPage.evaluate(async () => {
+          const form = new URLSearchParams();
+          form.set('csrf_token', document.querySelector('input[name="csrf_token"]').value);
+          form.set('title[0]', 'malformed');
+          form.set('body', 'Valid body');
+          form.set('audience_role', 'all');
+          form.set('class_id', '0');
+          form.set('status', 'published');
+          const response = await fetch('announcements.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: form.toString()
+          });
+          return { status: response.status, text: await response.text() };
+        });
+        assert.equal(malformedTitleResponse.status, 200);
+        assert.match(malformedTitleResponse.text, /عنوان و متن را وارد کنید/, 'Array title input should be safely rejected');
+
+        const malformedClassResponse = await loginTestPage.evaluate(async () => {
+          const form = new URLSearchParams();
+          form.set('csrf_token', document.querySelector('input[name="csrf_token"]').value);
+          form.set('title', 'Malformed class input');
+          form.set('body', 'Valid body');
+          form.set('audience_role', 'all');
+          form.set('class_id[0]', '201');
+          form.set('status', 'published');
+          const response = await fetch('announcements.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: form.toString()
+          });
+          return { status: response.status, text: await response.text() };
+        });
+        assert.equal(malformedClassResponse.status, 200);
+        assert.match(malformedClassResponse.text, /کلاس انتخاب‌شده معتبر نیست/, 'Array class input should be rejected rather than broadcast to all users');
+      }
+
+      if (role === 'student') {
+        const otherStudentAnnouncementsPage = await browser.newPage();
+        await otherStudentAnnouncementsPage.goto('http://127.0.0.1:8000/__ci_session.php?role=student&other=1', { waitUntil: 'networkidle' });
+        await otherStudentAnnouncementsPage.goto('http://127.0.0.1:8000/student/announcements.php', { waitUntil: 'networkidle' });
+        const otherStudentAnnouncementText = await otherStudentAnnouncementsPage.locator('body').innerText();
+        assert.ok(!otherStudentAnnouncementText.includes('CI seeded announcement'), 'A student from another class must not see class-targeted announcements');
+        assert.ok(!otherStudentAnnouncementText.includes('CI created announcement'), 'A student from another class must not see class-targeted role announcements');
+        await otherStudentAnnouncementsPage.close();
       }
 
       if (role === 'teacher') {
