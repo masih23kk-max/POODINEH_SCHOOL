@@ -287,6 +287,42 @@ const assert = require('node:assert/strict');
         assert.ok((await classesPage.locator('body').innerText()).includes(htmlName), 'Escaped markup should remain visible as text');
       }
 
+      // Smoke-test the real role-specific pages using the seeded isolated database.
+      const roleRoutes = {
+        admin: [
+          'admin/students.php',
+          'admin/teachers.php',
+          'admin/grades.php',
+          'admin/schedule.php',
+          'admin/students_import.php',
+          'admin/student_edit.php?id=301'
+        ],
+        teacher: [
+          'teacher/class.php?class_id=201',
+          'teacher/homework.php',
+          'teacher/homework_submissions.php?homework_id=701',
+          'teacher/student.php?student_id=301&class_id=201'
+        ],
+        student: [
+          'student/grades.php',
+          'student/schedule.php',
+          'student/homework.php',
+          'student/submit_homework.php?homework_id=701'
+        ],
+        parent: [
+          'parent/grades.php?student_id=301',
+          'parent/student.php?id=301'
+        ]
+      };
+
+      for (const route of roleRoutes[role]) {
+        const response = await loginTestPage.goto(`http://127.0.0.1:8000/${route}`, { waitUntil: 'networkidle' });
+        assert.equal(response.status(), 200, `${role} route should return HTTP 200: ${route}`);
+        assert.ok(!loginTestPage.url().includes('login.php'), `${role} route must keep the authenticated session: ${route}`);
+        const routeText = await loginTestPage.locator('body').innerText();
+        assert.doesNotMatch(routeText, /Fatal error|Uncaught PDOException|Warning:/, `${role} route should render without PHP runtime errors: ${route}`);
+      }
+
       await loginTestPage.close();
     }
 

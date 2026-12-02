@@ -81,17 +81,70 @@ jobs:
               )",
               "CREATE TABLE student_grades (
                   id INTEGER PRIMARY KEY,
-                  student_id INTEGER NOT NULL
+                  student_id INTEGER NOT NULL,
+                  subject_name TEXT NOT NULL DEFAULT '',
+                  assessment_title TEXT NOT NULL DEFAULT '',
+                  grade REAL,
+                  max_grade REAL DEFAULT 20,
+                  term TEXT DEFAULT '',
+                  description TEXT DEFAULT '',
+                  created_at TEXT DEFAULT CURRENT_TIMESTAMP
               )",
               "CREATE TABLE class_schedules (
                   id INTEGER PRIMARY KEY,
-                  teacher_id INTEGER NOT NULL
+                  class_id INTEGER NOT NULL,
+                  teacher_id INTEGER NOT NULL,
+                  weekday INTEGER NOT NULL DEFAULT 0,
+                  start_time TEXT NOT NULL DEFAULT '08:00',
+                  end_time TEXT NOT NULL DEFAULT '08:45',
+                  subject_name TEXT NOT NULL DEFAULT '',
+                  room TEXT DEFAULT '',
+                  created_at TEXT DEFAULT CURRENT_TIMESTAMP
               )",
               "CREATE TABLE teacher_assignments (
                   id INTEGER PRIMARY KEY,
                   teacher_id INTEGER NOT NULL,
                   class_id INTEGER NOT NULL,
                   subject_name TEXT NOT NULL
+              )",
+              "CREATE TABLE teacher_subjects (
+                  id INTEGER PRIMARY KEY,
+                  teacher_id INTEGER NOT NULL,
+                  subject_name TEXT NOT NULL
+              )",
+              "CREATE TABLE teacher_grades (
+                  id INTEGER PRIMARY KEY,
+                  teacher_id INTEGER NOT NULL,
+                  grade INTEGER NOT NULL
+              )",
+              "CREATE TABLE password_history (
+                  id INTEGER PRIMARY KEY,
+                  user_id INTEGER NOT NULL,
+                  password_hash TEXT NOT NULL,
+                  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+              )",
+              "CREATE TABLE teacher_homework (
+                  id INTEGER PRIMARY KEY,
+                  teacher_id INTEGER NOT NULL,
+                  class_id INTEGER NOT NULL,
+                  subject_name TEXT NOT NULL,
+                  title TEXT NOT NULL,
+                  description TEXT DEFAULT '',
+                  due_at TEXT NOT NULL,
+                  is_active INTEGER NOT NULL DEFAULT 1,
+                  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+              )",
+              "CREATE TABLE student_homework_submissions (
+                  id INTEGER PRIMARY KEY,
+                  homework_id INTEGER NOT NULL,
+                  student_id INTEGER NOT NULL,
+                  answer_text TEXT DEFAULT '',
+                  file_name TEXT DEFAULT NULL,
+                  status TEXT NOT NULL DEFAULT 'submitted',
+                  teacher_feedback TEXT DEFAULT NULL,
+                  grade REAL DEFAULT NULL,
+                  submitted_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
               )",
               "CREATE TABLE parents (
                   id INTEGER PRIMARY KEY,
@@ -130,11 +183,15 @@ jobs:
 
           $pdo->exec("INSERT INTO classes (id, grade, class_name, is_active) VALUES (201, 7, 'CI-7A', 1)");
           $pdo->exec("INSERT INTO students (id, user_id, class_id, student_number, birth_date, gender) VALUES (301, 103, 201, 'CI-001', '2013-01-01', 'unknown')");
-          $pdo->exec("INSERT INTO student_grades (id, student_id) VALUES (401, 301)");
-          $pdo->exec("INSERT INTO class_schedules (id, teacher_id) VALUES (501, 102)");
+          $pdo->exec("INSERT INTO student_grades (id, student_id, subject_name, assessment_title, grade, max_grade, term, description) VALUES (401, 301, 'درس آزمایشی', 'ارزشیابی آزمایشی', 18, 20, 'اول', 'داده تست CI')");
+          $pdo->exec("INSERT INTO class_schedules (id, class_id, teacher_id, weekday, start_time, end_time, subject_name, room) VALUES (501, 201, 102, 0, '08:00', '08:45', 'درس آزمایشی', 'CI-7A')");
           $pdo->exec("INSERT INTO teacher_assignments (id, teacher_id, class_id, subject_name) VALUES (601, 102, 201, 'درس آزمایشی')");
           $pdo->exec("INSERT INTO parents (id, user_id, phone) VALUES (701, 104, '0000000000')");
           $pdo->exec("INSERT INTO student_parents (id, parent_id, student_id, relationship) VALUES (801, 701, 301, 'والد')");
+          $pdo->exec("INSERT INTO teacher_subjects (id, teacher_id, subject_name) VALUES (701, 102, 'درس آزمایشی')");
+          $pdo->exec("INSERT INTO teacher_grades (id, teacher_id, grade) VALUES (702, 102, 7)");
+          $pdo->exec("INSERT INTO teacher_homework (id, teacher_id, class_id, subject_name, title, description, due_at, is_active) VALUES (701, 102, 201, 'درس آزمایشی', 'تکلیف آزمایشی CI', 'تکلیف برای تست مسیر', '2099-12-31 23:59:59', 1)");
+          $pdo->exec("INSERT INTO student_homework_submissions (id, homework_id, student_id, answer_text, status) VALUES (901, 701, 301, 'پاسخ آزمایشی', 'submitted')");
           echo "Seeded isolated CI database\\n";
           PHP
           php /tmp/seed-poodineh-ci.php
