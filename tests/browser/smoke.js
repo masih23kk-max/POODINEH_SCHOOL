@@ -140,6 +140,24 @@ const assert = require('node:assert/strict');
     assert.ok(forcedPasswordPage.url().endsWith('/change_password.php'), 'Direct dashboard access must not bypass mandatory password change');
     await forcedPasswordPage.close();
 
+    // Parent accounts must also be forced through password change before dashboard access.
+    const forcedParentPasswordPage = await browser.newPage();
+    await forcedParentPasswordPage.goto('http://127.0.0.1:8000/__ci_session.php?role=parent&force_password=1', { waitUntil: 'networkidle' });
+    await forcedParentPasswordPage.goto('http://127.0.0.1:8000/parent/dashboard.php', { waitUntil: 'networkidle' });
+    assert.ok(forcedParentPasswordPage.url().endsWith('/change_password.php'), 'Parent with mandatory password change must be redirected before dashboard access');
+    await forcedParentPasswordPage.goto('http://127.0.0.1:8000/change_password.php', { waitUntil: 'networkidle' });
+    assert.match(await forcedParentPasswordPage.locator('body').innerText(), /والد عزیز/, 'Parent must be able to open the password change form');
+    await forcedParentPasswordPage.close();
+
+    // Inactive parent accounts must be denied every protected parent page.
+    for (const protectedPath of ['parent/dashboard.php', 'parent/grades.php?student_id=301', 'parent/student.php?id=301']) {
+      const inactiveParentPage = await browser.newPage();
+      await inactiveParentPage.goto('http://127.0.0.1:8000/__ci_session.php?role=parent&inactive=1', { waitUntil: 'networkidle' });
+      await inactiveParentPage.goto(`http://127.0.0.1:8000/${protectedPath}`, { waitUntil: 'networkidle' });
+      assert.match(inactiveParentPage.url(), /login\.php\?role=parent$/, `Inactive parent must be redirected away from ${protectedPath}`);
+      await inactiveParentPage.close();
+    }
+
     const protectedPages = {
       admin: 'admin/dashboard.php',
       teacher: 'teacher/dashboard.php',
