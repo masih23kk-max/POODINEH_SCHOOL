@@ -16,7 +16,9 @@ $roles = [
     'technical' => 'پنل فنی'
 ];
 
-$role = isset($_GET['role']) ? $_GET['role'] : 'student';
+$role = isset($_GET['role']) && is_string($_GET['role'])
+    ? $_GET['role']
+    : 'student';
 
 if (!array_key_exists($role, $roles)) {
     $role = 'student';
@@ -30,11 +32,11 @@ $username = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $username = isset($_POST['username'])
+    $username = isset($_POST['username']) && is_string($_POST['username'])
         ? trim($_POST['username'])
         : '';
 
-    $password = isset($_POST['password'])
+    $password = isset($_POST['password']) && is_string($_POST['password'])
         ? $_POST['password']
         : '';
 
