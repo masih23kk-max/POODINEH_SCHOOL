@@ -329,6 +329,10 @@
     background: rgba(255,177,125,0.12);
 }
 
+.teacher-stat-card.blue .teacher-stat-icon {
+    background: rgba(130,201,255,0.12);
+}
+
 .teacher-stat-card span {
     display: block;
     color: #aaa5c3;
@@ -351,6 +355,10 @@
 
 .teacher-stat-card.orange strong {
     color: #ffb17d;
+}
+
+.teacher-stat-card.blue strong {
+    color: #82c9ff;
 }
 
 /* Feature section */
