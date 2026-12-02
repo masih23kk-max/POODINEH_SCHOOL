@@ -48,6 +48,13 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#themeToggle').getAttribute('aria-pressed'), 'true');
       await page.locator('#themeToggle').click();
       assert.equal(await page.evaluate(() => localStorage.getItem('poodineh-theme')), 'light');
+      assert.equal(await page.locator('body').evaluate(body => body.classList.contains('dark-mode')), false, 'Light theme should be active after toggling back');
+      const adminPreviewBackground = await page.locator('.admin-dashboard-preview').evaluate(element => getComputedStyle(element).backgroundColor);
+      assert.equal(adminPreviewBackground, 'rgb(17, 16, 27)', 'Admin preview should remain dark in the reference composition');
+      const studentSidebarBackground = await page.locator('.student-dashboard-preview .preview-sidebar').evaluate(element => getComputedStyle(element).backgroundColor);
+      assert.equal(studentSidebarBackground, 'rgb(28, 26, 42)', 'Student preview should retain its dark sidebar');
+      const loginInputBackground = await page.locator('#username').evaluate(element => getComputedStyle(element).backgroundColor);
+      assert.match(loginInputBackground, /255,\s*255,\s*255/, 'Login fields should remain bright and readable');
 
       const brokenImages = await page.locator('img').evaluateAll(images =>
         images.filter(image => !image.complete || image.naturalWidth === 0).map(image => image.getAttribute('src'))
@@ -58,6 +65,18 @@ const assert = require('node:assert/strict');
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(overflow <= 2, `Mobile layout should not overflow horizontally (overflow: ${overflow}px)`);
       }
+
+      // Scroll through reveal sections before a full-page screenshot so the capture reflects visible content.
+      for (const card of await page.locator('.feature-card').all()) {
+        await card.scrollIntoViewIfNeeded();
+      }
+      await page.locator('#about').scrollIntoViewIfNeeded();
+      await page.locator('#contact').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(800);
+      const featureOpacities = await page.locator('.feature-card').evaluateAll(cards => cards.map(card => getComputedStyle(card).opacity));
+      assert.ok(featureOpacities.every(opacity => opacity === '1'), 'Feature cards should reveal when scrolled into view');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(100);
 
       await page.screenshot({ path: `test-results/poodineh-${viewport.name}.png`, fullPage: true });
       await page.close();
