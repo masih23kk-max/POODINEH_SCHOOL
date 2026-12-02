@@ -1,0 +1,58 @@
+<?php
+$schemaPath = __DIR__ . '/../../database/schema.sql';
+
+if (!is_file($schemaPath)) {
+    fwrite(STDERR, "Database schema file is missing.\n");
+    exit(1);
+}
+
+$schema = file_get_contents($schemaPath);
+
+if ($schema === false) {
+    fwrite(STDERR, "Database schema file could not be read.\n");
+    exit(1);
+}
+
+$contract = [
+    'users' => ['username', 'password_hash', 'full_name', 'role', 'is_active', 'must_change_password'],
+    'classes' => ['grade', 'class_name', 'is_active'],
+    'students' => ['user_id', 'class_id', 'student_number', 'birth_date', 'gender'],
+    'student_grades' => ['student_id', 'subject_name', 'assessment_title', 'grade', 'max_grade', 'term', 'description'],
+    'class_schedules' => ['class_id', 'teacher_id', 'weekday', 'start_time', 'end_time', 'subject_name', 'room'],
+    'teacher_assignments' => ['teacher_id', 'class_id', 'subject_name'],
+    'teacher_subjects' => ['teacher_id', 'subject_name'],
+    'teacher_grades' => ['teacher_id', 'grade'],
+    'password_history' => ['user_id', 'password_hash'],
+    'teacher_homework' => ['teacher_id', 'class_id', 'subject_name', 'title', 'description', 'due_at', 'is_active'],
+    'student_homework_submissions' => ['homework_id', 'student_id', 'answer_text', 'file_name', 'status', 'teacher_feedback', 'grade', 'submitted_at', 'updated_at'],
+    'parents' => ['user_id', 'phone'],
+    'student_parents' => ['parent_id', 'student_id', 'relationship']
+];
+
+$errors = [];
+
+foreach ($contract as $table => $columns) {
+    $tablePattern = '/CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+`?' . preg_quote($table, '/') . '`?\s*\((.*?)\)\s*ENGINE\s*=/is';
+
+    if (!preg_match($tablePattern, $schema, $tableMatch)) {
+        $errors[] = 'Missing table definition: ' . $table;
+        continue;
+    }
+
+    $tableDefinition = $tableMatch[1];
+
+    foreach ($columns as $column) {
+        $columnPattern = '/^\s*`?' . preg_quote($column, '/') . '`?\s+/mi';
+
+        if (!preg_match($columnPattern, $tableDefinition)) {
+            $errors[] = 'Missing column ' . $table . '.' . $column;
+        }
+    }
+}
+
+if ($errors) {
+    fwrite(STDERR, implode("\n", $errors) . "\n");
+    exit(1);
+}
+
+fwrite(STDOUT, "Database schema contract passed for " . count($contract) . " tables.\n");
