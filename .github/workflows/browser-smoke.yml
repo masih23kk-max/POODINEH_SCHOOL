@@ -176,20 +176,24 @@ jobs:
               [103, 'ci_student', 'CI دانش‌آموز آزمایشی', 'student'],
               [104, 'ci_parent', 'CI والد آزمایشی', 'parent'],
               [105, 'ci_inactive_admin', 'CI مدیر غیرفعال', 'admin'],
-              [106, 'ci_force_password', 'CI مدیر تغییر رمز', 'admin']
+              [106, 'ci_force_password', 'CI مدیر تغییر رمز', 'admin'],
+              [107, 'ci_force_parent_password', 'CI والد تغییر رمز', 'parent'],
+              [108, 'ci_inactive_parent', 'CI والد غیرفعال', 'parent']
           ];
           foreach ($accounts as $account) {
               $insertUser->execute([$account[0], $account[1], $passwordHash, $account[2], $account[3]]);
           }
           $pdo->exec("UPDATE users SET is_active = 0 WHERE username = 'ci_inactive_admin'");
           $pdo->exec("UPDATE users SET must_change_password = 1 WHERE username = 'ci_force_password'");
+          $pdo->exec("UPDATE users SET must_change_password = 1 WHERE username = 'ci_force_parent_password'");
+          $pdo->exec("UPDATE users SET is_active = 0 WHERE username = 'ci_inactive_parent'");
 
           $pdo->exec("INSERT INTO classes (id, grade, class_name, is_active) VALUES (201, 7, 'CI-7A', 1)");
           $pdo->exec("INSERT INTO students (id, user_id, class_id, student_number, birth_date, gender) VALUES (301, 103, 201, 'CI-001', '2013-01-01', 'unknown')");
           $pdo->exec("INSERT INTO student_grades (id, student_id, subject_name, assessment_title, grade, max_grade, term, description) VALUES (401, 301, 'درس آزمایشی', 'ارزشیابی آزمایشی', 18, 20, 'اول', 'داده تست CI')");
           $pdo->exec("INSERT INTO class_schedules (id, class_id, teacher_id, weekday, start_time, end_time, subject_name, room) VALUES (501, 201, 102, 0, '08:00', '08:45', 'درس آزمایشی', 'CI-7A')");
           $pdo->exec("INSERT INTO teacher_assignments (id, teacher_id, class_id, subject_name) VALUES (601, 102, 201, 'درس آزمایشی')");
-          $pdo->exec("INSERT INTO parents (id, user_id, phone) VALUES (701, 104, '0000000000')");
+          $pdo->exec("INSERT INTO parents (id, user_id, phone) VALUES (701, 104, '0000000000'), (702, 107, '0000000000'), (703, 108, '0000000000')");
           $pdo->exec("INSERT INTO student_parents (id, parent_id, student_id, relationship) VALUES (801, 701, 301, 'والد')");
           $pdo->exec("INSERT INTO teacher_subjects (id, teacher_id, subject_name) VALUES (701, 102, 'درس آزمایشی')");
           $pdo->exec("INSERT INTO teacher_grades (id, teacher_id, grade) VALUES (702, 102, 7)");
@@ -214,6 +218,11 @@ jobs:
               $testUserId = 105;
           } elseif ($role === 'admin' && isset($_GET['force_password']) && $_GET['force_password'] === '1') {
               $testUserId = 106;
+          }
+          elseif ($role === 'parent' && isset($_GET['force_password']) && $_GET['force_password'] === '1') {
+              $testUserId = 107;
+          } elseif ($role === 'parent' && isset($_GET['inactive']) && $_GET['inactive'] === '1') {
+              $testUserId = 108;
           }
           $_SESSION['user_id'] = $testUserId;
           $_SESSION['role'] = $role;
