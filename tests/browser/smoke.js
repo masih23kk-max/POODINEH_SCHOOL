@@ -562,6 +562,16 @@ const assert = require('node:assert/strict');
 
         // Restore the valid token and verify server-side empty/length validation.
         await classesPage.locator('input[name="csrf_token"]').evaluate((input, value) => input.value = value, validCsrf);
+
+        // Array-shaped class names must be treated as invalid input, not crash PHP.
+        await classesPage.locator('#class_name').evaluate(input => input.name = 'class_name[]');
+        await classesPage.locator('input[name="class_name[]"]').fill('Malformed class');
+        await classesPage.locator('#grade').selectOption('9');
+        await submitClassForm();
+        assert.match(await classesPage.locator('.classes-message').innerText(), /نام کلاس را وارد کنید/);
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
+        await classesPage.locator('input[name="class_name[]"]').evaluate(input => input.name = 'class_name');
+
         await classesPage.locator('#grade').selectOption('9');
         await classesPage.locator('#class_name').evaluate(input => input.required = false);
         await classesPage.locator('#class_name').fill('');
