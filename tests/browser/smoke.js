@@ -170,6 +170,26 @@ const assert = require('node:assert/strict');
       await rejectedPage.close();
     }
 
+    // Admin assessment overview and its parameterized search/filter UI.
+    const assessmentAdminPage = await browser.newPage();
+    await assessmentAdminPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+    await assessmentAdminPage.locator('input[name="username"]').fill('ci_admin');
+    await assessmentAdminPage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([
+      assessmentAdminPage.waitForNavigation({ waitUntil: 'networkidle' }),
+      assessmentAdminPage.locator('button[type="submit"]').click()
+    ]);
+    await assessmentAdminPage.goto('http://127.0.0.1:8000/admin/assessments.php', { waitUntil: 'networkidle' });
+    assert.match(await assessmentAdminPage.locator('h1').innerText(), /نظارت بر آزمون‌ها/, 'Admin assessment overview should render');
+    await assessmentAdminPage.locator('form.assessment-filter input[name="q"]').fill('CI timed assessment');
+    await Promise.all([
+      assessmentAdminPage.waitForNavigation({ waitUntil: 'networkidle' }),
+      assessmentAdminPage.locator('form.assessment-filter button[type="submit"]').click()
+    ]);
+    assert.ok(assessmentAdminPage.url().includes('q=CI+timed+assessment'), 'Assessment search should retain the query in the URL');
+    assert.ok((await assessmentAdminPage.locator('body').innerText()).includes('CI timed assessment'), 'Search should find the matching assessment');
+    await assessmentAdminPage.close();
+
     // Mandatory password changes must be enforced both after login and on direct dashboard access.
     const forcedPasswordPage = await browser.newPage();
     await forcedPasswordPage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
