@@ -10,11 +10,36 @@ $fullName = isset($_SESSION['full_name'])
 
 $scheduleCount = 0;
 $classCount = 0;
+$homeworkCount = 0;
+$pendingReviewCount = 0;
+$activeAssessmentCount = 0;
 
 $errorMessage = '';
 $assignmentError = '';
 
 $teacherAssignments = array();
+
+/* آمار واقعی فعالیت‌های آموزشی معلم */
+try {
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM teacher_homework WHERE teacher_id = ? AND is_active = 1");
+    $stmt->execute(array($userId));
+    $homeworkCount = (int) $stmt->fetchColumn();
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM teacher_assessments WHERE teacher_id = ? AND status = 'published' AND closes_at >= NOW()");
+    $stmt->execute(array($userId));
+    $activeAssessmentCount = (int) $stmt->fetchColumn();
+
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*)
+        FROM student_homework_submissions s
+        INNER JOIN teacher_homework h ON h.id = s.homework_id
+        WHERE h.teacher_id = ? AND h.is_active = 1 AND s.status = 'submitted'
+    ");
+    $stmt->execute(array($userId));
+    $pendingReviewCount = (int) $stmt->fetchColumn();
+} catch (PDOException $e) {
+    $errorMessage = 'دریافت آمار فعالیت‌های آموزشی با مشکل مواجه شد.';
+}
 
 /* دریافت برنامه هفتگی */
 
@@ -127,6 +152,9 @@ function teacherDashboardEscape($value)
     >
 
     <style>
+        .teacher-stat-link { text-decoration: none; color: inherit; transition: transform 160ms ease-out, border-color 160ms ease-out; }
+        .teacher-stat-link:focus-visible { outline: 2px solid #a99aff; outline-offset: 3px; }
+        @media (hover: hover) and (pointer: fine) { .teacher-stat-link:hover { transform: translateY(-3px); } }
         /* کارت‌های کلاس و درس معلم */
 
         .teacher-assignment-grid {
@@ -316,11 +344,10 @@ function teacherDashboardEscape($value)
                 <span>اطلاعیه‌های مدرسه</span>
             </a>
 
-            <div class="teacher-nav-link disabled">
+            <a href="exams.php" class="teacher-nav-link">
                 <span>🧠</span>
-                <span>آزمون‌ها</span>
-                <small>به‌زودی</small>
-            </div>
+                <span>آزمون‌ها و کوییزها</span>
+            </a>
 
             <a href="../change_password.php" class="teacher-nav-link">
                 <span>🔐</span>
@@ -444,55 +471,41 @@ function teacherDashboardEscape($value)
 
         <?php endif; ?>
 
-        <!-- آمار -->
+        <!-- آمار فعالیت‌های آموزشی -->
 
         <section class="teacher-stat-grid">
 
             <div class="teacher-stat-card purple">
-
-                <div class="teacher-stat-icon">
-                    🏫
-                </div>
-
+                <div class="teacher-stat-icon">🏫</div>
                 <div>
                     <span>کلاس‌های من</span>
-
-                    <strong>
-                        <?php echo teacherPersianNumber($classCount); ?>
-                    </strong>
+                    <strong><?php echo teacherPersianNumber($classCount); ?></strong>
                 </div>
-
             </div>
 
-            <div class="teacher-stat-card mint">
-
-                <div class="teacher-stat-icon">
-                    🗓️
-                </div>
-
+            <a href="homework.php" class="teacher-stat-card mint teacher-stat-link">
+                <div class="teacher-stat-icon">✏️</div>
                 <div>
-                    <span>برنامه‌های هفتگی</span>
-
-                    <strong>
-                        <?php echo teacherPersianNumber($scheduleCount); ?>
-                    </strong>
+                    <span>تکالیف فعال</span>
+                    <strong><?php echo teacherPersianNumber($homeworkCount); ?></strong>
                 </div>
+            </a>
 
-            </div>
-
-            <div class="teacher-stat-card orange">
-
-                <div class="teacher-stat-icon">
-                    📝
-                </div>
-
+            <a href="homework_submissions.php" class="teacher-stat-card orange teacher-stat-link">
+                <div class="teacher-stat-icon">📥</div>
                 <div>
-                    <span>نمرات ثبت‌شده</span>
-
-                    <strong>۰</strong>
+                    <span>پاسخ‌های بررسی‌نشده</span>
+                    <strong><?php echo teacherPersianNumber($pendingReviewCount); ?></strong>
                 </div>
+            </a>
 
-            </div>
+            <a href="exams.php" class="teacher-stat-card blue teacher-stat-link">
+                <div class="teacher-stat-icon">🧠</div>
+                <div>
+                    <span>آزمون‌های در حال برگزاری</span>
+                    <strong><?php echo teacherPersianNumber($activeAssessmentCount); ?></strong>
+                </div>
+            </a>
 
         </section>
 
@@ -621,17 +634,17 @@ function teacherDashboardEscape($value)
                         📝
                     </div>
 
-                    <h3>ثبت نمرات</h3>
+                    <h3>آزمون‌ها و کوییزها</h3>
 
                     <p>
-                        ثبت و مدیریت نمرات دانش‌آموزان
+                        ساخت آزمون زمان‌دار، کوییز چندتلاشی و مشاهده نتیجه‌ها
                     </p>
 
-                    <span class="teacher-coming-soon">
-                        به‌زودی
+                    <span class="teacher-feature-action">
+                        مدیریت آزمون‌ها ←
                     </span>
 
-                </div>
+                </a>
 
                 <!-- مدیریت تکالیف -->
 
@@ -681,7 +694,7 @@ function teacherDashboardEscape($value)
 
                 <!-- آزمون‌ها -->
 
-                <div class="teacher-feature-card disabled">
+                <a href="exams.php" class="teacher-feature-card active">
 
                     <div class="teacher-feature-icon blue">
                         🧠
@@ -690,11 +703,11 @@ function teacherDashboardEscape($value)
                     <h3>آزمون‌ها</h3>
 
                     <p>
-                        ساخت آزمون و بررسی نتایج
+                        آزمون رسمی یک‌بارمصرف یا کوییز با تعداد تلاش مشخص
                     </p>
 
-                    <span class="teacher-coming-soon">
-                        به‌زودی
+                    <span class="teacher-feature-action">
+                        ساخت آزمون ←
                     </span>
 
                 </a>
