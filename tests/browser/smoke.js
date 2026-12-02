@@ -142,10 +142,16 @@ const assert = require('node:assert/strict');
 
     // Parent accounts must also be forced through password change before dashboard access.
     const forcedParentPasswordPage = await browser.newPage();
-    await forcedParentPasswordPage.goto('http://127.0.0.1:8000/__ci_session.php?role=parent&force_password=1', { waitUntil: 'networkidle' });
+    await forcedParentPasswordPage.goto('http://127.0.0.1:8000/login.php?role=parent', { waitUntil: 'networkidle' });
+    await forcedParentPasswordPage.locator('input[name="username"]').fill('ci_force_parent_password');
+    await forcedParentPasswordPage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([
+      forcedParentPasswordPage.waitForNavigation({ waitUntil: 'networkidle' }),
+      forcedParentPasswordPage.locator('button[type="submit"]').click()
+    ]);
+    assert.ok(forcedParentPasswordPage.url().endsWith('/change_password.php'), 'Parent login with mandatory password change must redirect immediately');
     await forcedParentPasswordPage.goto('http://127.0.0.1:8000/parent/dashboard.php', { waitUntil: 'networkidle' });
-    assert.ok(forcedParentPasswordPage.url().endsWith('/change_password.php'), 'Parent with mandatory password change must be redirected before dashboard access');
-    await forcedParentPasswordPage.goto('http://127.0.0.1:8000/change_password.php', { waitUntil: 'networkidle' });
+    assert.ok(forcedParentPasswordPage.url().endsWith('/change_password.php'), 'Parent direct dashboard access must remain blocked until password change');
     assert.match(await forcedParentPasswordPage.locator('body').innerText(), /والد عزیز/, 'Parent must be able to open the password change form');
     await forcedParentPasswordPage.close();
 
