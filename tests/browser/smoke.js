@@ -262,6 +262,16 @@ const assert = require('node:assert/strict');
     await forcedParentPasswordPage.goto('http://127.0.0.1:8000/parent/dashboard.php', { waitUntil: 'networkidle' });
     assert.ok(forcedParentPasswordPage.url().endsWith('/change_password.php'), 'Parent direct dashboard access must remain blocked until password change');
     assert.match(await forcedParentPasswordPage.locator('body').innerText(), /والد عزیز/, 'Parent must be able to open the password change form');
+    // Password changes must reject a POST without the session-bound CSRF token.
+    await forcedParentPasswordPage.locator('input[name="current_password"]').fill('TestPass123!');
+    await forcedParentPasswordPage.locator('input[name="new_password"]').fill('RejectedPass123!');
+    await forcedParentPasswordPage.locator('input[name="confirm_password"]').fill('RejectedPass123!');
+    await forcedParentPasswordPage.locator('input[name="csrf_token"]').evaluate(element => element.remove());
+    await forcedParentPasswordPage.locator('.password-submit').click();
+    await forcedParentPasswordPage.locator('.password-error').waitFor();
+    assert.match(await forcedParentPasswordPage.locator('.password-error').innerText(), /درخواست نامعتبر است/, 'Password change must reject missing CSRF tokens');
+    // Reload to obtain the legitimate token again; rejected requests must not change the credential.
+    await forcedParentPasswordPage.goto('http://127.0.0.1:8000/change_password.php', { waitUntil: 'networkidle' });
     await forcedParentPasswordPage.locator('input[name="current_password"]').fill('TestPass123!');
     await forcedParentPasswordPage.locator('input[name="new_password"]').fill('ParentNewPass123!');
     await forcedParentPasswordPage.locator('input[name="confirm_password"]').fill('ParentNewPass123!');
