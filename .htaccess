@@ -5,11 +5,5 @@ Options -Indexes
     RewriteEngine On
     RewriteRule ^(config|database|includes|tests|tools|\.github|\.agents)(/|$) - [F,L,NC]
     RewriteRule ^(\.git|README\.md|AGENTS\.md|\.gitignore)(/|$) - [F,L,NC]
-</IfModule>
-
-# Prevent uploaded files from being executed as scripts.
-<IfModule mod_php.c>
-    <FilesMatch "\.(php[0-9]?|phtml|phar)$">
-        SetHandler application/x-httpd-php-source
-    </FilesMatch>
+    RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
 </IfModule>
