@@ -31,6 +31,7 @@ $contract = [
     'teacher_assessments' => ['teacher_id', 'class_id', 'subject_name', 'title', 'kind', 'opens_at', 'closes_at', 'duration_minutes', 'attempt_limit', 'status'],
     'assessment_questions' => ['assessment_id', 'question_text', 'option_a', 'option_b', 'option_c', 'option_d', 'correct_option', 'points', 'sort_order'],
     'assessment_attempts' => ['assessment_id', 'student_id', 'attempt_no', 'started_at', 'submitted_at', 'score', 'status'],
+    'assessment_attempt_answers' => ['attempt_id', 'question_id', 'selected_option', 'is_correct', 'awarded_points'],
     'school_conversations' => ['type', 'class_id', 'title', 'created_by', 'created_at', 'updated_at'],
     'conversation_members' => ['conversation_id', 'user_id', 'last_read_at', 'joined_at'],
     'school_messages' => ['conversation_id', 'sender_id', 'body', 'created_at', 'edited_at'],
