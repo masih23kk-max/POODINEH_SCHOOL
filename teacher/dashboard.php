@@ -71,7 +71,7 @@ try {
 
 /* برنامه امروز و نزدیک‌ترین جلسه */
 $todayLessons = array();
-$todayScheduleDay = (int) ((date('w') + 6) % 7);
+$todayScheduleDay = (int) ((date('w') + 1) % 7);
 $currentSchoolClock = date('H:i:s');
 try {
     $todayStmt = $pdo->prepare("
