@@ -1,17 +1,7 @@
 
 <?php
-session_start();
-
-if (
-    !isset($_SESSION['user_id']) ||
-    !isset($_SESSION['role']) ||
-    $_SESSION['role'] !== 'admin'
-) {
-    header('Location: ../login.php');
-    exit;
-}
-
-require_once '../config/database.php';
+$requiredRole = 'admin';
+require_once __DIR__ . '/../includes/auth.php';
 
 if (!isset($_SESSION['classes_csrf'])) {
     $_SESSION['classes_csrf'] = bin2hex(random_bytes(32));
