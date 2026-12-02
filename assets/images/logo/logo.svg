@@ -1,46 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg"
-     viewBox="0 0 320 100"
-     width="320"
-     height="100">
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 110" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">پودینه Poodineh</title>
   <defs>
-    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#a99aff"/>
-      <stop offset="100%" stop-color="#7866d8"/>
+    <linearGradient id="book-purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a99aff"/>
+      <stop offset="1" stop-color="#6e5bd0"/>
+    </linearGradient>
+    <linearGradient id="book-green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7de0c0"/>
+      <stop offset="1" stop-color="#32a987"/>
+    </linearGradient>
+    <linearGradient id="book-orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffcf9f"/>
+      <stop offset="1" stop-color="#ff9d67"/>
     </linearGradient>
   </defs>
-
-  <!-- کتاب -->
-  <g fill="none"
-     stroke="url(#purple)"
-     stroke-width="5"
-     stroke-linecap="round"
-     stroke-linejoin="round">
-
-    <path d="M20 28 Q45 8 70 28 L70 72 Q45 52 20 72 Z"/>
-    <path d="M70 28 Q95 8 120 28 L120 72 Q95 52 70 72 Z"/>
-    <path d="M70 28 V72"/>
-
-    <path d="M30 38 Q48 25 60 38"/>
-    <path d="M80 38 Q98 25 110 38"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 45 Q44 25 70 43 L70 91 Q44 72 18 91 Z" fill="#f3efff" stroke="url(#book-purple)" stroke-width="5"/>
+    <path d="M70 43 Q96 25 122 45 L122 91 Q96 72 70 91 Z" fill="#f3efff" stroke="url(#book-purple)" stroke-width="5"/>
+    <path d="M70 43 V91" fill="none" stroke="#6e5bd0" stroke-width="4"/>
+    <path d="M28 54 Q46 42 60 54 M80 54 Q98 42 112 54" fill="none" stroke="url(#book-green)" stroke-width="4"/>
+    <path d="M28 65 Q46 53 60 65 M80 65 Q98 53 112 65" fill="none" stroke="url(#book-orange)" stroke-width="4"/>
+    <path d="M38 27 L70 11 L102 27 L70 43 Z" fill="url(#book-purple)" stroke="#6e5bd0" stroke-width="2"/>
+    <path d="M102 27 V43" fill="none" stroke="#6e5bd0" stroke-width="3"/>
+    <path d="M102 43 L98 51 L106 51 Z" fill="#ffb17d" stroke="#ffb17d" stroke-width="1"/>
   </g>
-
-  <!-- نوشته -->
-  <text x="145"
-        y="48"
-        font-family="Vazirmatn, Tahoma, sans-serif"
-        font-size="34"
-        font-weight="bold"
-        fill="#7866d8"
-        direction="rtl"
-        text-anchor="start">پودینه</text>
-
-  <text x="145"
-        y="76"
-        font-family="Vazirmatn, Tahoma, sans-serif"
-        font-size="13"
-        fill="#77718f"
-        direction="rtl"
-        text-anchor="start">مدرسه هوشمند آینده</text>
-
+  <text x="150" y="49" font-family="Vazirmatn, Tahoma, sans-serif" font-size="37" font-weight="800" fill="#33285d" direction="rtl" text-anchor="start">پودینه</text>
+  <text x="151" y="83" font-family="Vazirmatn, Tahoma, sans-serif" font-size="19" font-weight="700" letter-spacing="1.5" fill="#6e5bd0" direction="ltr" text-anchor="start">Poodineh</text>
 </svg>
