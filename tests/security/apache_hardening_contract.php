@@ -17,6 +17,10 @@ function securityContractRequire($condition, $message)
 $rootRules = file_get_contents($root . '/.htaccess');
 securityContractRequire($rootRules !== false, 'Root .htaccess is missing.');
 securityContractRequire(strpos($rootRules, 'Options -Indexes') !== false, 'Directory listing must be disabled.');
+securityContractRequire(strpos($rootRules, 'Header always set X-Content-Type-Options "nosniff"') !== false, 'Responses must prevent MIME sniffing.');
+securityContractRequire(strpos($rootRules, 'Header always set X-Frame-Options "SAMEORIGIN"') !== false, 'Responses must prevent cross-origin framing.');
+securityContractRequire(strpos($rootRules, 'Header always set Referrer-Policy "strict-origin-when-cross-origin"') !== false, 'Referrer policy must limit cross-origin URL leakage.');
+securityContractRequire(strpos($rootRules, 'Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"') !== false, 'Unused browser capabilities must be disabled.');
 securityContractRequire(strpos($rootRules, '<FilesMatch') !== false, 'Hidden and sensitive artifact files must be denied.');
 securityContractRequire(
     strpos($rootRules, '(^\\.|.*\\.') !== false,

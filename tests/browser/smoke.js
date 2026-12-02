@@ -467,10 +467,16 @@ const assert = require('node:assert/strict');
       await loginTestPage.goto(`http://127.0.0.1:8000/login.php?role=${role}`, { waitUntil: 'networkidle' });
       await loginTestPage.locator('input[name="username"]').fill(account.username);
       await loginTestPage.locator('input[name="password"]').fill('TestPass123!');
-      await Promise.all([
+      const [dashboardResponse] = await Promise.all([
         loginTestPage.waitForNavigation({ waitUntil: 'networkidle' }),
         loginTestPage.locator('button[type="submit"]').click()
       ]);
+      assert.ok(dashboardResponse, 'Successful login should return the dashboard response');
+      assert.match(
+        dashboardResponse.headers()['cache-control'] || '',
+        /no-store/i,
+        'Authenticated dashboard responses must not be stored in browser cache'
+      );
       assert.ok(
         loginTestPage.url().endsWith('/' + account.dashboard),
         `Successful ${role} login should reach its own dashboard (actual: ${loginTestPage.url()})`

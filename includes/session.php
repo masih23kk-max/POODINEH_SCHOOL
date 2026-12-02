@@ -4,10 +4,22 @@
  * Compatible with PHP 7.4+.
  */
 
+if (!function_exists('poodineh_send_no_store_headers')) {
+    function poodineh_send_no_store_headers()
+    {
+        if (!headers_sent()) {
+            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+            header('Pragma: no-cache');
+            header('Expires: 0');
+        }
+    }
+}
+
 if (!function_exists('poodineh_start_session')) {
     function poodineh_start_session()
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
+            poodineh_send_no_store_headers();
             return true;
         }
 
@@ -30,6 +42,11 @@ if (!function_exists('poodineh_start_session')) {
             'samesite' => 'Lax'
         ]);
 
-        return session_start();
+        $started = session_start();
+        if ($started) {
+            poodineh_send_no_store_headers();
+        }
+
+        return $started;
     }
 }
