@@ -508,6 +508,17 @@ const assert = require('node:assert/strict');
           'امروز',
           'Current weekday should have a Persian today label'
         );
+        assert.ok(
+          await loginTestPage.locator('.lesson-card.current').count() <= 1,
+          'Weekly timetable should mark at most one lesson as currently in progress'
+        );
+        if (await loginTestPage.locator('.lesson-card.current').count()) {
+          assert.equal(
+            await loginTestPage.locator('.lesson-card.current .lesson-current-label').innerText(),
+            'در حال برگزاری',
+            'Current lesson should have a clear status label'
+          );
+        }
         await loginTestPage.setViewportSize({ width: 390, height: 844 });
         const scheduleOverflow = await loginTestPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(scheduleOverflow <= 2, `Teacher weekly schedule should not overflow on mobile (overflow: ${scheduleOverflow}px)`);
