@@ -187,7 +187,8 @@ jobs:
               [110, 'ci_other_student', 'CI دانش‌آموز دیگر', 'student'],
               [111, 'ci_inactive_teacher', 'CI معلم غیرفعال', 'teacher'],
               [112, 'ci_force_teacher_password', 'CI معلم تغییر رمز', 'teacher'],
-              [113, 'ci_inactive_student', 'CI دانش‌آموز غیرفعال', 'student']
+              [113, 'ci_inactive_student', 'CI دانش‌آموز غیرفعال', 'student'],
+              [114, 'ci_force_student_password', 'CI دانش‌آموز تغییر رمز', 'student']
           ];
           foreach ($accounts as $account) {
               $insertUser->execute([$account[0], $account[1], $passwordHash, $account[2], $account[3]]);
@@ -199,6 +200,7 @@ jobs:
           $pdo->exec("UPDATE users SET is_active = 0 WHERE username = 'ci_inactive_teacher'");
           $pdo->exec("UPDATE users SET is_active = 0 WHERE username = 'ci_inactive_student'");
           $pdo->exec("UPDATE users SET must_change_password = 1 WHERE username = 'ci_force_teacher_password'");
+          $pdo->exec("UPDATE users SET must_change_password = 1 WHERE username = 'ci_force_student_password'");
 
           $pdo->exec("INSERT INTO classes (id, grade, class_name, is_active) VALUES (201, 7, 'CI-7A', 1)");
           $pdo->exec("INSERT INTO students (id, user_id, class_id, student_number, birth_date, gender) VALUES (301, 103, 201, 'CI-001', '2013-01-01', 'unknown'), (302, 110, 201, 'CI-002', '2013-02-01', 'unknown'), (303, 113, 201, 'CI-003', '2013-03-01', 'unknown')");
@@ -251,7 +253,8 @@ jobs:
               $testUserId = 112;
           } elseif ($role === 'student' && isset($_GET['inactive']) && $_GET['inactive'] === '1') {
               $testUserId = 113;
-          }
+          } elseif ($role === 'student' && isset($_GET['force_password']) && $_GET['force_password'] === '1') {
+              $testUserId = 114;
           $_SESSION['user_id'] = $testUserId;
           $_SESSION['role'] = $role;
           $_SESSION['full_name'] = 'Browser Test';
