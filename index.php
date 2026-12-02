@@ -248,15 +248,7 @@
         <!-- پیش‌نمایش داشبورد -->
                 <section class="dashboard-preview" id="preview">
         
-                    <div class="section-heading">
-        
-                        <span>پیش‌نمایش سامانه</span>
-        
-                        <h2>
-                            تجربه‌ای متفاوت از مدرسه
-                        </h2>
-        
-                    </div>
+              </div>
         
         
                     <div class="dashboard-showcase">
