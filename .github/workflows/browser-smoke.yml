@@ -218,8 +218,7 @@ jobs:
               $testUserId = 105;
           } elseif ($role === 'admin' && isset($_GET['force_password']) && $_GET['force_password'] === '1') {
               $testUserId = 106;
-          }
-          elseif ($role === 'parent' && isset($_GET['force_password']) && $_GET['force_password'] === '1') {
+          } elseif ($role === 'parent' && isset($_GET['force_password']) && $_GET['force_password'] === '1') {
               $testUserId = 107;
           } elseif ($role === 'parent' && isset($_GET['inactive']) && $_GET['inactive'] === '1') {
               $testUserId = 108;
