@@ -380,7 +380,7 @@ const assert = require('node:assert/strict');
         assert.ok(classesOverflow <= 2, `Admin class management should not overflow on mobile (overflow: ${classesOverflow}px)`);
         await classesPage.setViewportSize({ width: 1440, height: 1000 });
         assert.equal(await classesPage.title(), 'مدیریت کلاس‌ها | پودینه');
-        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3, 'Both seeded classes should appear initially');
+        assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2, 'Both seeded classes should appear initially');
         const validCsrf = await classesPage.locator('input[name="csrf_token"]').inputValue();
 
         const submitClassForm = async () => {
