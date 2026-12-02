@@ -255,6 +255,7 @@ jobs:
               $testUserId = 113;
           } elseif ($role === 'student' && isset($_GET['force_password']) && $_GET['force_password'] === '1') {
               $testUserId = 114;
+          }
           $_SESSION['user_id'] = $testUserId;
           $_SESSION['role'] = $role;
           $_SESSION['full_name'] = 'Browser Test';
