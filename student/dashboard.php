@@ -155,11 +155,10 @@ try {
                 <span>اطلاعیه‌های مدرسه</span>
             </a>
 
-            <div class="nav-link disabled">
+            <a href="exams.php" class="nav-link">
                 <span>🧠</span>
-                <span>آزمون‌ها</span>
-                <small>به‌زودی</small>
-            </div>
+                <span>آزمون‌ها و کوییزها</span>
+            </a>
 
             <a href="../change_password.php" class="nav-link">
                 <span>🔐</span>
