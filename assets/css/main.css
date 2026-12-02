@@ -256,7 +256,8 @@ section {
     transition:
         transform var(--transition-fast),
         box-shadow var(--transition-fast),
-        background var(--transition-fast);
+        background-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .button:hover {
