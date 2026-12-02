@@ -190,7 +190,7 @@ const assert = require('node:assert/strict');
     const inactiveTeacherPage = await browser.newPage();
     await inactiveTeacherPage.goto('http://127.0.0.1:8000/__ci_session.php?role=teacher&inactive=1', { waitUntil: 'networkidle' });
     await inactiveTeacherPage.goto('http://127.0.0.1:8000/teacher/dashboard.php', { waitUntil: 'networkidle' });
-    assert.match(inactiveTeacherPage.url(), /login\\.php\\?role=teacher$/, 'Inactive teacher must be redirected away from teacher dashboard');
+    assert.match(inactiveTeacherPage.url(), /login\.php\?role=teacher$/, 'Inactive teacher must be redirected away from teacher dashboard');
     await inactiveTeacherPage.close();
 
     const forcedTeacherPage = await browser.newPage();
