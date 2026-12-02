@@ -611,7 +611,7 @@ const assert = require('node:assert/strict');
           has: classesPage.locator('input[name="action"][value="toggle"]')
         }).first();
         assert.equal(await toggleStudentForm.count(), 1, 'Seeded student should have an activation form');
-        await toggleStudentForm.locator('input[name="csrf_token"]').fill('forged-student-action-token');
+        await toggleStudentForm.locator('input[name="csrf_token"]').evaluate(element => { element.value = 'forged-student-action-token'; });
         await Promise.all([
           classesPage.waitForNavigation({ waitUntil: 'networkidle' }),
           toggleStudentForm.locator('button[type="submit"]').click()
