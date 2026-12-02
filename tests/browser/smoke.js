@@ -167,7 +167,7 @@ const assert = require('node:assert/strict');
         `The ${role} dashboard should show the authenticated account name`
       );
       if (role === 'admin') {
-        const classesPage = await browser.newPage();
+        const classesPage = await loginTestPage.context().newPage();
         classesPage.on('pageerror', error => errors.push(error.message));
         await classesPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
         assert.equal(await classesPage.title(), 'مدیریت کلاس‌ها | پودینه');
