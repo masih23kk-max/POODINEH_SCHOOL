@@ -293,3 +293,22 @@ jobs:
             /tmp/poodineh-php.log
           if-no-files-found: warn
           retention-days: 7
+
+  php74-compatibility:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 7.4 for legacy XAMPP compatibility
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          extensions: pdo_mysql, pdo_sqlite
+          coverage: none
+
+      - name: Lint every PHP source file on PHP 7.4
+        run: find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Validate database schema contract on PHP 7.4
+        run: php tests/database/schema_contract.php
