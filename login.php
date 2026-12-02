@@ -59,6 +59,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $errorMessage = 'نام کاربری و رمز عبور را وارد کنید.';
 
+    } elseif (strlen($username) > 50 || strlen($password) > 1024) {
+
+        $errorMessage = 'نام کاربری یا رمز عبور بیش از حد طولانی است.';
+
     } else {
 
         try {
