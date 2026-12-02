@@ -534,6 +534,10 @@ const assert = require('node:assert/strict');
           'Daily timetable should link to the full weekly schedule'
         );
         assert.ok(
+          await loginTestPage.locator('.teacher-today-lesson.next').count() <= 1,
+          'Teacher dashboard should highlight at most one upcoming lesson'
+        );
+        assert.ok(
           !(await loginTestPage.locator('body').innerText()).includes('دریافت آمار فعالیت‌های آموزشی با مشکل مواجه شد'),
           'Teacher activity metric queries should execute against the test database schema'
         );
