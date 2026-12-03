@@ -56,25 +56,25 @@ function poodinehMessageCanDirect(PDO $pdo, $userId, $otherId)
 
     if ($currentRole === 'student') {
         if ($target['role'] === 'parent') {
-            $sql = 'SELECT 1 FROM students s JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN classes cl ON cl.id=s.class_id AND cl.is_active=1 JOIN student_parents sp ON sp.student_id=s.id JOIN parents p ON p.id=sp.parent_id JOIN users pu ON pu.id=p.user_id AND pu.role='parent' AND pu.is_active=1 WHERE s.user_id=? AND p.user_id=? LIMIT 1';
+            $sql = "SELECT 1 FROM students s JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN classes cl ON cl.id=s.class_id AND cl.is_active=1 JOIN student_parents sp ON sp.student_id=s.id JOIN parents p ON p.id=sp.parent_id JOIN users pu ON pu.id=p.user_id AND pu.role='parent' AND pu.is_active=1 WHERE s.user_id=? AND p.user_id=? LIMIT 1";
         } elseif ($target['role'] === 'teacher') {
-            $sql = 'SELECT 1 FROM students s JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN classes cl ON cl.id=s.class_id AND cl.is_active=1 JOIN teacher_assignments ta ON ta.class_id=s.class_id JOIN users tu ON tu.id=ta.teacher_id AND tu.role='teacher' AND tu.is_active=1 WHERE s.user_id=? AND ta.teacher_id=? LIMIT 1';
+            $sql = "SELECT 1 FROM students s JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN classes cl ON cl.id=s.class_id AND cl.is_active=1 JOIN teacher_assignments ta ON ta.class_id=s.class_id JOIN users tu ON tu.id=ta.teacher_id AND tu.role='teacher' AND tu.is_active=1 WHERE s.user_id=? AND ta.teacher_id=? LIMIT 1";
         } else {
             return false;
         }
     } elseif ($currentRole === 'parent') {
         if ($target['role'] === 'student') {
-            $sql = 'SELECT 1 FROM parents p JOIN users pu ON pu.id=p.user_id AND pu.role='parent' AND pu.is_active=1 JOIN student_parents sp ON sp.parent_id=p.id JOIN students s ON s.id=sp.student_id JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN classes cl ON cl.id=s.class_id AND cl.is_active=1 WHERE p.user_id=? AND s.user_id=? LIMIT 1';
+            $sql = "SELECT 1 FROM parents p JOIN users pu ON pu.id=p.user_id AND pu.role='parent' AND pu.is_active=1 JOIN student_parents sp ON sp.parent_id=p.id JOIN students s ON s.id=sp.student_id JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN classes cl ON cl.id=s.class_id AND cl.is_active=1 WHERE p.user_id=? AND s.user_id=? LIMIT 1";
         } elseif ($target['role'] === 'teacher') {
-            $sql = 'SELECT 1 FROM parents p JOIN users pu ON pu.id=p.user_id AND pu.role='parent' AND pu.is_active=1 JOIN student_parents sp ON sp.parent_id=p.id JOIN students s ON s.id=sp.student_id JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN classes cl ON cl.id=s.class_id AND cl.is_active=1 JOIN teacher_assignments ta ON ta.class_id=s.class_id JOIN users tu ON tu.id=ta.teacher_id AND tu.role='teacher' AND tu.is_active=1 WHERE p.user_id=? AND ta.teacher_id=? LIMIT 1';
+            $sql = "SELECT 1 FROM parents p JOIN users pu ON pu.id=p.user_id AND pu.role='parent' AND pu.is_active=1 JOIN student_parents sp ON sp.parent_id=p.id JOIN students s ON s.id=sp.student_id JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN classes cl ON cl.id=s.class_id AND cl.is_active=1 JOIN teacher_assignments ta ON ta.class_id=s.class_id JOIN users tu ON tu.id=ta.teacher_id AND tu.role='teacher' AND tu.is_active=1 WHERE p.user_id=? AND ta.teacher_id=? LIMIT 1";
         } else {
             return false;
         }
     } elseif ($currentRole === 'teacher') {
         if ($target['role'] === 'student') {
-            $sql = 'SELECT 1 FROM teacher_assignments ta JOIN users tu ON tu.id=ta.teacher_id AND tu.role='teacher' AND tu.is_active=1 JOIN classes cl ON cl.id=ta.class_id AND cl.is_active=1 JOIN students s ON s.class_id=ta.class_id JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 WHERE ta.teacher_id=? AND s.user_id=? LIMIT 1';
+            $sql = "SELECT 1 FROM teacher_assignments ta JOIN users tu ON tu.id=ta.teacher_id AND tu.role='teacher' AND tu.is_active=1 JOIN classes cl ON cl.id=ta.class_id AND cl.is_active=1 JOIN students s ON s.class_id=ta.class_id JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 WHERE ta.teacher_id=? AND s.user_id=? LIMIT 1";
         } elseif ($target['role'] === 'parent') {
-            $sql = 'SELECT 1 FROM teacher_assignments ta JOIN users tu ON tu.id=ta.teacher_id AND tu.role='teacher' AND tu.is_active=1 JOIN classes cl ON cl.id=ta.class_id AND cl.is_active=1 JOIN students s ON s.class_id=ta.class_id JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN student_parents sp ON sp.student_id=s.id JOIN parents p ON p.id=sp.parent_id JOIN users pu ON pu.id=p.user_id AND pu.role='parent' AND pu.is_active=1 WHERE ta.teacher_id=? AND p.user_id=? LIMIT 1';
+            $sql = "SELECT 1 FROM teacher_assignments ta JOIN users tu ON tu.id=ta.teacher_id AND tu.role='teacher' AND tu.is_active=1 JOIN classes cl ON cl.id=ta.class_id AND cl.is_active=1 JOIN students s ON s.class_id=ta.class_id JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN student_parents sp ON sp.student_id=s.id JOIN parents p ON p.id=sp.parent_id JOIN users pu ON pu.id=p.user_id AND pu.role='parent' AND pu.is_active=1 WHERE ta.teacher_id=? AND p.user_id=? LIMIT 1";
         } else {
             return false;
         }
