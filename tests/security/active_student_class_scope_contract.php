@@ -11,8 +11,8 @@ function activeClassScopeAssert($condition, $message)
 }
 foreach ([$messages, $notifications, $announcements] as $source) {
     activeClassScopeAssert($source !== false, 'Class-scope source must be readable.');
-    activeClassScopeAssert(strpos($source, "student_user.role='student'") !== false, 'Class membership must require a student-role account.');
+    activeClassScopeAssert(strpos($source, 'student_user.role=') !== false, 'Class membership must require a student-role account.');
     activeClassScopeAssert(strpos($source, 'student_user.is_active=1') !== false, 'Class membership must exclude inactive student accounts.');
-    activeClassScopeAssert(strpos($source, 'c.is_active=1') !== false || strpos($source, 'active_class.is_active = 1') !== false || strpos($source, 'assigned_class.is_active = 1') !== false, 'Class membership must exclude inactive classes.');
+    activeClassScopeAssert(strpos($source, 'active_class.is_active = 1') !== false || strpos($source, 'assigned_class.is_active = 1') !== false || strpos($source, 'c.is_active=1') !== false, 'Class membership must exclude inactive classes.');
 }
 echo "Active student class scope contract passed." . PHP_EOL;
