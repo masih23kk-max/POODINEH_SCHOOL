@@ -724,14 +724,16 @@ if (isset($_GET['success']) && $_GET['success'] == '1') {
                     </span>
                 </div>
 
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?php echo e($homeworkCsrfToken); ?>"
+                >
+
                 <button
                     type="submit"
                     class="homework-submit"
-                ><input
-    type="hidden"
-    name="csrf_token"
-    value="<?php echo e($homeworkCsrfToken); ?>"
->
+                >
                     ثبت تکلیف
                 </button>
 
