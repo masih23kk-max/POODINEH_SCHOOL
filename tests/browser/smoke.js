@@ -1302,6 +1302,29 @@ const assert = require('node:assert/strict');
     await msgStudent.close();
     await msgTeacher.close();
 
+    // Parent child detail must show the linked child's academic summary and block another child's record.
+    const parentChildDetail = await browser.newPage();
+    await parentChildDetail.goto('http://127.0.0.1:8000/login.php?role=parent', { waitUntil: 'networkidle' });
+    await parentChildDetail.locator('input[name="username"]').fill('ci_parent');
+    await parentChildDetail.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([
+      parentChildDetail.waitForNavigation({ waitUntil: 'networkidle' }),
+      parentChildDetail.locator('button[type="submit"]').click()
+    ]);
+    const ownChildDetailResponse = await parentChildDetail.goto('http://127.0.0.1:8000/parent/student.php?id=301', { waitUntil: 'networkidle' });
+    assert.equal(ownChildDetailResponse.status(), 200, 'Parent should open their linked child detail page');
+    const ownChildDetailText = await parentChildDetail.locator('body').innerText();
+    assert.ok(ownChildDetailText.includes('CI دانش‌آموز آزمایشی'));
+    assert.ok(ownChildDetailText.includes('ارزشیابی آزمایشی'), 'Parent child detail should display the child's recent grade');
+    assert.ok(ownChildDetailText.includes('تکلیف آزمایشی CI'), 'Parent child detail should display the child's homework');
+    assert.ok(ownChildDetailText.includes('ارسال شده'), 'Parent child detail should display homework submission status');
+    const otherChildDetailResponse = await parentChildDetail.goto('http://127.0.0.1:8000/parent/student.php?id=302', { waitUntil: 'networkidle' });
+    assert.equal(otherChildDetailResponse.status(), 200, 'Unauthorized child detail should be handled without a server error');
+    const otherChildDetailText = await parentChildDetail.locator('body').innerText();
+    assert.ok(otherChildDetailText.includes('به حساب شما متصل نیست'), 'Parent must not access a student who is not linked to their account');
+    assert.ok(!otherChildDetailText.includes('CI دانش‌آموز آزمایشی'), 'Unauthorized child details must not leak student data');
+    await parentChildDetail.close();
+
     // Admin class-targeted notification is read-only and visible to the enrolled student and parent.
     const notificationAdmin = await browser.newPage();
     await notificationAdmin.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
