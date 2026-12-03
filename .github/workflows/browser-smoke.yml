@@ -54,6 +54,9 @@ jobs:
       - name: Validate current class-group message authorization
         run: php tests/security/message_class_access_contract.php
 
+      - name: Validate parent-child data isolation
+        run: php tests/security/parent_child_access_contract.php
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
