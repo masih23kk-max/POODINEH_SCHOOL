@@ -8,9 +8,9 @@ function poodinehMessageAddMember($pdo,$conversationId,$memberId){$check=$pdo->p
 require_once __DIR__ . '/message_access.php';
 function poodinehMessageSyncClassMembers($pdo,$classId,$conversationId,$creatorId){
  $memberIds=[$creatorId];
- $q=$pdo->prepare('SELECT s.user_id FROM students s JOIN users u ON u.id=s.user_id AND u.is_active=1 WHERE s.class_id=?');$q->execute([$classId]);foreach($q->fetchAll(PDO::FETCH_COLUMN) as $v)$memberIds[]=(int)$v;
+ $q=$pdo->prepare('SELECT s.user_id FROM students s JOIN users u ON u.id=s.user_id AND u.role='student' AND u.is_active=1 JOIN classes cl ON cl.id=s.class_id AND cl.is_active=1 WHERE s.class_id=?');$q->execute([$classId]);foreach($q->fetchAll(PDO::FETCH_COLUMN) as $v)$memberIds[]=(int)$v;
  $q=$pdo->prepare('SELECT DISTINCT ta.teacher_id FROM teacher_assignments ta JOIN users u ON u.id=ta.teacher_id AND u.is_active=1 WHERE ta.class_id=?');$q->execute([$classId]);foreach($q->fetchAll(PDO::FETCH_COLUMN) as $v)$memberIds[]=(int)$v;
- $q=$pdo->prepare('SELECT DISTINCT p.user_id FROM student_parents sp JOIN parents p ON p.id=sp.parent_id JOIN users u ON u.id=p.user_id AND u.is_active=1 JOIN students s ON s.id=sp.student_id WHERE s.class_id=?');$q->execute([$classId]);foreach($q->fetchAll(PDO::FETCH_COLUMN) as $v)$memberIds[]=(int)$v;
+ $q=$pdo->prepare('SELECT DISTINCT p.user_id FROM student_parents sp JOIN parents p ON p.id=sp.parent_id JOIN users u ON u.id=p.user_id AND u.role='parent' AND u.is_active=1 JOIN students s ON s.id=sp.student_id JOIN users su ON su.id=s.user_id AND su.role='student' AND su.is_active=1 JOIN classes cl ON cl.id=s.class_id AND cl.is_active=1 WHERE s.class_id=?');$q->execute([$classId]);foreach($q->fetchAll(PDO::FETCH_COLUMN) as $v)$memberIds[]=(int)$v;
  $q=$pdo->query("SELECT id FROM users WHERE role='admin' AND is_active=1");foreach($q->fetchAll(PDO::FETCH_COLUMN) as $v)$memberIds[]=(int)$v;
  foreach(array_unique($memberIds) as $memberId)poodinehMessageAddMember($pdo,$conversationId,(int)$memberId);
 }
