@@ -29,6 +29,18 @@ foreach ($statements as $statement) {
 
 $pdo->exec('USE poodineh_school');
 
+$migrationPath = __DIR__ . '/../../database/migrations/2026_12_03_optional_quiz_window.sql';
+$migrationSql = file_get_contents($migrationPath);
+if ($migrationSql === false) {
+    fwrite(STDERR, "Optional quiz-window migration is missing.\\n");
+    exit(1);
+}
+$migrationSql = preg_replace('/^\\s*--.*$/m', '', $migrationSql);
+foreach (array_filter(array_map('trim', explode(';', $migrationSql))) as $statement) {
+    $pdo->exec($statement);
+}
+
+
 $expectedTables = [
     'users', 'login_attempts', 'classes', 'students', 'student_grades', 'class_schedules',
     'teacher_assignments', 'teacher_subjects', 'teacher_grades', 'password_history',
