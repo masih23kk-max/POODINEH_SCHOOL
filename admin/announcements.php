@@ -82,6 +82,7 @@ function announcementAdminEscape($value) { return htmlspecialchars((string) $val
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اطلاعیه‌های مدرسه | پودینه</title>
 <link rel="stylesheet" href="../assets/css/main.css"><link rel="stylesheet" href="../assets/css/announcements.css">
+<link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 <body class="announcements-page admin-announcements">
 <main class="announcements-shell">

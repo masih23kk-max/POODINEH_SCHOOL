@@ -94,6 +94,7 @@ $now = new DateTime('now', new DateTimeZone('Asia/Tehran'));
 <title>نظارت بر آزمون‌ها | پودینه</title>
 <link rel="stylesheet" href="../assets/css/main.css">
 <link rel="stylesheet" href="../assets/css/admin-assessments.css">
+<link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 <body class="admin-assessments">
 <main class="assessment-admin-shell">

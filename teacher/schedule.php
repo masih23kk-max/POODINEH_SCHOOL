@@ -75,6 +75,7 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>برنامه هفتگی من | پودینه</title>
     <link rel="stylesheet" href="../assets/css/teacher-schedule.css">
+<link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 <body>
 <main class="teacher-schedule-page">

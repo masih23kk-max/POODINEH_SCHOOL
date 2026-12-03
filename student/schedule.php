@@ -202,6 +202,7 @@ try {
         rel="stylesheet"
         href="../assets/css/student-schedule.css?v=3"
     >
+<link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 <body>
