@@ -26,7 +26,10 @@ const requiredSelectors = [
     '.parent-grades-page .grades-section',
     '.change-password-page .password-card',
     '.logout-page .logout-card',
-    'body.dark-mode.logout-page .logout-card'
+    'body.dark-mode.logout-page .logout-card',
+    '.parent-dashboard-page .classes-header',
+    '.parent-dashboard-nav',
+    '.parent-dashboard-nav a'
 ];
 
 const missing = requiredSelectors.filter((selector) => {
