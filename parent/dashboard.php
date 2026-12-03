@@ -92,7 +92,7 @@ function parentDashboardPersianNumber($number)
 
 </head>
 
-<body class="classes-page">
+<body class="classes-page parent-dashboard-page">
 
     <div class="parent-dashboard">
 
@@ -113,16 +113,12 @@ function parentDashboardPersianNumber($number)
                 </p>
             </div>
 
-            <a href="announcements.php" class="classes-back">اطلاعیه‌های مدرسه</a>
-            <a href="messages.php" class="classes-back">پیام‌رسان مدرسه</a>
-            <a href="notifications.php" class="classes-back">اعلان‌های مدرسه</a>
-
-            <a
-                href="../logout.php"
-                class="classes-back"
-            >
-                خروج از حساب
-            </a>
+            <nav class="parent-dashboard-nav" aria-label="ناوبری والدین">
+                <a href="announcements.php" class="classes-back">اطلاعیه‌های مدرسه</a>
+                <a href="messages.php" class="classes-back">پیام‌رسان مدرسه</a>
+                <a href="notifications.php" class="classes-back">اعلان‌های مدرسه</a>
+                <a href="../logout.php" class="classes-back">خروج از حساب</a>
+            </nav>
 
         </header>
 

@@ -637,7 +637,7 @@ const assert = require('node:assert/strict');
             admin: '.admin-menu',
             student: '.student-navigation',
             teacher: '.teacher-navigation',
-            parent: null
+            parent: '.parent-dashboard-nav'
           }[role];
 
           if (mobileNavigationSelector) {
