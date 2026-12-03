@@ -7,7 +7,7 @@ function resultEscape($value){return htmlspecialchars((string)$value, ENT_QUOTES
 $teacherId=(int)$_SESSION['user_id'];
 $assessmentId=isset($_GET['id'])?(int)$_GET['id']:0;
 if($assessmentId<=0){http_response_code(400);exit('شناسه آزمون معتبر نیست.');}
-$assessmentQuery=$pdo->prepare('SELECT a.id,a.title,a.kind,a.subject_name,c.grade,c.class_name FROM teacher_assessments a JOIN classes c ON c.id=a.class_id WHERE a.id=? AND a.teacher_id=? LIMIT 1');
+$assessmentQuery=$pdo->prepare('SELECT a.id,a.title,a.kind,a.subject_name,c.grade,c.class_name FROM teacher_assessments a JOIN classes c ON c.id=a.class_id AND c.is_active=1 AND c.grade IN (7,8,9) WHERE a.id=? AND a.teacher_id=? LIMIT 1');
 $assessmentQuery->execute([$assessmentId,$teacherId]);
 $assessment=$assessmentQuery->fetch(PDO::FETCH_ASSOC);
 if(!$assessment){http_response_code(404);exit('آزمون پیدا نشد یا دسترسی ندارید.');}
