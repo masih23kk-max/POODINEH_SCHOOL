@@ -35,6 +35,8 @@ try {
             INNER JOIN students s ON s.id = sp.student_id
             INNER JOIN users u ON u.id = s.user_id
             WHERE sp.parent_id = ?
+              AND u.role = 'student'
+              AND u.is_active = 1
             ORDER BY u.full_name ASC
         ");
 
