@@ -87,6 +87,7 @@ function studentGradeEscape($value)
         rel="stylesheet"
         href="../assets/css/student-grades.css"
     >
+<link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 <body class="student-grades-page">

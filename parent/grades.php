@@ -134,6 +134,7 @@ function gradeEscape($value)
         rel="stylesheet"
         href="../assets/css/parent-grades.css"
     >
+<link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 <body class="parent-grades-page">
