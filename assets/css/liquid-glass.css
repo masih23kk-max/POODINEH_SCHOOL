@@ -1173,3 +1173,50 @@ body.dark-mode.logout-page .logout-card p {color:#c3bdd7}
         white-space: nowrap;
     }
 }
+
+
+/* Final responsive override: role dashboards define their own grid navigation on mobile. */
+@media (max-width: 760px) {
+    body.admin-dashboard .admin-menu,
+    body.student-dashboard-page .student-navigation,
+    body.teacher-dashboard-page .teacher-navigation {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        white-space: nowrap !important;
+        padding: 5px 2px 10px !important;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+    body.admin-dashboard .admin-menu > a,
+    body.student-dashboard-page .student-navigation > .nav-link,
+    body.teacher-dashboard-page .teacher-navigation > .teacher-nav-link {
+        display: inline-flex !important;
+        flex: 0 0 max-content !important;
+        width: max-content !important;
+        min-width: max-content !important;
+        max-width: none !important;
+        min-height: 42px !important;
+        align-items: center !important;
+        white-space: nowrap !important;
+        padding: 9px 12px !important;
+        margin: 0 !important;
+        scroll-snap-align: start;
+    }
+    body.admin-dashboard .admin-menu > .admin-menu-title,
+    body.teacher-dashboard-page .teacher-menu-title { display: none !important; }
+    body.admin-dashboard .admin-menu > a > span,
+    body.student-dashboard-page .student-navigation > .nav-link > span,
+    body.teacher-dashboard-page .teacher-navigation > .teacher-nav-link > span {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+    }
+}
