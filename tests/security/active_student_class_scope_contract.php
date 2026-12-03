@@ -55,6 +55,6 @@ activeClassScopeAssert(strpos($teacherDashboard, 'c.is_active = 1') !== false &&
 
 activeClassScopeAssert(strpos($parentDashboard, 'c.is_active = 1') !== false && strpos($parentDashboard, 'c.grade IN (7, 8, 9)') !== false, 'Parent dashboard must only list children in active supported classes.');
 activeClassScopeAssert(strpos($parentStudent, 'c.is_active = 1') !== false && strpos($parentStudent, 'c.grade IN (7, 8, 9)') !== false, 'Parent child profile must require an active supported class.');
-activeClassScopeAssert(strpos($teacherSubmit, 'c.is_active=1 AND c.grade IN (7,8,9)') !== false, 'Teacher announcement submission must target only active supported classes.');
+activeClassScopeAssert(strpos($teacherSubmit, 'c.is_active=1 AND c.grade IN (7, 8, 9)') !== false, 'Teacher announcement submission must target only active supported classes.');
 
 echo "Active student and teacher class scope contract passed." . PHP_EOL;
