@@ -28,7 +28,8 @@ $dateObject = DateTime::createFromFormat('!Y-m-d', $selectedDate);
 if (!$dateObject || $dateObject->format('Y-m-d') !== $selectedDate || $selectedDate > $today) {
     $selectedDate = $today;
 }
-$selectedClassId = isset($_REQUEST['class_id']) ? (int) $_REQUEST['class_id'] : 0;
+$selectedClassId = isset($_REQUEST['class_id']) && is_scalar($_REQUEST['class_id'])
+    ? (int) $_REQUEST['class_id'] : 0;
 $message = '';
 $messageType = '';
 $classes = array();
