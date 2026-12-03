@@ -1150,6 +1150,7 @@ if (count($teachers) > 0) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>مدیریت معلم‌ها | پودینه</title>
     <link rel="stylesheet" href="../assets/css/admin-teachers.css?v=6">
+    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 <body>
 
