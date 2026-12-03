@@ -34,6 +34,10 @@ try {
             FROM student_parents sp
             INNER JOIN students s ON s.id = sp.student_id
             INNER JOIN users u ON u.id = s.user_id
+            INNER JOIN classes c
+                ON c.id = s.class_id
+                AND c.is_active = 1
+                AND c.grade IN (7, 8, 9)
             WHERE sp.parent_id = ?
               AND u.role = 'student'
               AND u.is_active = 1
@@ -77,6 +81,16 @@ try {
             FROM student_grades sg
             INNER JOIN student_parents sp
                 ON sp.student_id = sg.student_id
+            INNER JOIN students s
+                ON s.id = sg.student_id
+            INNER JOIN users u
+                ON u.id = s.user_id
+                AND u.role = 'student'
+                AND u.is_active = 1
+            INNER JOIN classes c
+                ON c.id = s.class_id
+                AND c.is_active = 1
+                AND c.grade IN (7, 8, 9)
             WHERE
                 sp.parent_id = ?
                 AND sg.student_id = ?
