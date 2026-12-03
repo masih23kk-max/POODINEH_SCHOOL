@@ -59,6 +59,7 @@ try {
         INNER JOIN classes c ON c.id = cs.class_id
         WHERE cs.teacher_id = ?
             AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
     ");
 
     $stmt->execute(array($userId));
@@ -82,6 +83,7 @@ try {
         WHERE cs.teacher_id = ?
             AND cs.weekday = ?
             AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
         ORDER BY cs.start_time ASC
     ");
     $todayStmt->execute(array($userId, $todayScheduleDay));
@@ -106,6 +108,7 @@ try {
         WHERE
             ta.teacher_id = ?
             AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
         ORDER BY
             c.grade ASC,
             c.class_name ASC,
