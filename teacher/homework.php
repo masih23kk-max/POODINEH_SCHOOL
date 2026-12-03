@@ -122,6 +122,7 @@ try {
         INNER JOIN classes c
             ON c.id = ta.class_id
            AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
         WHERE ta.teacher_id = ?
         ORDER BY
             c.grade,
@@ -197,6 +198,7 @@ try {
                 INNER JOIN classes assigned_class
                     ON assigned_class.id = ta.class_id
                    AND assigned_class.is_active = 1
+            AND assigned_class.grade IN (7, 8, 9)
                 WHERE ta.teacher_id = ?
                   AND ta.class_id = ?
                   AND ta.subject_name = ?
@@ -320,6 +322,7 @@ try {
         INNER JOIN classes c
             ON c.id = h.class_id
            AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
 
         LEFT JOIN student_homework_submissions s
             ON s.homework_id = h.id
