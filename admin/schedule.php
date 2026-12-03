@@ -450,9 +450,13 @@ try {
         if ($editId > 0) {
 
             $editQuery = $pdo->prepare(
-                "SELECT *
-                 FROM class_schedules
-                 WHERE id = ?
+                "SELECT cs.*
+                 FROM class_schedules cs
+                 INNER JOIN classes c
+                    ON c.id = cs.class_id
+                   AND c.is_active = 1
+                   AND c.grade IN (7, 8, 9)
+                 WHERE cs.id = ?
                  LIMIT 1"
             );
 
@@ -507,8 +511,9 @@ $scheduleQuery = $pdo->query(
        AND unique_assignment.subject_name = cs.subject_name
      LEFT JOIN users assigned_teacher
         ON assigned_teacher.id = unique_assignment.teacher_id
-     WHERE c.grade IN (7, 8, 9)
-     ORDER BY
+     WHERE c.is_active = 1
+        AND c.grade IN (7, 8, 9)
+      ORDER BY
         cs.weekday,
         cs.start_time,
         c.grade,
