@@ -1326,6 +1326,22 @@ const assert = require('node:assert/strict');
     assert.ok(!(await attendanceTeacher.locator('body').innerText()).includes('CI دانش‌آموز آزمایشی'), 'Unauthorized class roster must not be exposed');
     await attendanceTeacher.close();
 
+    // Administrator attendance reporting is accessible only to an authenticated administrator.
+    const adminAttendancePage = await browser.newPage();
+    await adminAttendancePage.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+    await adminAttendancePage.locator('input[name="username"]').fill('ci_admin');
+    await adminAttendancePage.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([
+      adminAttendancePage.waitForNavigation({ waitUntil: 'networkidle' }),
+      adminAttendancePage.locator('button[type="submit"]').click()
+    ]);
+    const adminAttendanceResponse = await adminAttendancePage.goto('http://127.0.0.1:8000/admin/attendance.php', { waitUntil: 'networkidle' });
+    assert.equal(adminAttendanceResponse.status(), 200, 'Administrator should open attendance reporting');
+    const adminAttendanceText = await adminAttendancePage.locator('body').innerText();
+    assert.ok(adminAttendanceText.includes('گزارش حضور و غیاب'), 'Administrator attendance report heading should render');
+    assert.ok(adminAttendanceText.includes('حاضر') && adminAttendanceText.includes('غایب'), 'Administrator report should show attendance summary categories');
+    await adminAttendancePage.close();
+
     // Parent child detail must show the linked child's academic summary and block another child's record.
     const parentChildDetail = await browser.newPage();
     await parentChildDetail.goto('http://127.0.0.1:8000/login.php?role=parent', { waitUntil: 'networkidle' });
