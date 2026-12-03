@@ -115,10 +115,14 @@ try {
             c.grade,
             c.class_name
         FROM teacher_assignments ta
+        INNER JOIN users teacher_user
+            ON teacher_user.id = ta.teacher_id
+           AND teacher_user.role = 'teacher'
+           AND teacher_user.is_active = 1
         INNER JOIN classes c
             ON c.id = ta.class_id
+           AND c.is_active = 1
         WHERE ta.teacher_id = ?
-          AND c.is_active = 1
         ORDER BY
             c.grade,
             c.class_name,
@@ -185,10 +189,17 @@ try {
 
             $checkStmt = $pdo->prepare("
                 SELECT id
-                FROM teacher_assignments
-                WHERE teacher_id = ?
-                  AND class_id = ?
-                  AND subject_name = ?
+                FROM teacher_assignments ta
+                INNER JOIN users teacher_user
+                    ON teacher_user.id = ta.teacher_id
+                   AND teacher_user.role = 'teacher'
+                   AND teacher_user.is_active = 1
+                INNER JOIN classes assigned_class
+                    ON assigned_class.id = ta.class_id
+                   AND assigned_class.is_active = 1
+                WHERE ta.teacher_id = ?
+                  AND ta.class_id = ?
+                  AND ta.subject_name = ?
                 LIMIT 1
             ");
 
