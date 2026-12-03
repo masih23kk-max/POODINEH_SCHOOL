@@ -568,6 +568,7 @@ font-size: 21px;
 }
 </style>
 
+<link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 
