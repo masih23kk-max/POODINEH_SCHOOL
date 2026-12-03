@@ -57,4 +57,34 @@ activeClassScopeAssert(strpos($parentDashboard, 'c.is_active = 1') !== false && 
 activeClassScopeAssert(strpos($parentStudent, 'c.is_active = 1') !== false && strpos($parentStudent, 'c.grade IN (7, 8, 9)') !== false, 'Parent child profile must require an active supported class.');
 activeClassScopeAssert(strpos($teacherSubmit, 'c.is_active=1 AND c.grade IN (7, 8, 9)') !== false, 'Teacher announcement submission must target only active supported classes.');
 
+
+$adminStudents = file_get_contents(__DIR__ . '/../../admin/students.php');
+$adminParents = file_get_contents(__DIR__ . '/../../admin/parents.php');
+$adminTeachers = file_get_contents(__DIR__ . '/../../admin/teachers.php');
+$adminSchedule = file_get_contents(__DIR__ . '/../../admin/schedule.php');
+
+foreach ([$adminStudents, $adminParents, $adminTeachers, $adminSchedule] as $source) {
+    activeClassScopeAssert($source !== false, 'Administrator class management source must be readable.');
+}
+
+activeClassScopeAssert(
+    strpos($adminStudents, "WHERE u.role = 'student' AND c.is_active = 1 AND c.grade IN (7, 8, 9)") !== false,
+    'Administrator student search and pagination must exclude inactive and unsupported classes.'
+);
+activeClassScopeAssert(
+    substr_count($adminParents, 'c.is_active = 1') >= 3
+        && substr_count($adminParents, 'c.grade IN (7, 8, 9)') >= 3,
+    'Parent management selectors, child links, and child listings must use active supported classes.'
+);
+activeClassScopeAssert(
+    substr_count($adminTeachers, 'c.is_active = 1') >= 3
+        && substr_count($adminTeachers, 'c.grade IN (7, 8, 9)') >= 5,
+    'Teacher assignment synchronization, lists, filters, and edit lookups must use active supported classes.'
+);
+activeClassScopeAssert(
+    substr_count($adminSchedule, 'c.is_active = 1') >= 2
+        && substr_count($adminSchedule, 'c.grade IN (7, 8, 9)') >= 2,
+    'Administrator schedule listings and edit lookups must exclude inactive and unsupported classes.'
+);
+
 echo "Active student and teacher class scope contract passed." . PHP_EOL;
