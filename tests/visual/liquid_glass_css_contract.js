@@ -29,7 +29,7 @@ const requiredSelectors = [
     'body.dark-mode.logout-page .logout-card',
     '.parent-dashboard-page .classes-header',
     '.parent-dashboard-nav',
-    '.parent-dashboard-nav a'
+    '.parent-dashboard-page .parent-dashboard-nav .classes-back'
 ];
 
 const missing = requiredSelectors.filter((selector) => {
