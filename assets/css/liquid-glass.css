@@ -230,3 +230,85 @@ body.dark-mode .login-page .login-label {
         transform: none !important;
     }
 }
+
+
+/* Dark dashboard surfaces: low-opacity glass preserves data contrast. */
+.admin-dashboard .admin-sidebar,
+.admin-dashboard .admin-topbar,
+.admin-dashboard .admin-welcome-card,
+.admin-dashboard .admin-stat-card,
+.admin-dashboard .admin-panel,
+.student-dashboard-page .student-sidebar,
+.student-dashboard-page .student-topbar,
+.student-dashboard-page .welcome-section,
+.student-dashboard-page .stat-card,
+.student-dashboard-page .feature-card,
+.teacher-dashboard-page .teacher-sidebar,
+.teacher-dashboard-page .teacher-topbar,
+.teacher-dashboard-page .teacher-welcome,
+.teacher-dashboard-page .teacher-stat-card,
+.teacher-dashboard-page .teacher-content-section,
+.teacher-dashboard-page .teacher-assignment-card,
+.teacher-dashboard-page .teacher-feature-card,
+.classes-page .classes-panel,
+.classes-page .class-item {
+    background-image:
+        linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+    background-blend-mode: screen;
+    border-color: rgba(190,178,255,.15);
+    box-shadow:
+        0 16px 38px rgba(0,0,0,.16),
+        inset 0 1px 0 rgba(255,255,255,.055);
+    -webkit-backdrop-filter: blur(14px) saturate(1.12);
+    backdrop-filter: blur(14px) saturate(1.12);
+}
+
+.admin-dashboard .admin-sidebar,
+.student-dashboard-page .student-sidebar,
+.teacher-dashboard-page .teacher-sidebar {
+    border-left-color: rgba(190,178,255,.18);
+}
+
+.admin-dashboard .admin-menu a.active,
+.student-dashboard-page .nav-link.active,
+.teacher-dashboard-page .teacher-nav-link.active {
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.10),
+        0 8px 20px rgba(0,0,0,.12);
+}
+
+.admin-dashboard .admin-stat-card,
+.student-dashboard-page .stat-card,
+.teacher-dashboard-page .teacher-stat-card,
+.student-dashboard-page .feature-card,
+.teacher-dashboard-page .teacher-feature-card,
+.teacher-dashboard-page .teacher-assignment-card,
+.classes-page .class-item {
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-dashboard .admin-stat-card:hover,
+    .student-dashboard-page .stat-card:hover,
+    .teacher-dashboard-page .teacher-stat-card:hover,
+    .student-dashboard-page .feature-card:not(.disabled-feature):hover,
+    .teacher-dashboard-page .teacher-feature-card.active:hover,
+    .teacher-dashboard-page .teacher-assignment-card:hover,
+    .classes-page .class-item:hover {
+        box-shadow:
+            0 20px 42px rgba(0,0,0,.22),
+            inset 0 1px 0 rgba(255,255,255,.09);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-dashboard .admin-stat-card,
+    .student-dashboard-page .stat-card,
+    .teacher-dashboard-page .teacher-stat-card,
+    .student-dashboard-page .feature-card,
+    .teacher-dashboard-page .teacher-feature-card,
+    .teacher-dashboard-page .teacher-assignment-card,
+    .classes-page .class-item {
+        transition: none !important;
+    }
+}
