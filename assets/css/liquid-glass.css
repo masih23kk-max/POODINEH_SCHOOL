@@ -600,3 +600,48 @@ body.dark-mode .login-page .login-label {
     .student-schedule-page .day-card,
     .teacher-schedule-page .day-card {border-radius:14px}
 }
+
+
+/* Detail pages: homework submission, teacher review, profiles and imports. */
+.submission-page .submission-panel,
+.review-page .review-container,
+.review-page .review-header,
+.student-profile-page .profile-card,
+.import-wrap .import-panel,
+.import-wrap .import-head,
+.classes-page .student-edit-panel,
+.parent-dashboard .classes-panel {
+    border: 1px solid rgba(190,178,255,.18);
+    background-image: linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+    background-blend-mode: screen;
+    box-shadow: 0 14px 34px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.055);
+    -webkit-backdrop-filter: blur(12px) saturate(1.08);
+    backdrop-filter: blur(12px) saturate(1.08);
+}
+.submission-page .submission-panel,
+.review-page .review-container,
+.student-profile-page .profile-card,
+.import-wrap .import-panel,
+.classes-page .student-edit-panel,
+.parent-dashboard .classes-panel {border-radius:18px}
+.submission-page input,.submission-page textarea,.submission-page select,
+.review-page input,.review-page textarea,.review-page select,
+.import-wrap input,.import-wrap textarea,.import-wrap select,
+.student-profile-page input,.student-profile-page select {
+    border-color:rgba(190,178,255,.24);
+}
+.submission-page button,.review-page button,.import-wrap button,.student-profile-page button {
+    transition:filter .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+    .submission-page button:hover,.review-page button:hover,
+    .import-wrap button:hover,.student-profile-page button:hover {filter:brightness(1.06)}
+}
+@media (max-width:700px) {
+    .submission-page .submission-panel,.review-page .review-container,
+    .student-profile-page .profile-card,.import-wrap .import-panel {border-radius:15px}
+}
+@media (prefers-reduced-motion:reduce) {
+    .submission-page button,.review-page button,
+    .import-wrap button,.student-profile-page button {transition:none!important}
+}
