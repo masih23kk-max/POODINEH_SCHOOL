@@ -656,7 +656,7 @@ $offset = 0;
 
 try {
 
-    $where = "WHERE u.role = 'student'";
+    $where = "WHERE u.role = 'student' AND c.is_active = 1 AND c.grade IN (7, 8, 9)";
     $params = [];
 
     if ($search !== '') {
