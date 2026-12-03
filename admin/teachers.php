@@ -215,7 +215,9 @@ function teacherSaveCategories($pdo, $teacherId, $subjects, $grades)
         "SELECT DISTINCT ta.subject_name, c.grade
          FROM teacher_assignments ta
          INNER JOIN classes c ON c.id = ta.class_id
-         WHERE ta.teacher_id = ?"
+          WHERE ta.teacher_id = ?
+            AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)"
     );
 
     $sync->execute(array($teacherId));
@@ -843,6 +845,10 @@ if ($subjectFilter !== '') {
         )
         OR EXISTS (
             SELECT 1 FROM teacher_assignments ta
+            INNER JOIN classes assigned_class
+                ON assigned_class.id = ta.class_id
+               AND assigned_class.is_active = 1
+               AND assigned_class.grade IN (7, 8, 9)
             WHERE ta.teacher_id = u.id
               AND ta.subject_name = ?
         )
@@ -864,6 +870,8 @@ if (in_array($gradeFilter, array(7, 8, 9), true)) {
             FROM teacher_assignments ta
             INNER JOIN classes c ON c.id = ta.class_id
             WHERE ta.teacher_id = u.id
+              AND c.is_active = 1
+              AND c.grade IN (7, 8, 9)
               AND c.grade = ?
         )
     )";
@@ -972,6 +980,8 @@ if ($editTeacher) {
          FROM teacher_assignments ta
          INNER JOIN classes c ON c.id = ta.class_id
          WHERE ta.teacher_id = ?
+           AND c.is_active = 1
+           AND c.grade IN (7, 8, 9)
          ORDER BY c.grade, c.class_name, ta.subject_name"
     );
 
@@ -992,8 +1002,12 @@ if ($editTeacher && $editAssignmentId > 0) {
     $query = $pdo->prepare(
         "SELECT ta.id, ta.class_id, ta.subject_name
          FROM teacher_assignments ta
-         WHERE ta.id = ? AND ta.teacher_id = ?
-         LIMIT 1"
+          INNER JOIN classes c
+             ON c.id = ta.class_id
+            AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
+          WHERE ta.id = ? AND ta.teacher_id = ?
+          LIMIT 1"
     );
 
     $query->execute(array($editAssignmentId, $editId));
@@ -1021,8 +1035,10 @@ if ($viewId > 0) {
             "SELECT ta.subject_name, c.grade, c.class_name
              FROM teacher_assignments ta
              INNER JOIN classes c ON c.id = ta.class_id
-             WHERE ta.teacher_id = ?
-             ORDER BY c.grade, c.class_name, ta.subject_name"
+              WHERE ta.teacher_id = ?
+                AND c.is_active = 1
+                AND c.grade IN (7, 8, 9)
+              ORDER BY c.grade, c.class_name, ta.subject_name"
         );
         $query->execute(array($viewId));
         $viewAssignments = $query->fetchAll(PDO::FETCH_ASSOC);
