@@ -6,7 +6,7 @@ $userId=(int)$_SESSION['user_id'];
 if(empty($_SESSION['announcement_submit_csrf']))$_SESSION['announcement_submit_csrf']=bin2hex(random_bytes(32));
 function teacherAnnouncementEscape($value){return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');}
 function teacherAnnouncementLength($value){if(function_exists('mb_strlen'))return mb_strlen($value,'UTF-8');$n=preg_match_all('/./us',$value,$m);return $n===false?strlen($value):$n;}
-$assignQuery=$pdo->prepare('SELECT DISTINCT c.id,c.grade,c.class_name FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id WHERE ta.teacher_id=? AND c.is_active=1 ORDER BY c.grade,c.class_name');
+$assignQuery=$pdo->prepare('SELECT DISTINCT c.id,c.grade,c.class_name FROM teacher_assignments ta JOIN users teacher_user ON teacher_user.id=ta.teacher_id AND teacher_user.role='teacher' AND teacher_user.is_active=1 JOIN classes c ON c.id=ta.class_id AND c.is_active=1 WHERE ta.teacher_id=? ORDER BY c.grade,c.class_name');
 $assignQuery->execute([$userId]);$classes=$assignQuery->fetchAll(PDO::FETCH_ASSOC);$message='';$error=false;
 if($_SERVER['REQUEST_METHOD']==='POST'){
  $token=isset($_POST['csrf_token'])&&is_string($_POST['csrf_token'])?$_POST['csrf_token']:'';
