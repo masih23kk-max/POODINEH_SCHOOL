@@ -647,6 +647,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     </style>
 
+<link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 <body>
