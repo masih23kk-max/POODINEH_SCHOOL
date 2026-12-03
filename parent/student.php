@@ -129,6 +129,20 @@ $homeworkStmt->execute([
 ]);
 $recentHomeworks = $homeworkStmt->fetchAll(PDO::FETCH_ASSOC);
 
+$attendanceStmt = $pdo->prepare(
+    "SELECT attendance_date, status
+     FROM attendance_records
+     WHERE student_id = ? AND class_id = ?
+     ORDER BY attendance_date DESC, id DESC
+     LIMIT 10"
+);
+$attendanceStmt->execute([
+    (int) $student['id'],
+    (int) $student['class_id']
+]);
+$recentAttendance = $attendanceStmt->fetchAll(PDO::FETCH_ASSOC);
+
+
 function parentStudentEscape($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -316,6 +330,31 @@ function parentStudentPersianNumber($number)
                                         <div class="parent-academic-row homework-row">
                                             <div><strong><?php echo parentStudentEscape($homework['title']); ?></strong><span><?php echo parentStudentEscape($homework['subject_name']); ?></span></div>
                                             <small><?php echo parentStudentEscape($homeworkStatusLabel); ?></small>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="parent-academic-card">
+                            <h4>سوابق حضور و غیاب</h4>
+                            <?php if (empty($recentAttendance)): ?>
+                                <p class="parent-academic-empty">هنوز سابقه‌ای برای حضور و غیاب ثبت نشده است.</p>
+                            <?php else: ?>
+                                <div class="parent-academic-list">
+                                    <?php foreach ($recentAttendance as $attendance): ?>
+                                        <?php
+                                        $attendanceLabels = array(
+                                            'present' => 'حاضر',
+                                            'absent' => 'غایب',
+                                            'late' => 'با تأخیر',
+                                            'excused' => 'غیبت موجه'
+                                        );
+                                        $attendanceLabel = isset($attendanceLabels[$attendance['status']])
+                                            ? $attendanceLabels[$attendance['status']]
+                                            : 'نامشخص';
+                                        ?>
+                                        <div class="parent-academic-row homework-row">
+                                            <div><strong><?php echo parentStudentEscape($attendanceLabel); ?></strong><span><?php echo parentStudentEscape(parentStudentPersianNumber($attendance['attendance_date'])); ?></span></div>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
