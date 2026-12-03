@@ -954,5 +954,14 @@ body.dark-mode .about-highlight {
     .logout-page .logout-actions a {transition:none!important}
 }
 @supports not (backdrop-filter: blur(1px)) {
+    .logout-page .logout-card {background:rgba(255,255,255,.98)}
+}
+@media (prefers-color-scheme:dark) {
     .logout-page .logout-card {background:rgba(28,26,42,.98)}
 }
+body.dark-mode.logout-page .logout-card {
+    border-color:rgba(190,178,255,.22);
+    background:linear-gradient(145deg,rgba(44,40,67,.96),rgba(25,23,39,.98));
+}
+body.dark-mode.logout-page .logout-card h1 {color:#f2efff}
+body.dark-mode.logout-page .logout-card p {color:#c3bdd7}

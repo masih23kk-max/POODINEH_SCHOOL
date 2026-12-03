@@ -25,7 +25,8 @@ const requiredSelectors = [
     '.teacher-dashboard-page .teacher-sidebar',
     '.parent-grades-page .grades-section',
     '.change-password-page .password-card',
-    '.logout-page .logout-card'
+    '.logout-page .logout-card',
+    'body.dark-mode.logout-page .logout-card'
 ];
 
 const missing = requiredSelectors.filter((selector) => {

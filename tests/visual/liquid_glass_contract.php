@@ -146,12 +146,31 @@ foreach ($documentIterator as $fileInfo) {
         continue;
     }
 
+    $structurePatterns = [
+        'html opening' => '~<html(?:\\s|>)~i',
+        'html closing' => '~</html\\s*>~i',
+        'head opening' => '~<head(?:\\s|>)~i',
+        'head closing' => '~</head\\s*>~i',
+        'body opening' => '~<body(?:\\s|>)~i',
+        'body closing' => '~</body\\s*>~i'
+    ];
+    foreach ($structurePatterns as $label => $pattern) {
+        if (preg_match_all($pattern, $documentSource) !== 1) {
+            $failures[] = $relativePath . ': expected exactly one ' . $label . ' tag';
+        }
+    }
+
     $documentLinkPosition = strpos($documentSource, 'liquid-glass.css');
+    $documentHeadStart = stripos($documentSource, '<head');
     $documentHeadEnd = stripos($documentSource, '</head>');
-    if ($documentLinkPosition === false || $documentHeadEnd === false
+    $documentBodyStart = stripos($documentSource, '<body');
+    if ($documentLinkPosition === false || $documentHeadStart === false
+        || $documentHeadEnd === false || $documentBodyStart === false
+        || $documentLinkPosition < $documentHeadStart
         || $documentLinkPosition > $documentHeadEnd
+        || $documentHeadEnd > $documentBodyStart
     ) {
-        $failures[] = $relativePath . ': Liquid Glass link must be inside the document head';
+        $failures[] = $relativePath . ': Liquid Glass link and document tags must be in valid head/body order';
     }
 }
 
