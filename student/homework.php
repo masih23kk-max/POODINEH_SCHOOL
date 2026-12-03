@@ -245,7 +245,7 @@ function homeworkStatusClass($status)
     <link
         rel="stylesheet"
         href="../assets/css/main.css"
-    >
+    >\n    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
 
     <style>
         html {
