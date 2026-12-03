@@ -948,7 +948,12 @@ const assert = require('node:assert/strict');
           loginTestPage.waitForNavigation({ waitUntil: 'networkidle' }),
           loginTestPage.locator('.homework-submit').click()
         ]);
-        assert.match(loginTestPage.url(), /homework\.php\?success=1$/, 'Teacher should be redirected after creating homework');
+        assert.match(
+          loginTestPage.url(),
+          /homework\.php\?success=1$/,
+          'Teacher should be redirected after creating homework. Current page: ' +
+            (await loginTestPage.locator('body').innerText()).slice(0, 1200)
+        );
         const homeworkCard = loginTestPage.locator('.homework-item').filter({ hasText: homeworkTitle }).first();
         const reviewHref = await homeworkCard.locator('a.homework-review-link').getAttribute('href');
         const homeworkMatch = reviewHref.match(/homework_id=(\d+)/);
