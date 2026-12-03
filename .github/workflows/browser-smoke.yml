@@ -57,6 +57,9 @@ jobs:
       - name: Validate role-aware direct message access
         run: php tests/security/message_direct_access_contract.php
 
+      - name: Validate active student class scopes
+        run: php tests/security/active_student_class_scope_contract.php
+
       - name: Validate parent-child data isolation
         run: php tests/security/parent_child_access_contract.php
 
