@@ -48,6 +48,20 @@ if ((int) $tableCheck->fetchColumn() !== count($expectedTables)) {
     exit(1);
 }
 
+$windowColumns = $pdo->prepare(
+    "SELECT COUNT(*)
+     FROM information_schema.columns
+     WHERE table_schema = ?
+       AND table_name = 'teacher_assessments'
+       AND column_name IN ('opens_at', 'closes_at')
+       AND is_nullable = 'YES'"
+);
+$windowColumns->execute(['poodineh_school']);
+if ((int) $windowColumns->fetchColumn() !== 2) {
+    fwrite(STDERR, "Assessment window columns must allow NULL for unrestricted quizzes.\\n");
+    exit(1);
+}
+
 $userInsert = $pdo->prepare(
     'INSERT INTO users (username, password_hash, full_name, role, is_active, must_change_password)
      VALUES (?, ?, ?, ?, 1, 0)'
@@ -65,6 +79,14 @@ $classInsert = $pdo->prepare('INSERT INTO classes (grade, class_name, is_active)
 $classInsert->execute([7, 'MYSQL-7A']);
 $classId = (int) $pdo->lastInsertId();
 $classInsert->execute([8, 'MYSQL-8A']);
+$otherClassId = (int) $pdo->lastInsertId();
+$optionalQuiz = $pdo->prepare(
+    'INSERT INTO teacher_assessments
+        (teacher_id, class_id, subject_name, title, description, kind, opens_at, closes_at, duration_minutes, attempt_limit, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+);
+$optionalQuiz->execute([$teacherId, $classId, 'ریاضی', 'MYSQL unrestricted quiz', null, 'quiz', null, null, 20, 3, 'published']);
+
 $otherClassId = (int) $pdo->lastInsertId();
 
 $studentInsert = $pdo->prepare(
