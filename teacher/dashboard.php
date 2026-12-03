@@ -23,15 +23,23 @@ $teacherAssignments = array();
 
 /* آمار واقعی فعالیت‌های آموزشی معلم */
 try {
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM teacher_homework WHERE teacher_id = ? AND is_active = 1 AND due_at >= ?");
+    $stmt = $pdo->prepare("SELECT COUNT(*)
+         FROM teacher_homework h
+         INNER JOIN classes c ON c.id = h.class_id
+             AND c.is_active = 1
+             AND c.grade IN (7, 8, 9)
+         WHERE h.teacher_id = ? AND h.is_active = 1 AND h.due_at >= ?");
     $stmt->execute(array($userId, $currentSchoolTime));
     $homeworkCount = (int) $stmt->fetchColumn();
 
     $stmt = $pdo->prepare("
         SELECT COUNT(*)
-        FROM teacher_assessments
-        WHERE teacher_id = ?
-            AND status = 'published'
+        FROM teacher_assessments a
+        INNER JOIN classes c ON c.id = a.class_id
+            AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
+        WHERE a.teacher_id = ?
+            AND a.status = 'published'
             AND opens_at <= ?
             AND closes_at >= ?
     ");
@@ -42,6 +50,9 @@ try {
         SELECT COUNT(*)
         FROM student_homework_submissions s
         INNER JOIN teacher_homework h ON h.id = s.homework_id
+        INNER JOIN classes c ON c.id = h.class_id
+            AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
         WHERE h.teacher_id = ? AND s.status = 'submitted'
     ");
     $stmt->execute(array($userId));
