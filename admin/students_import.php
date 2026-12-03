@@ -314,11 +314,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
 
-                if (strlen($fullName) > 300) {
+                if (mb_strlen($fullName, 'UTF-8') > 100) {
 
                     $importErrors[] =
                         'خط ' . ($lineIndex + 1) .
-                        ': نام بیش از حد طولانی است.';
+                        ': نام بیش از حد طولانی است (حداکثر ۱۰۰ نویسه).';
 
                     continue;
                 }
