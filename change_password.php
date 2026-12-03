@@ -303,6 +303,7 @@ function e($value)
 
     <link rel="stylesheet" href="assets/css/change-password.css">
 
+    <link rel="stylesheet" href="assets/css/liquid-glass.css">
 </head>
 
 <body>
