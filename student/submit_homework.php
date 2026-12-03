@@ -75,10 +75,13 @@ try {
             description,
             subject_name,
             due_at
-        FROM teacher_homework
-        WHERE id = ?
-          AND class_id = ?
-          AND is_active = 1
+        FROM teacher_homework h
+        INNER JOIN classes active_class
+            ON active_class.id = h.class_id
+           AND active_class.is_active = 1
+        WHERE h.id = ?
+          AND h.class_id = ?
+          AND h.is_active = 1
         LIMIT 1
     ");
 
