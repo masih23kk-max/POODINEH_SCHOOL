@@ -313,3 +313,77 @@ body.dark-mode .login-page .login-label {
         transition: none !important;
     }
 }
+
+
+/* Form controls on authenticated pages: crisp text with a glass edge. */
+.admin-dashboard input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.admin-dashboard select,
+.admin-dashboard textarea,
+.student-dashboard-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.student-dashboard-page select,
+.student-dashboard-page textarea,
+.teacher-dashboard-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.teacher-dashboard-page select,
+.teacher-dashboard-page textarea,
+.classes-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.classes-page select,
+.classes-page textarea {
+    border-color: rgba(190,178,255,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 5px 16px rgba(0,0,0,.08);
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.admin-dashboard input:focus-visible,
+.admin-dashboard select:focus-visible,
+.admin-dashboard textarea:focus-visible,
+.student-dashboard-page input:focus-visible,
+.student-dashboard-page select:focus-visible,
+.student-dashboard-page textarea:focus-visible,
+.teacher-dashboard-page input:focus-visible,
+.teacher-dashboard-page select:focus-visible,
+.teacher-dashboard-page textarea:focus-visible,
+.classes-page input:focus-visible,
+.classes-page select:focus-visible,
+.classes-page textarea:focus-visible {
+    outline: 2px solid rgba(169,154,255,.82);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(169,154,255,.12), inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+.admin-dashboard button,
+.student-dashboard-page button,
+.teacher-dashboard-page button,
+.classes-page button {
+    transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-dashboard button:hover,
+    .student-dashboard-page button:hover,
+    .teacher-dashboard-page button:hover,
+    .classes-page button:hover {
+        filter: brightness(1.06);
+        box-shadow: 0 9px 22px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.10);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-dashboard input,
+    .admin-dashboard select,
+    .admin-dashboard textarea,
+    .student-dashboard-page input,
+    .student-dashboard-page select,
+    .student-dashboard-page textarea,
+    .teacher-dashboard-page input,
+    .teacher-dashboard-page select,
+    .teacher-dashboard-page textarea,
+    .classes-page input,
+    .classes-page select,
+    .classes-page textarea,
+    .admin-dashboard button,
+    .student-dashboard-page button,
+    .teacher-dashboard-page button,
+    .classes-page button {
+        transition: none !important;
+    }
+}
