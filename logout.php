@@ -56,7 +56,8 @@ $csrfToken = htmlspecialchars($_SESSION['logout_csrf'], ENT_QUOTES, 'UTF-8');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>خروج از پودینه</title>
     <link rel="stylesheet" href="assets/css/main.css">
-    <link rel="stylesheet" href="assets/css/liquid-glass.css">\n    <script src="assets/js/theme.js" defer></script>
+    <link rel="stylesheet" href="assets/css/liquid-glass.css">
+    <script src="assets/js/theme.js" defer></script>
     <style>
         .logout-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
         .logout-card{width:min(100%,440px);padding:32px;border-radius:24px;background:rgba(255,255,255,.92);box-shadow:0 24px 70px rgba(48,35,90,.16);text-align:center}
