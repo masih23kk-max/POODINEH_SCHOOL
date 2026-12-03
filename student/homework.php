@@ -116,8 +116,10 @@ try {
         FROM students s
         INNER JOIN users u
             ON u.id = s.user_id
-        LEFT JOIN classes c
+        INNER JOIN classes c
             ON c.id = s.class_id
+            AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
         WHERE s.user_id = ?
         LIMIT 1
     ");
