@@ -2,13 +2,14 @@
 date_default_timezone_set('Asia/Tehran');$requiredRole='student';require_once __DIR__.'/../includes/auth.php';$uid=(int)$_SESSION['user_id'];if(empty($_SESSION['assessment_csrf']))$_SESSION['assessment_csrf']=bin2hex(random_bytes(32));
 function takeEsc($v){return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');}
 function takeFail($s){http_response_code(400);exit(takeEsc($s).' <a href="exams.php">بازگشت</a>');}
+function takeDeadline($startedAt,$durationMinutes,$closesAt){$durationDeadline=strtotime($startedAt)+(int)$durationMinutes*60;return $closesAt!==null&&$closesAt!==''?min($durationDeadline,strtotime($closesAt)):$durationDeadline;}
 $st=$pdo->prepare('SELECT id,class_id FROM students WHERE user_id=?');$st->execute([$uid]);$stu=$st->fetch(PDO::FETCH_ASSOC);if(!$stu)takeFail('حساب دانش‌آموز پیدا نشد.');
 $id=(int)($_GET['id']??$_POST['assessment_id']??0);$st=$pdo->prepare('SELECT a.* FROM teacher_assessments a INNER JOIN classes active_class ON active_class.id=a.class_id AND active_class.is_active=1 AND active_class.grade IN (7,8,9) WHERE a.id=? AND a.class_id=? AND a.status=?');$st->execute([$id,$stu['class_id'],'published']);$a=$st->fetch(PDO::FETCH_ASSOC);if(!$a)takeFail('این آزمون برای کلاس شما نیست.');
 $attemptId=(int)($_GET['attempt_id']??$_POST['attempt_id']??0);$attempt=null;
 if($_SERVER['REQUEST_METHOD']==='POST'){
  $token=(string)($_POST['csrf_token']??'');if(!hash_equals($_SESSION['assessment_csrf'],$token))takeFail('درخواست نامعتبر');
  if(($_POST['action']??'')==='start'){
-  $now=time();if($now<strtotime($a['opens_at'])||$now>strtotime($a['closes_at']))takeFail('زمان آزمون نیست.');
+  $now=time();if(($a['opens_at']!==null&&$now<strtotime($a['opens_at']))||($a['closes_at']!==null&&$now>strtotime($a['closes_at'])))takeFail('زمان آزمون نیست.');
   try{$pdo->beginTransaction();$lockSql=$pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'?'SELECT id FROM students WHERE id=? FOR UPDATE':'SELECT id FROM students WHERE id=?';$lockStudent=$pdo->prepare($lockSql);$lockStudent->execute([(int)$stu['id']]);if(!$lockStudent->fetchColumn())throw new RuntimeException('حساب دانش‌آموز پیدا نشد.');$st=$pdo->prepare('SELECT COUNT(*) FROM assessment_attempts WHERE assessment_id=? AND student_id=?');$st->execute([$id,$stu['id']]);$n=(int)$st->fetchColumn()+1;$limit=$a['kind']==='exam'?1:(int)$a['attempt_limit'];$st=$pdo->prepare('SELECT COUNT(*) FROM assessment_attempts WHERE assessment_id=? AND student_id=? AND status=?');$st->execute([$id,$stu['id'],'in_progress']);if((int)$st->fetchColumn()>0)throw new RuntimeException('یک تلاش در حال اجرا دارید؛ ابتدا همان را تکمیل کنید.');if($n>$limit)throw new RuntimeException('تعداد تلاش مجاز تمام شده.');$st=$pdo->prepare('INSERT INTO assessment_attempts(assessment_id,student_id,attempt_no,started_at,status) VALUES(?,?,?,?,?)');$st->execute([$id,$stu['id'],$n,date('Y-m-d H:i:s'),'in_progress']);$attemptId=(int)$pdo->lastInsertId();$pdo->commit();header('Location: exam_take.php?id='.$id.'&attempt_id='.$attemptId);exit;}catch(Exception $e){if($pdo->inTransaction())$pdo->rollBack();takeFail($e instanceof RuntimeException?$e->getMessage():'شروع آزمون ناموفق بود.');}
  }
  if(($_POST['action']??'')==='submit'&&$attemptId>0){
@@ -19,7 +20,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $st=$pdo->prepare($attemptSql);$st->execute([$attemptId,$id,$stu['id']]);$attempt=$st->fetch(PDO::FETCH_ASSOC);
    if(!$attempt)throw new RuntimeException('تلاش آزمون پیدا نشد.');
    if($attempt['status']!=='in_progress'){$pdo->rollBack();header('Location: exam_take.php?id='.$id.'&attempt_id='.$attemptId);exit;}
-   $deadline=min(strtotime($attempt['started_at'])+(int)$a['duration_minutes']*60,strtotime($a['closes_at']));
+   $deadline=takeDeadline($attempt['started_at'],$a['duration_minutes'],$a['closes_at']);
    $expired=time()>$deadline;
    $st=$pdo->prepare('SELECT id,correct_option,points FROM assessment_questions WHERE assessment_id=? ORDER BY sort_order,id');$st->execute([$id]);$qs=$st->fetchAll(PDO::FETCH_ASSOC);
    $ans=isset($_POST['answers'])&&is_array($_POST['answers'])?$_POST['answers']:[];$score=0;
