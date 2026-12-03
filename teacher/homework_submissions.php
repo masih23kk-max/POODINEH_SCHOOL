@@ -56,10 +56,13 @@ if ($isPost) {
 if ($selectedHomeworkId > 0 && $loadError === '') {
     try {
         $homeworkCheck = $pdo->prepare(
-            "SELECT id
-             FROM teacher_homework
-             WHERE id = ?
-               AND teacher_id = ?
+            "SELECT h.id
+             FROM teacher_homework h
+             INNER JOIN classes active_homework_class
+                ON active_homework_class.id = h.class_id
+               AND active_homework_class.is_active = 1
+             WHERE h.id = ?
+               AND h.teacher_id = ?
              LIMIT 1"
         );
 
@@ -261,8 +264,8 @@ if ($loadError === '') {
 
                 studentUser.full_name AS student_name,
 
-                c.grade AS class_grade,
-                c.class_name
+                homework_class.grade AS class_grade,
+                homework_class.class_name
 
              FROM student_homework_submissions sub
 
@@ -275,8 +278,9 @@ if ($loadError === '') {
              INNER JOIN users studentUser
                 ON studentUser.id = stu.user_id
 
-             LEFT JOIN classes c
-                ON c.id = stu.class_id
+             INNER JOIN classes homework_class
+                ON homework_class.id = h.class_id
+               AND homework_class.is_active = 1
 
              WHERE h.teacher_id = ?
                AND (? = 0 OR h.id = ?)
