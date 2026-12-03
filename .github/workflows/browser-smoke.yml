@@ -30,6 +30,9 @@ jobs:
         run: |
           find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
 
+      - name: Validate Liquid Glass stylesheet coverage
+        run: php tests/visual/liquid_glass_contract.php
+
       - name: Validate tracked MySQL schema contract
         run: php tests/database/schema_contract.php
 
