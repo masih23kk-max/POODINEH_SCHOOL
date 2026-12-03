@@ -49,7 +49,8 @@ try {
             c.id = ?
             AND ta.teacher_id = ?
             AND c.is_active = 1
-         LIMIT 1"
+            AND c.grade IN (7, 8, 9)
+          LIMIT 1"
     );
 
     $classStmt->execute([
