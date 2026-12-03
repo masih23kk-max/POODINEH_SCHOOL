@@ -1,0 +1,232 @@
+/*
+ * Poodineh — Liquid Glass visual layer
+ * Inspired by Glisse / Apple's Liquid Glass material.
+ * This is a progressive CSS implementation for the current PHP + vanilla JS app;
+ * it deliberately does not introduce a React runtime into the application.
+ */
+
+:root {
+    --pd-glass-light: rgba(255, 255, 255, .58);
+    --pd-glass-border: rgba(255, 255, 255, .76);
+    --pd-glass-highlight: rgba(255, 255, 255, .88);
+    --pd-glass-shadow: 0 18px 48px rgba(79, 61, 143, .12);
+    --pd-glass-blur: 20px;
+}
+
+/* Shared glass material: visible edge, soft depth, restrained translucency. */
+.main-header,
+.hero-login .login-card,
+.login-page .login-card {
+    background:
+        linear-gradient(145deg, rgba(255,255,255,.72), rgba(255,255,255,.34)) !important;
+    border: 1px solid var(--pd-glass-border) !important;
+    box-shadow:
+        var(--pd-glass-shadow),
+        inset 0 1px 0 var(--pd-glass-highlight),
+        inset 0 -1px 0 rgba(151, 132, 220, .10);
+    -webkit-backdrop-filter: blur(var(--pd-glass-blur)) saturate(1.35);
+    backdrop-filter: blur(var(--pd-glass-blur)) saturate(1.35);
+}
+
+/* Header behaves like a floating glass toolbar, without hiding page content. */
+.main-header {
+    isolation: isolate;
+    border-radius: 26px;
+    padding: 12px 20px;
+}
+
+.main-nav a {
+    position: relative;
+    border-radius: 999px;
+    padding: 7px 12px;
+    transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+
+.main-nav a.active,
+.main-nav a[aria-current="page"] {
+    background: rgba(255,255,255,.58);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 5px 16px rgba(104,83,180,.08);
+}
+
+.theme-toggle {
+    border: 1px solid rgba(255,255,255,.8);
+    background: rgba(255,255,255,.48);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 7px 18px rgba(87,68,151,.10);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+/* Role tiles become small glass panes; selected role gets a clearer rim. */
+.hero-login .role-card {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(145deg, rgba(255,255,255,.76), rgba(245,241,255,.48)) !important;
+    border: 1px solid rgba(255,255,255,.9) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 8px 20px rgba(91,72,160,.07);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.hero-login .role-card.active {
+    background: linear-gradient(145deg, rgba(225,218,255,.92), rgba(255,255,255,.68)) !important;
+    border-color: rgba(139,120,237,.68) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.98),
+        0 0 0 2px rgba(169,154,255,.14),
+        0 12px 26px rgba(120,102,216,.14);
+}
+
+.hero-login .login-form input,
+.login-page .login-form input {
+    border: 1px solid rgba(157,143,204,.24);
+    background: rgba(255,255,255,.62);
+    box-shadow: inset 0 1px 2px rgba(75,58,130,.035);
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+.hero-login .login-form input:focus,
+.login-page .login-form input:focus {
+    border-color: rgba(139,120,237,.78);
+    background: rgba(255,255,255,.88);
+    box-shadow: 0 0 0 4px rgba(169,154,255,.16), inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+.hero-buttons .button,
+.hero-login .login-submit,
+.login-page .login-submit {
+    border: 1px solid rgba(255,255,255,.42);
+    box-shadow: 0 10px 24px rgba(105,84,190,.20), inset 0 1px 0 rgba(255,255,255,.28);
+    transition: transform .16s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+.hero-login .login-submit,
+.login-page .login-submit {
+    background: linear-gradient(135deg, #9a88f0, #7662d7 72%, #6d5ac8);
+}
+
+/* Standalone login screen: the material sits above its coloured orb backdrop. */
+.login-page .login-card {
+    background:
+        linear-gradient(145deg, rgba(255,255,255,.78), rgba(255,255,255,.46)) !important;
+    border-radius: 30px;
+}
+
+.login-page .login-brand-icon,
+.login-page .login-label {
+    border: 1px solid rgba(255,255,255,.82);
+    background: linear-gradient(145deg, rgba(255,255,255,.82), rgba(229,222,255,.68));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 7px 18px rgba(104,83,180,.08);
+}
+
+/* Dark glass retains the platform's #11101b / #1c1a2a identity. */
+body.dark-mode .main-header,
+body.dark-mode .hero-login .login-card,
+body.dark-mode .login-page .login-card {
+    background:
+        linear-gradient(145deg, rgba(44,40,67,.88), rgba(25,23,39,.78)) !important;
+    border-color: rgba(190,178,255,.20) !important;
+    box-shadow:
+        0 22px 56px rgba(0,0,0,.30),
+        inset 0 1px 0 rgba(255,255,255,.10),
+        inset 0 -1px 0 rgba(0,0,0,.12);
+}
+
+body.dark-mode .main-nav a.active,
+body.dark-mode .main-nav a[aria-current="page"] {
+    background: rgba(169,154,255,.14);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 5px 18px rgba(0,0,0,.12);
+}
+
+body.dark-mode .theme-toggle {
+    background: rgba(48,43,72,.72);
+    border-color: rgba(190,178,255,.20);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 8px 20px rgba(0,0,0,.20);
+}
+
+body.dark-mode .hero-login .role-card {
+    background: linear-gradient(145deg, rgba(55,50,82,.88), rgba(35,32,54,.88)) !important;
+    border-color: rgba(190,178,255,.15) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 20px rgba(0,0,0,.14);
+}
+
+body.dark-mode .hero-login .role-card.active {
+    background: linear-gradient(145deg, rgba(83,70,130,.92), rgba(47,41,77,.94)) !important;
+    border-color: rgba(169,154,255,.72) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 0 0 2px rgba(169,154,255,.12), 0 12px 26px rgba(0,0,0,.18);
+}
+
+body.dark-mode .hero-login .login-form input,
+body.dark-mode .login-page .login-form input {
+    background: rgba(17,16,27,.72) !important;
+    border-color: rgba(169,154,255,.20) !important;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,.18);
+}
+
+body.dark-mode .hero-login .login-form input:focus,
+body.dark-mode .login-page .login-form input:focus {
+    background: rgba(17,16,27,.92) !important;
+    border-color: rgba(169,154,255,.72) !important;
+    box-shadow: 0 0 0 4px rgba(169,154,255,.13), inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+body.dark-mode .login-page .login-brand-icon,
+body.dark-mode .login-page .login-label {
+    background: linear-gradient(145deg, rgba(75,65,112,.82), rgba(42,38,66,.82));
+    border-color: rgba(190,178,255,.18);
+    color: #d7ceff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .main-nav a:hover {
+        background: rgba(255,255,255,.46);
+    }
+
+    .hero-login .role-card:hover {
+        transform: translateY(-2px);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 12px 24px rgba(91,72,160,.12);
+    }
+
+    body.dark-mode .main-nav a:hover {
+        background: rgba(169,154,255,.12);
+    }
+
+    body.dark-mode .hero-login .role-card:hover {
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 12px 24px rgba(0,0,0,.20);
+    }
+}
+
+.main-nav a:focus-visible,
+.theme-toggle:focus-visible,
+.hero-login .role-card:focus-visible,
+.hero-login .login-submit:focus-visible,
+.login-page .login-submit:focus-visible {
+    outline: 3px solid #a99aff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+    .main-header {
+        border-radius: 22px;
+        -webkit-backdrop-filter: blur(16px) saturate(1.2);
+        backdrop-filter: blur(16px) saturate(1.2);
+    }
+
+    .hero-login .login-card,
+    .login-page .login-card {
+        border-radius: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-nav a,
+    .hero-login .role-card,
+    .hero-buttons .button,
+    .hero-login .login-submit,
+    .login-page .login-submit,
+    .hero-login .login-form input,
+    .login-page .login-form input {
+        transition: none !important;
+        transform: none !important;
+    }
+}
