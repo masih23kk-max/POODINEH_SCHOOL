@@ -1016,9 +1016,29 @@ body.dark-mode.logout-page .logout-card p {color:#c3bdd7}
         transform: none;
     }
 
+    .admin-dashboard .admin-menu a {
+        display: inline-flex;
+        flex: 0 0 auto;
+        width: max-content;
+        min-width: max-content;
+        justify-content: flex-start;
+        gap: 8px;
+    }
+
+    .admin-dashboard .admin-menu a span {
+        flex: 0 0 auto;
+        width: auto;
+        white-space: nowrap;
+    }
+
     .admin-dashboard .admin-menu a span:first-child {
         flex: 0 0 22px;
         width: 22px;
+    }
+
+    .admin-dashboard .admin-menu a span:nth-child(2) {
+        width: max-content;
+        text-align: right;
     }
 
     .admin-dashboard .admin-sidebar-bottom,
