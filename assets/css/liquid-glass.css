@@ -1092,3 +1092,59 @@ body.dark-mode.logout-page .logout-card p {color:#c3bdd7}
         font-size: 11px;
     }
 }
+
+
+/* Keep each mobile dashboard navigation item intrinsically sized and touch-scrollable. */
+@media (max-width: 760px) {
+    .admin-dashboard .admin-menu,
+    .student-dashboard-page .student-navigation,
+    .teacher-dashboard-page .teacher-navigation {
+        width: 100%;
+        min-width: 0;
+        direction: rtl;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: 8px;
+        scrollbar-gutter: stable;
+    }
+
+    .admin-dashboard .admin-menu a,
+    .student-dashboard-page .student-navigation .nav-link,
+    .teacher-dashboard-page .teacher-navigation .teacher-nav-link {
+        flex: 0 0 max-content;
+        inline-size: max-content;
+        min-inline-size: max-content;
+        max-inline-size: none;
+        white-space: nowrap;
+        scroll-snap-align: start;
+    }
+
+    .admin-dashboard .admin-menu a span,
+    .student-dashboard-page .student-navigation .nav-link span,
+    .teacher-dashboard-page .teacher-navigation .teacher-nav-link span {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .admin-dashboard .admin-menu a span:nth-child(2) {
+        display: inline-block;
+        inline-size: max-content;
+        min-inline-size: max-content;
+        text-align: right;
+    }
+}
+
+@media (max-width: 420px) {
+    .admin-dashboard .admin-menu,
+    .student-dashboard-page .student-navigation,
+    .teacher-dashboard-page .teacher-navigation {
+        gap: 7px;
+        padding-bottom: 11px;
+    }
+
+    .admin-dashboard .admin-menu a,
+    .student-dashboard-page .student-navigation .nav-link,
+    .teacher-dashboard-page .teacher-navigation .teacher-nav-link {
+        min-height: 40px;
+        padding-inline: 11px;
+    }
+}
