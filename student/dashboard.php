@@ -103,6 +103,8 @@ try {
         rel="stylesheet"
         href="../assets/css/student-dashboard.css?v=2"
     >
+
+    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 <body class="student-dashboard-page">
