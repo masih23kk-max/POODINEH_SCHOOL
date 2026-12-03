@@ -87,8 +87,6 @@ $optionalQuiz = $pdo->prepare(
 );
 $optionalQuiz->execute([$teacherId, $classId, 'ریاضی', 'MYSQL unrestricted quiz', null, 'quiz', null, null, 20, 3, 'published']);
 
-$otherClassId = (int) $pdo->lastInsertId();
-
 $studentInsert = $pdo->prepare(
     'INSERT INTO students (user_id, class_id, student_number, birth_date, gender)
      VALUES (?, ?, ?, ?, ?)'
