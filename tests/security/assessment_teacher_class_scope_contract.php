@@ -20,9 +20,8 @@ supportedAssessmentClassAssert(
     'Teacher assessment assignment selector must exclude inactive and unsupported classes.'
 );
 supportedAssessmentClassAssert(
-    strpos($teacherExams, 'c.is_active=1 AND c.grade IN (7,8,9)') !== false
-        && strpos($teacherExams, 'c.grade IN (7,8,9) ORDER BY c.created_at') === false,
-    'Teacher assessment class selector must remain constrained to supported grades.'
+    substr_count($teacherExams, 'c.is_active=1 AND c.grade IN (7,8,9)') >= 2,
+    'Both teacher assessment assignment selector and recent assessment list must enforce active supported classes.'
 );
 supportedAssessmentClassAssert(
     strpos($teacherExams, 'c.grade IN (7,8,9)') !== false,
