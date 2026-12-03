@@ -3,7 +3,7 @@ $role = $_SESSION['role'];
 $userId = (int) $_SESSION['user_id'];
 $classSql = "SELECT s.class_id FROM students s INNER JOIN users student_user ON student_user.id = s.user_id AND student_user.role = 'student' AND student_user.is_active = 1 INNER JOIN classes active_class ON active_class.id = s.class_id AND active_class.is_active = 1 WHERE s.user_id = " . $userId;
 if ($role === 'teacher') {
-    $classSql = "SELECT ta.class_id FROM teacher_assignments ta INNER JOIN users teacher_user ON teacher_user.id = ta.teacher_id AND teacher_user.role = \'teacher\' AND teacher_user.is_active = 1 INNER JOIN classes assigned_class ON assigned_class.id = ta.class_id AND assigned_class.is_active = 1 WHERE ta.teacher_id = " . $userId;
+    $classSql = "SELECT ta.class_id FROM teacher_assignments ta INNER JOIN users teacher_user ON teacher_user.id = ta.teacher_id AND teacher_user.role = 'teacher' AND teacher_user.is_active = 1 INNER JOIN classes assigned_class ON assigned_class.id = ta.class_id AND assigned_class.is_active = 1 WHERE ta.teacher_id = " . $userId;
 } elseif ($role === 'parent') {
     $classSql = "SELECT s.class_id FROM student_parents sp INNER JOIN parents p ON p.id = sp.parent_id INNER JOIN students s ON s.id = sp.student_id INNER JOIN users student_user ON student_user.id = s.user_id AND student_user.role = 'student' AND student_user.is_active = 1 INNER JOIN classes active_class ON active_class.id = s.class_id AND active_class.is_active = 1 WHERE p.user_id = " . $userId;
 }
