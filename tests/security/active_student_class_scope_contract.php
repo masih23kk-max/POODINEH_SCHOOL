@@ -33,7 +33,9 @@ $teacherSchedule = file_get_contents(__DIR__ . '/../../teacher/schedule.php');
 $teacherDashboard = file_get_contents(__DIR__ . '/../../teacher/dashboard.php');
 $studentDashboard = file_get_contents(__DIR__ . '/../../student/dashboard.php');
 $studentGrades = file_get_contents(__DIR__ . '/../../student/grades.php');
-foreach ([$studentHomework, $studentSchedule, $teacherStudent, $teacherClass, $teacherHomeworkPage, $teacherSchedule, $teacherDashboard, $studentDashboard, $studentGrades] as $source) {
+$parentDashboard = file_get_contents(__DIR__ . '/../../parent/dashboard.php');
+$parentStudent = file_get_contents(__DIR__ . '/../../parent/student.php');
+foreach ([$studentHomework, $studentSchedule, $teacherStudent, $teacherClass, $teacherHomeworkPage, $teacherSchedule, $teacherDashboard, $studentDashboard, $studentGrades, $parentDashboard, $parentStudent, $teacherSubmit] as $source) {
     activeClassScopeAssert($source !== false, 'Student and teacher class page source must be readable.');
     activeClassScopeAssert(strpos($source, 'grade IN (7, 8, 9)') !== false, 'Student and teacher class pages must restrict access to supported grades 7, 8, and 9.');
 }
@@ -50,5 +52,9 @@ activeClassScopeAssert(substr_count($teacherDashboard, 'c.grade IN (7, 8, 9)') >
 activeClassScopeAssert(strpos($studentDashboard, 'c.is_active = 1') !== false && strpos($studentDashboard, 'c.grade IN (7, 8, 9)') !== false, 'Student dashboard must require an active supported class.');
 activeClassScopeAssert(strpos($studentGrades, 'c.is_active = 1') !== false && strpos($studentGrades, 'c.grade IN (7, 8, 9)') !== false, 'Student grade history must require an active supported class.');
 activeClassScopeAssert(strpos($teacherDashboard, 'c.is_active = 1') !== false && substr_count($teacherDashboard, 'c.grade IN (7, 8, 9)') >= 5, 'Teacher dashboard metrics and lists must exclude inactive and unsupported classes.');
+
+activeClassScopeAssert(strpos($parentDashboard, 'c.is_active = 1') !== false && strpos($parentDashboard, 'c.grade IN (7, 8, 9)') !== false, 'Parent dashboard must only list children in active supported classes.');
+activeClassScopeAssert(strpos($parentStudent, 'c.is_active = 1') !== false && strpos($parentStudent, 'c.grade IN (7, 8, 9)') !== false, 'Parent child profile must require an active supported class.');
+activeClassScopeAssert(strpos($teacherSubmit, 'c.is_active=1 AND c.grade IN (7,8,9)') !== false, 'Teacher announcement submission must target only active supported classes.');
 
 echo "Active student and teacher class scope contract passed." . PHP_EOL;
