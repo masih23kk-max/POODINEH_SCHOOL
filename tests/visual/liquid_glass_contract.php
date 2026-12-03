@@ -46,6 +46,20 @@ $sharedViews = [
     'includes/announcements_view.php'
 ];
 
+$sharedRoutes = [
+    'admin/messages.php' => 'includes/messages_view.php',
+    'admin/notifications.php' => 'includes/notifications_view.php',
+    'parent/announcements.php' => 'includes/announcements_view.php',
+    'parent/messages.php' => 'includes/messages_view.php',
+    'parent/notifications.php' => 'includes/notifications_view.php',
+    'student/announcements.php' => 'includes/announcements_view.php',
+    'student/messages.php' => 'includes/messages_view.php',
+    'student/notifications.php' => 'includes/notifications_view.php',
+    'teacher/announcements.php' => 'includes/announcements_view.php',
+    'teacher/messages.php' => 'includes/messages_view.php',
+    'teacher/notifications.php' => 'includes/notifications_view.php'
+];
+
 $failures = [];
 $checked = array_merge($pages, $sharedViews);
 
@@ -86,6 +100,21 @@ foreach ($checked as $path) {
 
     if ($linkPosition === false || $linkPosition < $lastPageStylePosition) {
         $failures[] = $path . ': Liquid Glass must load after page-specific styles';
+    }
+}
+
+foreach ($sharedRoutes as $route => $view) {
+    $routePath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR
+        . str_replace('/', DIRECTORY_SEPARATOR, $route);
+    if (!is_file($routePath)) {
+        $failures[] = $route . ': shared route file is missing';
+        continue;
+    }
+
+    $routeSource = file_get_contents($routePath);
+    $expectedInclude = str_replace('/', DIRECTORY_SEPARATOR, $view);
+    if (!is_string($routeSource) || strpos($routeSource, $view) === false) {
+        $failures[] = $route . ': expected shared view include is missing';
     }
 }
 
