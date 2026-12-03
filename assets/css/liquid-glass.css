@@ -784,3 +784,89 @@ body.dark-mode .about-highlight {
 @media (prefers-reduced-motion:reduce) {
     .feature-card {transition:none!important}
 }
+
+
+/* Accessibility and graceful fallback for devices without backdrop filtering. */
+:where(
+    .main-header,
+    .hero-login,
+    .login-page,
+    .feature-card,
+    .about-section,
+    .student-dashboard-preview,
+    .admin-dashboard-preview,
+    .admin-dashboard,
+    .student-dashboard-page,
+    .teacher-dashboard-page,
+    .parent-grades-page,
+    .messages-page,
+    .notifications-page,
+    .announcements-page,
+    .homework-page,
+    .student-homework-page,
+    .submission-page,
+    .review-page,
+    .change-password-page
+) :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #8b78ed;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px rgba(169,154,255,.18);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+    .main-header,
+    .hero-login .login-card,
+    .login-page .login-card,
+    .feature-card,
+    .about-section,
+    .student-dashboard-preview,
+    .admin-dashboard-preview,
+    .messages-page .message-panel,
+    .notifications-page .notification-panel,
+    .announcements-page .announcement-panel,
+    .change-password-page .password-card {
+        background-color: rgba(250,248,255,.96);
+    }
+
+    body.dark-mode .main-header,
+    body.dark-mode .hero-login .login-card,
+    body.dark-mode .login-page .login-card,
+    body.dark-mode .feature-card,
+    body.dark-mode .about-section,
+    body.dark-mode .student-dashboard-preview,
+    body.dark-mode .admin-dashboard-preview,
+    body.dark-mode .messages-page .message-panel,
+    body.dark-mode .notifications-page .notification-panel,
+    body.dark-mode .announcements-page .announcement-panel,
+    body.dark-mode .change-password-page .password-card {
+        background-color: rgba(28,26,42,.98);
+    }
+}
+
+@media (forced-colors: active) {
+    :where(
+        .main-header,
+        .hero-login,
+        .login-page,
+        .feature-card,
+        .about-section,
+        .student-dashboard-preview,
+        .admin-dashboard-preview,
+        .admin-dashboard,
+        .student-dashboard-page,
+        .teacher-dashboard-page,
+        .parent-grades-page,
+        .messages-page,
+        .notifications-page,
+        .announcements-page,
+        .homework-page,
+        .student-homework-page,
+        .submission-page,
+        .review-page,
+        .change-password-page
+    ) :is(a, button, input, select, textarea, [tabindex]):focus {
+        outline: 2px solid Highlight;
+        outline-offset: 3px;
+        forced-color-adjust: auto;
+    }
+}
