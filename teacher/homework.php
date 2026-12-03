@@ -188,7 +188,7 @@ try {
             /* بررسی دسترسی معلم به کلاس و درس */
 
             $checkStmt = $pdo->prepare("
-                SELECT id
+                SELECT ta.id
                 FROM teacher_assignments ta
                 INNER JOIN users teacher_user
                     ON teacher_user.id = ta.teacher_id
