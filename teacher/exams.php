@@ -4,7 +4,7 @@ $requiredRole='teacher'; require_once __DIR__.'/../includes/auth.php'; $uid=(int
 if(empty($_SESSION['assessment_csrf'])) $_SESSION['assessment_csrf']=bin2hex(random_bytes(32));
 function examEsc($v){return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');}
 require_once __DIR__.'/../includes/assessment_datetime.php';
-$as=$pdo->prepare('SELECT ta.id,ta.class_id,ta.subject_name,c.grade,c.class_name FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id WHERE ta.teacher_id=? AND c.is_active=1 ORDER BY c.grade,c.class_name,ta.subject_name');$as->execute([$uid]);$assignments=$as->fetchAll(PDO::FETCH_ASSOC);
+$as=$pdo->prepare('SELECT ta.id,ta.class_id,ta.subject_name,c.grade,c.class_name FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id WHERE ta.teacher_id=? AND c.is_active=1 AND c.grade IN (7,8,9) ORDER BY c.grade,c.class_name,ta.subject_name');$as->execute([$uid]);$assignments=$as->fetchAll(PDO::FETCH_ASSOC);
 $msg='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
  $csrf=isset($_POST['csrf_token'])&&is_string($_POST['csrf_token'])?$_POST['csrf_token']:'';
