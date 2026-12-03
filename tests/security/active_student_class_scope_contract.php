@@ -31,7 +31,9 @@ $teacherClass = file_get_contents(__DIR__ . '/../../teacher/class.php');
 $teacherHomeworkPage = file_get_contents(__DIR__ . '/../../teacher/homework.php');
 $teacherSchedule = file_get_contents(__DIR__ . '/../../teacher/schedule.php');
 $teacherDashboard = file_get_contents(__DIR__ . '/../../teacher/dashboard.php');
-foreach ([$studentHomework, $studentSchedule, $teacherStudent, $teacherClass, $teacherHomeworkPage, $teacherSchedule, $teacherDashboard] as $source) {
+$studentDashboard = file_get_contents(__DIR__ . '/../../student/dashboard.php');
+$studentGrades = file_get_contents(__DIR__ . '/../../student/grades.php');
+foreach ([$studentHomework, $studentSchedule, $teacherStudent, $teacherClass, $teacherHomeworkPage, $teacherSchedule, $teacherDashboard, $studentDashboard, $studentGrades] as $source) {
     activeClassScopeAssert($source !== false, 'Student and teacher class page source must be readable.');
     activeClassScopeAssert(strpos($source, 'grade IN (7, 8, 9)') !== false, 'Student and teacher class pages must restrict access to supported grades 7, 8, and 9.');
 }
@@ -44,5 +46,9 @@ activeClassScopeAssert(strpos($teacherHomeworkPage, 'assigned_class.grade IN (7,
 activeClassScopeAssert(strpos($teacherSchedule, 'c.grade IN (7, 8, 9)') !== false, 'Teacher schedule must exclude unsupported grades.');
 activeClassScopeAssert(substr_count($teacherDashboard, 'c.grade IN (7, 8, 9)') >= 3, 'Teacher dashboard metrics and class lists must exclude unsupported grades.');
 
+
+activeClassScopeAssert(strpos($studentDashboard, 'c.is_active = 1') !== false && strpos($studentDashboard, 'c.grade IN (7, 8, 9)') !== false, 'Student dashboard must require an active supported class.');
+activeClassScopeAssert(strpos($studentGrades, 'c.is_active = 1') !== false && strpos($studentGrades, 'c.grade IN (7, 8, 9)') !== false, 'Student grade history must require an active supported class.');
+activeClassScopeAssert(strpos($teacherDashboard, 'c.is_active = 1') !== false && substr_count($teacherDashboard, 'c.grade IN (7, 8, 9)') >= 5, 'Teacher dashboard metrics and lists must exclude inactive and unsupported classes.');
 
 echo "Active student and teacher class scope contract passed." . PHP_EOL;
