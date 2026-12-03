@@ -66,6 +66,9 @@ jobs:
       - name: Validate active student class scopes
         run: php tests/security/active_student_class_scope_contract.php
 
+      - name: Validate teacher assessment and administrator class grade scopes
+        run: php tests/security/assessment_teacher_class_scope_contract.php
+
       - name: Validate announcement approval and audience controls
         run: php tests/security/announcement_approval_contract.php
 
@@ -399,6 +402,10 @@ jobs:
 
       - name: Validate administrator grade class scope on PHP 7.4
         run: php tests/security/admin_grade_class_scope_contract.php
+
+
+      - name: Validate teacher assessment and administrator class grade scopes on PHP 7.4
+        run: php tests/security/assessment_teacher_class_scope_contract.php
   mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
