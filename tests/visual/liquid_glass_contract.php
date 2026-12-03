@@ -147,6 +147,15 @@ if (!is_string($visualCss)) {
     if (strpos($visualCss, 'prefers-reduced-motion') === false) {
         $failures[] = 'Liquid Glass layer must respect reduced-motion preferences';
     }
+    if (strpos($visualCss, ':focus-visible') === false) {
+        $failures[] = 'Liquid Glass layer must provide visible keyboard focus';
+    }
+    if (strpos($visualCss, '@supports not (backdrop-filter: blur(1px))') === false) {
+        $failures[] = 'Liquid Glass layer must provide a no-backdrop-filter fallback';
+    }
+    if (strpos($visualCss, '@media (forced-colors: active)') === false) {
+        $failures[] = 'Liquid Glass layer must support forced-colors accessibility';
+    }
 }
 
 if ($failures) {
