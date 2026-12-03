@@ -1086,6 +1086,9 @@ const assert = require('node:assert/strict');
     
     await Promise.all([examTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), examTeacherPage.locator('form button[type="submit"], form button:not([type])').first().click()]);
     assert.ok((await examTeacherPage.locator('body').innerText()).includes('آزمون با موفقیت منتشر شد.'));
+    await examTeacherPage.goto('http://127.0.0.1:8000/teacher/dashboard.php', { waitUntil: 'networkidle' });
+    const activeAssessmentStat = examTeacherPage.locator('.teacher-stat-card.blue');
+    assert.ok((await activeAssessmentStat.innerText()).includes('۲'), 'Teacher dashboard must count the unrestricted quiz as active');
     await examTeacherPage.close();
 
     // Admin search should find a real published assessment after the teacher creates it.
