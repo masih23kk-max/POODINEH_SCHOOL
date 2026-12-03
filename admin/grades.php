@@ -180,6 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                        AND u.role = 'student'
                        AND u.is_active = 1
                        AND c.is_active = 1
+                       AND c.grade IN (7, 8, 9)
                      LIMIT 1"
                 );
 
@@ -196,9 +197,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     /* بررسی وجود نمره برای ویرایش */
 
                     $existingGrade = $pdo->prepare(
-                        "SELECT id
-                         FROM student_grades
-                         WHERE id = ?
+                        "SELECT g.id
+                         FROM student_grades g
+                         INNER JOIN students s ON s.id = g.student_id
+                         INNER JOIN users u ON u.id = s.user_id
+                         INNER JOIN classes c ON c.id = s.class_id
+                         WHERE g.id = ?
+                           AND u.role = 'student'
+                           AND u.is_active = 1
+                           AND c.is_active = 1
+                           AND c.grade IN (7, 8, 9)
                          LIMIT 1"
                     );
 
@@ -299,7 +307,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $deleteStmt = $pdo->prepare(
                     "DELETE FROM student_grades
                      WHERE id = ?
-                     LIMIT 1"
+                       AND student_id IN (
+                           SELECT s.id
+                           FROM students s
+                           INNER JOIN users u ON u.id = s.user_id
+                           INNER JOIN classes c ON c.id = s.class_id
+                           WHERE u.role = 'student'
+                             AND u.is_active = 1
+                             AND c.is_active = 1
+                             AND c.grade IN (7, 8, 9)
+                       )"
                 );
 
                 $deleteStmt->execute([$gradeId]);
@@ -370,6 +387,7 @@ try {
         "SELECT id, grade, class_name
          FROM classes
          WHERE is_active = 1
+           AND grade IN (7, 8, 9)
          ORDER BY grade, class_name"
     );
 
@@ -398,6 +416,7 @@ try {
          WHERE u.role = 'student'
            AND u.is_active = 1
            AND c.is_active = 1
+           AND c.grade IN (7, 8, 9)
          ORDER BY c.grade, c.class_name, u.full_name"
     );
 
@@ -419,9 +438,16 @@ if (isset($_GET['edit'])) {
 
         try {
             $editStmt = $pdo->prepare(
-                "SELECT *
-                 FROM student_grades
-                 WHERE id = ?
+                "SELECT g.*
+                 FROM student_grades g
+                 INNER JOIN students s ON s.id = g.student_id
+                 INNER JOIN users u ON u.id = s.user_id
+                 INNER JOIN classes c ON c.id = s.class_id
+                 WHERE g.id = ?
+                   AND u.role = 'student'
+                   AND u.is_active = 1
+                   AND c.is_active = 1
+                   AND c.grade IN (7, 8, 9)
                  LIMIT 1"
             );
 
@@ -441,7 +467,12 @@ if (isset($_GET['edit'])) {
 
 /* -------------------- ساخت شرط جست‌وجو -------------------- */
 
-$where = [];
+$where = [
+    "u.role = 'student'",
+    'u.is_active = 1',
+    'c.is_active = 1',
+    'c.grade IN (7, 8, 9)'
+];
 $params = [];
 
 if ($search !== '') {
@@ -486,10 +517,17 @@ $subjects = [];
 
 try {
     $subjectsStmt = $pdo->query(
-        "SELECT DISTINCT subject_name
-         FROM student_grades
-         WHERE subject_name <> ''
-         ORDER BY subject_name"
+        "SELECT DISTINCT g.subject_name
+         FROM student_grades g
+         INNER JOIN students s ON s.id = g.student_id
+         INNER JOIN users u ON u.id = s.user_id
+         INNER JOIN classes c ON c.id = s.class_id
+         WHERE g.subject_name <> ''
+           AND u.role = 'student'
+           AND u.is_active = 1
+           AND c.is_active = 1
+           AND c.grade IN (7, 8, 9)
+         ORDER BY g.subject_name"
     );
 
     $subjects = $subjectsStmt->fetchAll(PDO::FETCH_COLUMN);
