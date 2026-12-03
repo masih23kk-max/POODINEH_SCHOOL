@@ -52,6 +52,8 @@ $studentStmt = $pdo->prepare(
         ON u.id = s.user_id
      INNER JOIN classes c
         ON c.id = s.class_id
+        AND c.is_active = 1
+        AND c.grade IN (7, 8, 9)
      WHERE sp.parent_id = ?
      AND s.id = ?
      AND u.role = 'student'
