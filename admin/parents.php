@@ -143,6 +143,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     "SELECT s.id
                      FROM students s
                      INNER JOIN users u ON u.id = s.user_id
+                     INNER JOIN classes c
+                        ON c.id = s.class_id
+                       AND c.is_active = 1
+                       AND c.grade IN (7, 8, 9)
                      WHERE s.id = :id
                        AND u.role = 'student'
                        AND u.is_active = 1
@@ -341,6 +345,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     "SELECT s.id
                      FROM students s
                      INNER JOIN users u ON u.id = s.user_id
+                     INNER JOIN classes c
+                        ON c.id = s.class_id
+                       AND c.is_active = 1
+                       AND c.grade IN (7, 8, 9)
                      WHERE s.id = :id
                        AND u.role = 'student'
                        AND u.is_active = 1
