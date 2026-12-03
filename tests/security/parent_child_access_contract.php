@@ -13,5 +13,9 @@ parentAccessAssert($student !== false && strpos($student, 'WHERE sp.parent_id = 
 parentAccessAssert(strpos($student, "u.role = 'student'") !== false && strpos($student, 'u.is_active = 1') !== false, 'Parent student detail must require an active student account.');
 parentAccessAssert($grades !== false && strpos($grades, 'WHERE sp.parent_id = ?') !== false && strpos($grades, 'AND sg.student_id = ?') !== false, 'Parent grades must scope records to both parent and selected child.');
 parentAccessAssert(strpos($grades, "u.role = 'student'") !== false && strpos($grades, 'u.is_active = 1') !== false, 'Parent grade selector must exclude inactive and non-student accounts.');
+parentAccessAssert(strpos($grades, 'c.is_active = 1') !== false && strpos($grades, 'c.grade IN (7, 8, 9)') !== false, 'Parent grade selector and grade records must exclude inactive or unsupported classes.');
 parentAccessAssert($dashboard !== false && strpos($dashboard, 'WHERE sp.parent_id = :parent_id') !== false && strpos($dashboard, "u.role = 'student'") !== false && strpos($dashboard, 'u.is_active = 1') !== false, 'Parent dashboard must list only the signed-in parent active student children.');
-echo "Parent-child access contract passed." . PHP_EOL;
+$studentGrades = file_get_contents(__DIR__ . '/../../student/grades.php');
+parentAccessAssert($studentGrades !== false && strpos($studentGrades, 'c.is_active = 1') !== false && strpos($studentGrades, 'c.grade IN (7, 8, 9)') !== false, 'Student grade records must be restricted to active supported classes.');
+parentAccessAssert(strpos($studentGrades, 's.user_id = ?') !== false && strpos($studentGrades, "u.role = 'student'") !== false && strpos($studentGrades, 'u.is_active = 1') !== false, 'Student grade records must be bound to the active signed-in student.');
+echo "Parent-child and grade class-scope contract passed." . PHP_EOL;
