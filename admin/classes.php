@@ -95,6 +95,7 @@ $stmt = $pdo->query(
     "SELECT id, grade, class_name, created_at
      FROM classes
      WHERE is_active = 1
+       AND grade IN (7, 8, 9)
      ORDER BY grade ASC, class_name ASC"
 );
 
