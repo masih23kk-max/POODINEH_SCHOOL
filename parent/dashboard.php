@@ -88,6 +88,8 @@ function parentDashboardPersianNumber($number)
         href="../assets/css/parent-dashboard.css"
     >
 
+    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
+
 </head>
 
 <body class="classes-page">
