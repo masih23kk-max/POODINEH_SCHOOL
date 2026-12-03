@@ -393,6 +393,9 @@ jobs:
 
       - name: Validate active student and teacher class scopes on PHP 7.4
         run: php tests/security/active_student_class_scope_contract.php
+
+      - name: Validate parent-child and grade class scope on PHP 7.4
+        run: php tests/security/parent_child_access_contract.php
   mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
