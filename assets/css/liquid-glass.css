@@ -564,3 +564,5 @@ body.dark-mode .login-page .login-label {
     .teachers-page .teacher-list-card,
     .teachers-page .teacher-form-card {transition:none!important}
 }
+
+/* Shared Liquid Glass layer: page-specific links load this file last. */
