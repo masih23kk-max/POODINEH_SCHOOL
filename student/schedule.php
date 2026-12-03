@@ -60,7 +60,9 @@ try {
             "SELECT id, grade, class_name
              FROM classes
              WHERE id = ?
-             LIMIT 1"
+                AND is_active = 1
+                AND grade IN (7, 8, 9)
+              LIMIT 1"
         );
 
         $classQuery->execute([
