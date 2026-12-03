@@ -390,6 +390,9 @@ jobs:
 
       - name: Validate login rate limit on PHP 7.4
         run: php tests/security/login_rate_limit_contract.php
+
+      - name: Validate active student and teacher class scopes on PHP 7.4
+        run: php tests/security/active_student_class_scope_contract.php
   mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
