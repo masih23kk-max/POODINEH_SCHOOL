@@ -522,11 +522,6 @@ $scheduleQuery = $pdo->query(
 
 $schedules = $scheduleQuery->fetchAll(PDO::FETCH_ASSOC);
 
-
-    $schedules = $scheduleQuery->fetchAll(
-        PDO::FETCH_ASSOC
-    );
-
 } catch (PDOException $e) {
 
     $error = 'خطا در دریافت اطلاعات برنامه کلاسی.';
