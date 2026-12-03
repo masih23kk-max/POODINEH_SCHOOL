@@ -6,6 +6,7 @@
 $pages = [
     'index.php',
     'login.php',
+    'logout.php',
     'change_password.php',
     'admin/announcements.php',
     'admin/assessments.php',
@@ -134,7 +135,8 @@ $requiredVisualSelectors = [
     '.student-dashboard-page .student-sidebar',
     '.teacher-dashboard-page .teacher-sidebar',
     '.parent-grades-page .grades-section',
-    '.change-password-page .password-card'
+    '.change-password-page .password-card',
+    '.logout-page .logout-card'
 ];
 if (!is_string($visualCss)) {
     $failures[] = 'Liquid Glass stylesheet could not be read';

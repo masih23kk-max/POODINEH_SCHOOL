@@ -56,6 +56,7 @@ $csrfToken = htmlspecialchars($_SESSION['logout_csrf'], ENT_QUOTES, 'UTF-8');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>خروج از پودینه</title>
     <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/liquid-glass.css">
     <style>
         .logout-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
         .logout-card{width:min(100%,440px);padding:32px;border-radius:24px;background:rgba(255,255,255,.92);box-shadow:0 24px 70px rgba(48,35,90,.16);text-align:center}
@@ -68,7 +69,7 @@ $csrfToken = htmlspecialchars($_SESSION['logout_csrf'], ENT_QUOTES, 'UTF-8');
         @media(prefers-color-scheme:dark){.logout-card{background:#1c1a2a}.logout-card h1{color:#f2efff}.logout-card p{color:#c3bdd7}}
     </style>
 </head>
-<body>
+<body class="logout-page">
     <main class="logout-wrap">
         <section class="logout-card" aria-labelledby="logout-title">
             <h1 id="logout-title">از حساب پودینه خارج می‌شوید؟</h1>

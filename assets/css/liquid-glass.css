@@ -917,3 +917,37 @@ body.dark-mode .about-highlight {
     .student-dashboard-page .nav-link,
     .teacher-dashboard-page .teacher-nav-link {transition:none!important}
 }
+
+
+/* Logout confirmation: keep the security action clear inside the shared glass system. */
+.logout-page .logout-card {
+    border: 1px solid rgba(190,178,255,.24);
+    background: linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.48));
+    box-shadow: 0 22px 56px rgba(79,61,143,.16),inset 0 1px 0 rgba(255,255,255,.86);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(20px) saturate(1.2);
+}
+.logout-page .logout-actions button,
+.logout-page .logout-actions a {
+    border: 1px solid rgba(255,255,255,.48);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.2),0 8px 20px rgba(79,61,143,.12);
+    transition: filter .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.logout-page .logout-confirm {
+    background: linear-gradient(135deg,#9a88f0,#7662d7 72%,#6d5ac8);
+}
+.logout-page :is(button,a):focus-visible {
+    outline: 3px solid #8b78ed;
+    outline-offset: 3px;
+}
+body.dark-mode .logout-page .logout-card,
+.logout-page:has(.logout-card) .logout-card {
+    border-color: rgba(190,178,255,.22);
+}
+@media (prefers-reduced-motion:reduce) {
+    .logout-page .logout-actions button,
+    .logout-page .logout-actions a {transition:none!important}
+}
+@supports not (backdrop-filter: blur(1px)) {
+    .logout-page .logout-card {background:rgba(28,26,42,.98)}
+}
