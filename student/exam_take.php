@@ -3,7 +3,7 @@ date_default_timezone_set('Asia/Tehran');$requiredRole='student';require_once __
 function takeEsc($v){return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');}
 function takeFail($s){http_response_code(400);exit(takeEsc($s).' <a href="exams.php">بازگشت</a>');}
 $st=$pdo->prepare('SELECT id,class_id FROM students WHERE user_id=?');$st->execute([$uid]);$stu=$st->fetch(PDO::FETCH_ASSOC);if(!$stu)takeFail('حساب دانش‌آموز پیدا نشد.');
-$id=(int)($_GET['id']??$_POST['assessment_id']??0);$st=$pdo->prepare('SELECT * FROM teacher_assessments WHERE id=? AND class_id=? AND status=?');$st->execute([$id,$stu['class_id'],'published']);$a=$st->fetch(PDO::FETCH_ASSOC);if(!$a)takeFail('این آزمون برای کلاس شما نیست.');
+$id=(int)($_GET['id']??$_POST['assessment_id']??0);$st=$pdo->prepare('SELECT a.* FROM teacher_assessments a INNER JOIN classes active_class ON active_class.id=a.class_id AND active_class.is_active=1 AND active_class.grade IN (7,8,9) WHERE a.id=? AND a.class_id=? AND a.status=?');$st->execute([$id,$stu['class_id'],'published']);$a=$st->fetch(PDO::FETCH_ASSOC);if(!$a)takeFail('این آزمون برای کلاس شما نیست.');
 $attemptId=(int)($_GET['attempt_id']??$_POST['attempt_id']??0);$attempt=null;
 if($_SERVER['REQUEST_METHOD']==='POST'){
  $token=(string)($_POST['csrf_token']??'');if(!hash_equals($_SESSION['assessment_csrf'],$token))takeFail('درخواست نامعتبر');
