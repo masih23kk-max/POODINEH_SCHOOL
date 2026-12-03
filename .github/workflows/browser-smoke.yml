@@ -36,6 +36,9 @@ jobs:
       - name: Validate assessment datetime inputs
         run: php tests/security/assessment_datetime_contract.php
 
+      - name: Validate assessment active class scope
+        run: php tests/security/assessment_class_scope_contract.php
+
       - name: Validate assessment submission concurrency
         run: php tests/security/assessment_submission_contract.php
 
