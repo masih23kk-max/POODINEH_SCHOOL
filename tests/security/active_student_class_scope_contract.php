@@ -22,4 +22,5 @@ foreach ([$messages, $notifications, $announcements, $teacherSubmit, $teacherHom
     activeClassScopeAssert(strpos($source, 'teacher_user.role') !== false || strpos($source, "u.role='teacher'") !== false, 'Teacher assignments must belong to a teacher-role account.');
     activeClassScopeAssert(strpos($source, 'teacher_user.is_active') !== false || strpos($source, "u.is_active=1") !== false, 'Teacher assignments must exclude inactive teacher accounts.');
 }
+activeClassScopeAssert(strpos($teacherHomework, 'assigned_class.is_active = 1') !== false, 'Homework creation must reject inactive classes.');
 echo "Active student and teacher class scope contract passed." . PHP_EOL;
