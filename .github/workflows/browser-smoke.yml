@@ -66,6 +66,9 @@ jobs:
       - name: Validate announcement approval and audience controls
         run: php tests/security/announcement_approval_contract.php
 
+      - name: Validate notification audience and read-only controls
+        run: php tests/security/notification_audience_contract.php
+
       - name: Validate parent-child data isolation
         run: php tests/security/parent_child_access_contract.php
 
