@@ -33,4 +33,13 @@ assessmentDateAssert(is_array($quizWindow) && $quizWindow['opens_at'] instanceof
 assessmentDateAssert(poodinehParseAssessmentWindow('exam', '2026-12-02T12:00', '2026-12-02T10:00') === false, 'Window close must be later than window open.');
 assessmentDateAssert(poodinehParseAssessmentWindow('invalid', '', '') === false, 'Unknown assessment kinds must be rejected.');
 
+
+$teacherDashboard = file_get_contents(__DIR__ . '/../../teacher/dashboard.php');
+assessmentDateAssert(
+    $teacherDashboard !== false
+        && strpos($teacherDashboard, '(a.opens_at IS NULL OR a.opens_at <= ?)') !== false
+        && strpos($teacherDashboard, '(a.closes_at IS NULL OR a.closes_at >= ?)') !== false,
+    'Teacher dashboard active-assessment counts must include quizzes without an availability window.'
+);
+
 echo "Assessment datetime and optional quiz-window validation passed." . PHP_EOL;
