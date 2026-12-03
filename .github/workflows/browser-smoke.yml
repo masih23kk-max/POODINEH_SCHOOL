@@ -57,6 +57,9 @@ jobs:
       - name: Validate role-aware direct message access
         run: php tests/security/message_direct_access_contract.php
 
+      - name: Test direct message role policy against SQLite relationships
+        run: php tests/security/message_direct_access_behavior.php
+
       - name: Validate active student class scopes
         run: php tests/security/active_student_class_scope_contract.php
 
