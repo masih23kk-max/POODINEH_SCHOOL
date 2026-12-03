@@ -23,4 +23,19 @@ foreach ([$messages, $notifications, $announcements, $teacherSubmit, $teacherHom
     activeClassScopeAssert(strpos($source, 'teacher_user.is_active') !== false || strpos($source, "u.is_active=1") !== false, 'Teacher assignments must exclude inactive teacher accounts.');
 }
 activeClassScopeAssert(strpos($teacherHomework, 'assigned_class.is_active = 1') !== false, 'Homework creation must reject inactive classes.');
+
+$studentHomework = file_get_contents(__DIR__ . '/../../student/homework.php');
+$studentSchedule = file_get_contents(__DIR__ . '/../../student/schedule.php');
+$teacherStudent = file_get_contents(__DIR__ . '/../../teacher/student.php');
+$teacherClass = file_get_contents(__DIR__ . '/../../teacher/class.php');
+foreach ([$studentHomework, $studentSchedule, $teacherStudent, $teacherClass] as $source) {
+    activeClassScopeAssert($source !== false, 'Student and teacher class page source must be readable.');
+    activeClassScopeAssert(strpos($source, 'grade IN (7, 8, 9)') !== false, 'Student and teacher class pages must restrict access to supported grades 7, 8, and 9.');
+}
+activeClassScopeAssert(strpos($studentHomework, 'c.is_active = 1') !== false, 'Student homework must be hidden when the assigned class is inactive.');
+activeClassScopeAssert(strpos($studentSchedule, 'is_active = 1') !== false, 'Student schedule must be hidden when the assigned class is inactive.');
+activeClassScopeAssert(strpos($teacherStudent, 'active_class.is_active = 1') !== false, 'Teacher student-profile access must require an active assigned class.');
+activeClassScopeAssert(strpos($teacherStudent, 'c.is_active = 1') !== false, 'Teacher student-profile lookup must independently require an active class.');
+activeClassScopeAssert(strpos($teacherClass, 'c.is_active = 1') !== false, 'Teacher class roster must require an active class.');
+
 echo "Active student and teacher class scope contract passed." . PHP_EOL;
