@@ -941,6 +941,7 @@ function gradesPageUrl($pageNumber, $queryParams)
             }
         }
     </style>
+    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 <body>
