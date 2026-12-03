@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="assets/css/main.css">
     <link rel="stylesheet" href="assets/css/landing.css">
     <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link rel="stylesheet" href="assets/css/liquid-glass.css">
 
     <script src="assets/js/main.js" defer></script>
     <script src="assets/js/landing.js" defer></script>
