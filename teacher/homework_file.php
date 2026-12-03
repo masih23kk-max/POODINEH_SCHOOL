@@ -31,6 +31,10 @@ try {
         INNER JOIN teacher_homework h
             ON h.id = s.homework_id
 
+        INNER JOIN classes active_class
+            ON active_class.id = h.class_id
+           AND active_class.is_active = 1
+
         WHERE s.id = ?
           AND h.teacher_id = ?
 
