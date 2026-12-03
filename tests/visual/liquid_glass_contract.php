@@ -234,6 +234,27 @@ if (!is_string($visualCss)) {
     }
 }
 
+
+/* The logout confirmation must restore the user's saved visual theme safely. */
+$logoutPath = $projectRoot . DIRECTORY_SEPARATOR . 'logout.php';
+$themeScriptPath = $projectRoot . DIRECTORY_SEPARATOR . 'assets'
+    . DIRECTORY_SEPARATOR . 'js' . DIRECTORY_SEPARATOR . 'theme.js';
+$logoutSource = is_file($logoutPath) ? file_get_contents($logoutPath) : false;
+$themeSource = is_file($themeScriptPath) ? file_get_contents($themeScriptPath) : false;
+if (!is_string($logoutSource)
+    || strpos($logoutSource, '<script src="assets/js/theme.js" defer></script>') === false
+) {
+    $failures[] = 'Logout confirmation must load the saved-theme restoration script';
+}
+if (!is_string($themeSource)
+    || strpos($themeSource, 'poodineh-theme') === false
+    || strpos($themeSource, 'localStorage.getItem') === false
+    || strpos($themeSource, 'dark-mode') === false
+    || strpos($themeSource, 'catch (error)') === false
+) {
+    $failures[] = 'Saved-theme restoration must handle dark mode and unavailable storage safely';
+}
+
 if ($failures) {
     fwrite(STDERR, implode(PHP_EOL, $failures) . PHP_EOL);
     exit(1);
