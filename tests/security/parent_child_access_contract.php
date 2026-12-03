@@ -1,0 +1,17 @@
+<?php
+function parentAccessAssert($condition, $message)
+{
+    if (!$condition) {
+        fwrite(STDERR, $message . PHP_EOL);
+        exit(1);
+    }
+}
+$student = file_get_contents(__DIR__ . '/../../parent/student.php');
+$grades = file_get_contents(__DIR__ . '/../../parent/grades.php');
+$dashboard = file_get_contents(__DIR__ . '/../../parent/dashboard.php');
+parentAccessAssert($student !== false && strpos($student, 'WHERE sp.parent_id = ?') !== false && strpos($student, 'AND s.id = ?') !== false, 'Parent student detail must scope the requested child to the signed-in parent.');
+parentAccessAssert(strpos($student, "u.role = 'student'") !== false && strpos($student, 'u.is_active = 1') !== false, 'Parent student detail must require an active student account.');
+parentAccessAssert($grades !== false && strpos($grades, 'WHERE sp.parent_id = ?') !== false && strpos($grades, 'AND sg.student_id = ?') !== false, 'Parent grades must scope records to both parent and selected child.');
+parentAccessAssert(strpos($grades, "u.role = 'student'") !== false && strpos($grades, 'u.is_active = 1') !== false, 'Parent grade selector must exclude inactive and non-student accounts.');
+parentAccessAssert($dashboard !== false && strpos($dashboard, 'WHERE sp.parent_id = :parent_id') !== false && strpos($dashboard, "u.role = 'student'") !== false && strpos($dashboard, 'u.is_active = 1') !== false, 'Parent dashboard must list only the signed-in parent active student children.');
+echo "Parent-child access contract passed." . PHP_EOL;
