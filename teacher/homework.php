@@ -319,6 +319,7 @@ try {
 
         INNER JOIN classes c
             ON c.id = h.class_id
+           AND c.is_active = 1
 
         LEFT JOIN student_homework_submissions s
             ON s.homework_id = h.id
