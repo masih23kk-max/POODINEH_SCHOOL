@@ -30,7 +30,7 @@ foreach ($statements as $statement) {
 $pdo->exec('USE poodineh_school');
 
 $expectedTables = [
-    'users', 'classes', 'students', 'student_grades', 'class_schedules',
+    'users', 'login_attempts', 'classes', 'students', 'student_grades', 'class_schedules',
     'teacher_assignments', 'teacher_subjects', 'teacher_grades', 'password_history',
     'teacher_homework', 'student_homework_submissions', 'parents', 'student_parents',
     'school_announcements', 'teacher_assessments', 'assessment_questions', 'assessment_attempts', 'assessment_attempt_answers', 'school_conversations', 'conversation_members', 'school_messages', 'school_notifications', 'notification_reads'
