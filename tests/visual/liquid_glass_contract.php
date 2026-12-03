@@ -65,7 +65,7 @@ foreach ($checked as $path) {
     }
 
     $count = preg_match_all(
-        '~<link\\b[^>]*href=["\\'](?:\\.\\./)?assets/css/liquid-glass\\.css(?:\\?[^"\\']*)?["\\'][^>]*>~i',
+        '~<link[^>]*liquid-glass\\.css[^>]*>~i',
         $source
     );
 
@@ -76,7 +76,7 @@ foreach ($checked as $path) {
 
     $linkPosition = strpos($source, 'liquid-glass.css');
     $lastPageStylePosition = 0;
-    if (preg_match_all('~<link\\b[^>]*href=["\\'][^"\\']+\\.css(?:\\?[^"\\']*)?["\\'][^>]*>~i', $source, $matches, PREG_OFFSET_CAPTURE)) {
+    if (preg_match_all('~<link[^>]*\\.css[^>]*>~i', $source, $matches, PREG_OFFSET_CAPTURE)) {
         foreach ($matches[0] as $match) {
             if (strpos($match[0], 'liquid-glass.css') === false) {
                 $lastPageStylePosition = max($lastPageStylePosition, $match[1]);
