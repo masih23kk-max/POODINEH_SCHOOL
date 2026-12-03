@@ -36,6 +36,9 @@ jobs:
       - name: Validate assessment datetime inputs
         run: php tests/security/assessment_datetime_contract.php
 
+      - name: Validate assessment submission concurrency
+        run: php tests/security/assessment_submission_contract.php
+
       - name: Validate login rate limit
         run: php tests/security/login_rate_limit_contract.php
 
