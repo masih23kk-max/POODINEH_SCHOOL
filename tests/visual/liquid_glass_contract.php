@@ -118,6 +118,37 @@ foreach ($sharedRoutes as $route => $view) {
     }
 }
 
+
+/* The shared layer must include the main public preview surfaces as well. */
+$visualCssPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR
+    . 'assets' . DIRECTORY_SEPARATOR . 'css' . DIRECTORY_SEPARATOR
+    . 'liquid-glass.css';
+$visualCss = is_file($visualCssPath) ? file_get_contents($visualCssPath) : false;
+$requiredVisualSelectors = [
+    '.hero-login .role-card',
+    '.student-dashboard-preview',
+    '.admin-dashboard-preview',
+    '.feature-card',
+    '.about-section',
+    '.admin-dashboard .admin-sidebar',
+    '.student-dashboard-page .student-sidebar',
+    '.teacher-dashboard-page .teacher-sidebar',
+    '.parent-grades-page .grades-section',
+    '.change-password-page .password-card'
+];
+if (!is_string($visualCss)) {
+    $failures[] = 'Liquid Glass stylesheet could not be read';
+} else {
+    foreach ($requiredVisualSelectors as $selector) {
+        if (strpos($visualCss, $selector) === false) {
+            $failures[] = 'Liquid Glass visual selector is missing: ' . $selector;
+        }
+    }
+    if (strpos($visualCss, 'prefers-reduced-motion') === false) {
+        $failures[] = 'Liquid Glass layer must respect reduced-motion preferences';
+    }
+}
+
 if ($failures) {
     fwrite(STDERR, implode(PHP_EOL, $failures) . PHP_EOL);
     exit(1);
