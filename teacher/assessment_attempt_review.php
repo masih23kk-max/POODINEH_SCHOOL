@@ -7,7 +7,7 @@ $teacherId=(int)$_SESSION['user_id'];
 $assessmentId=(int)($_GET['id']??0);
 $attemptId=(int)($_GET['attempt_id']??0);
 if($assessmentId<=0||$attemptId<=0){http_response_code(400);exit('شناسه آزمون یا تلاش معتبر نیست.');}
-$st=$pdo->prepare('SELECT a.id,a.title,a.subject_name,c.grade,c.class_name FROM teacher_assessments a JOIN classes c ON c.id=a.class_id WHERE a.id=? AND a.teacher_id=? LIMIT 1');
+$st=$pdo->prepare('SELECT a.id,a.title,a.subject_name,c.grade,c.class_name FROM teacher_assessments a JOIN classes c ON c.id=a.class_id AND c.is_active=1 AND c.grade IN (7,8,9) WHERE a.id=? AND a.teacher_id=? LIMIT 1');
 $st->execute([$assessmentId,$teacherId]);$assessment=$st->fetch(PDO::FETCH_ASSOC);
 if(!$assessment){http_response_code(404);exit('آزمون پیدا نشد یا دسترسی ندارید.');}
 $st=$pdo->prepare('SELECT t.id,t.attempt_no,t.started_at,t.submitted_at,t.score,t.status,u.full_name,s.student_number FROM assessment_attempts t JOIN students s ON s.id=t.student_id JOIN users u ON u.id=s.user_id WHERE t.id=? AND t.assessment_id=? AND t.status IN (?,?) LIMIT 1');
