@@ -20,4 +20,17 @@ assessmentDateAssert(poodinehParseAssessmentDateTime('2026-12-02T1:00') === fals
 assessmentDateAssert(poodinehParseAssessmentDateTime('') === false, 'Empty datetime must be rejected.');
 assessmentDateAssert(poodinehParseAssessmentDateTime(['2026-12-02T23:15']) === false, 'Array input must be rejected safely.');
 
-echo "Assessment datetime validation passed." . PHP_EOL;
+
+$unrestrictedQuiz = poodinehParseAssessmentWindow('quiz', '', '');
+assessmentDateAssert(is_array($unrestrictedQuiz), 'Quiz may omit both availability-window endpoints.');
+assessmentDateAssert($unrestrictedQuiz['opens_at'] === null && $unrestrictedQuiz['closes_at'] === null, 'An unrestricted quiz must persist null window endpoints.');
+
+assessmentDateAssert(poodinehParseAssessmentWindow('exam', '', '') === false, 'A formal exam must require both window endpoints.');
+assessmentDateAssert(poodinehParseAssessmentWindow('quiz', '2026-12-02T10:00', '') === false, 'A one-sided quiz window must be rejected.');
+assessmentDateAssert(poodinehParseAssessmentWindow('quiz', '', '2026-12-02T12:00') === false, 'A one-sided quiz closing time must be rejected.');
+$quizWindow = poodinehParseAssessmentWindow('quiz', '2026-12-02T10:00', '2026-12-02T12:00');
+assessmentDateAssert(is_array($quizWindow) && $quizWindow['opens_at'] instanceof DateTime && $quizWindow['closes_at'] instanceof DateTime, 'Quiz may use a valid bounded window.');
+assessmentDateAssert(poodinehParseAssessmentWindow('exam', '2026-12-02T12:00', '2026-12-02T10:00') === false, 'Window close must be later than window open.');
+assessmentDateAssert(poodinehParseAssessmentWindow('invalid', '', '') === false, 'Unknown assessment kinds must be rejected.');
+
+echo "Assessment datetime and optional quiz-window validation passed." . PHP_EOL;
