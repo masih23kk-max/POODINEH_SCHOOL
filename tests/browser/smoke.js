@@ -633,6 +633,33 @@ const assert = require('node:assert/strict');
         const overflow = await loginTestPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(overflow <= 2, `${role} dashboard should not overflow at ${viewport.name} width (overflow: ${overflow}px)`);
         if (viewport.name === 'mobile') {
+          const mobileNavigationSelector = {
+            admin: '.admin-menu',
+            student: '.student-navigation',
+            teacher: '.teacher-navigation',
+            parent: null
+          }[role];
+
+          if (mobileNavigationSelector) {
+            const mobileNavigation = loginTestPage.locator(mobileNavigationSelector);
+            const navigationMetrics = await mobileNavigation.evaluate(element => {
+              const style = getComputedStyle(element);
+              return {
+                display: style.display,
+                direction: style.flexDirection,
+                overflowX: style.overflowX,
+                scrollWidth: element.scrollWidth,
+                clientWidth: element.clientWidth,
+                height: element.getBoundingClientRect().height
+              };
+            });
+            assert.equal(navigationMetrics.display, 'flex', `${role} mobile navigation should use a compact flex row`);
+            assert.equal(navigationMetrics.direction, 'row', `${role} mobile navigation should be horizontal`);
+            assert.match(navigationMetrics.overflowX, /auto|scroll/, `${role} mobile navigation should remain horizontally scrollable`);
+            assert.ok(navigationMetrics.scrollWidth > navigationMetrics.clientWidth, `${role} mobile navigation should expose overflow as a scrollable strip`);
+            assert.ok(navigationMetrics.height <= 72, `${role} mobile navigation should stay compact (height: ${navigationMetrics.height}px)`);
+          }
+
           await loginTestPage.screenshot({ path: `test-results/dashboard-${role}-mobile.png`, fullPage: true });
         }
       }

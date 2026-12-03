@@ -965,3 +965,110 @@ body.dark-mode.logout-page .logout-card {
 }
 body.dark-mode.logout-page .logout-card h1 {color:#f2efff}
 body.dark-mode.logout-page .logout-card p {color:#c3bdd7}
+
+
+/* Compact, horizontally scrollable role navigation on phones.
+   Keep every destination reachable while giving the dashboard content more room. */
+@media (max-width: 760px) {
+    .admin-dashboard .admin-sidebar,
+    .student-dashboard-page .student-sidebar,
+    .teacher-dashboard-page .teacher-sidebar {
+        min-height: 0;
+        padding: 14px 14px 10px;
+    }
+
+    .admin-dashboard .admin-brand,
+    .teacher-dashboard-page .teacher-brand {
+        padding-bottom: 12px;
+    }
+
+    .admin-dashboard .admin-menu-title,
+    .teacher-dashboard-page .teacher-menu-title {
+        display: none;
+    }
+
+    .admin-dashboard .admin-menu,
+    .student-dashboard-page .student-navigation,
+    .teacher-dashboard-page .teacher-navigation {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 8px;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 4px 1px 9px;
+        scrollbar-width: thin;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .admin-dashboard .admin-menu a,
+    .student-dashboard-page .student-navigation .nav-link,
+    .teacher-dashboard-page .teacher-navigation .teacher-nav-link {
+        flex: 0 0 auto;
+        width: max-content;
+        min-height: 42px;
+        padding: 9px 12px;
+        white-space: nowrap;
+        font-size: 12px;
+        transform: none;
+    }
+
+    .admin-dashboard .admin-menu a span:first-child {
+        flex: 0 0 22px;
+        width: 22px;
+    }
+
+    .admin-dashboard .admin-sidebar-bottom,
+    .teacher-dashboard-page .teacher-sidebar-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 8px;
+        padding-top: 10px;
+    }
+
+    .admin-dashboard .admin-user,
+    .teacher-dashboard-page .teacher-user {
+        min-width: 0;
+        margin: 0;
+    }
+
+    .admin-dashboard .admin-user strong,
+    .teacher-dashboard-page .teacher-user strong {
+        max-width: 155px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .admin-dashboard .admin-logout,
+    .teacher-dashboard-page .teacher-logout {
+        flex: 0 0 auto;
+        padding: 9px 12px;
+        white-space: nowrap;
+    }
+
+    .student-dashboard-page .sidebar-bottom {
+        margin-top: 8px;
+        padding-top: 8px;
+    }
+}
+
+@media (max-width: 420px) {
+    .admin-dashboard .admin-sidebar,
+    .student-dashboard-page .student-sidebar,
+    .teacher-dashboard-page .teacher-sidebar {
+        padding-inline: 10px;
+    }
+
+    .admin-dashboard .admin-menu a,
+    .student-dashboard-page .student-navigation .nav-link,
+    .teacher-dashboard-page .teacher-navigation .teacher-nav-link {
+        padding-inline: 10px;
+        font-size: 11px;
+    }
+}
