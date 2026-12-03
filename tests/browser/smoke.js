@@ -1302,6 +1302,30 @@ const assert = require('node:assert/strict');
     await msgStudent.close();
     await msgTeacher.close();
 
+    // Teacher attendance is restricted to assigned classes and persists a complete roster atomically.
+    const attendanceTeacher = await browser.newPage();
+    await attendanceTeacher.goto('http://127.0.0.1:8000/login.php?role=teacher', { waitUntil: 'networkidle' });
+    await attendanceTeacher.locator('input[name="username"]').fill('ci_teacher');
+    await attendanceTeacher.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([
+      attendanceTeacher.waitForNavigation({ waitUntil: 'networkidle' }),
+      attendanceTeacher.locator('button[type="submit"]').click()
+    ]);
+    const attendancePageResponse = await attendanceTeacher.goto('http://127.0.0.1:8000/teacher/attendance.php?class_id=201', { waitUntil: 'networkidle' });
+    assert.equal(attendancePageResponse.status(), 200, 'Assigned teacher should open attendance for their class');
+    assert.ok((await attendanceTeacher.locator('body').innerText()).includes('CI دانش‌آموز آزمایشی'));
+    await attendanceTeacher.locator('select[name="attendance[301]"]').selectOption('absent');
+    await Promise.all([
+      attendanceTeacher.waitForNavigation({ waitUntil: 'networkidle' }),
+      attendanceTeacher.locator('button[type="submit"]').last().click()
+    ]);
+    assert.match(attendanceTeacher.url(), /saved=1/, 'Attendance should save and redirect after POST');
+    assert.equal(await attendanceTeacher.locator('select[name="attendance[301]"]').inputValue(), 'absent', 'Saved attendance status should be loaded on refresh');
+    const unauthorizedAttendanceResponse = await attendanceTeacher.goto('http://127.0.0.1:8000/teacher/attendance.php?class_id=202', { waitUntil: 'networkidle' });
+    assert.equal(unauthorizedAttendanceResponse.status(), 403, 'Teacher must not open attendance for a class not assigned to them');
+    assert.ok(!(await attendanceTeacher.locator('body').innerText()).includes('CI دانش‌آموز آزمایشی'), 'Unauthorized class roster must not be exposed');
+    await attendanceTeacher.close();
+
     // Parent child detail must show the linked child's academic summary and block another child's record.
     const parentChildDetail = await browser.newPage();
     await parentChildDetail.goto('http://127.0.0.1:8000/login.php?role=parent', { waitUntil: 'networkidle' });
