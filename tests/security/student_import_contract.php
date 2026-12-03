@@ -12,7 +12,7 @@ function studentImportAssert($condition, $message)
 
 studentImportAssert($importSource !== false && $schema !== false, 'Student import and schema sources must be readable.');
 studentImportAssert(
-    strpos($importSource, "mb_strlen($fullName, 'UTF-8') > 100") !== false,
+    strpos($importSource, 'mb_strlen($fullName, \'UTF-8\') > 100') !== false,
     'Bulk import must reject names longer than the users.full_name column.'
 );
 studentImportAssert(
