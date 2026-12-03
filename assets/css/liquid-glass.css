@@ -439,3 +439,57 @@ body.dark-mode .login-page .login-label {
     outline-offset: 2px;
     box-shadow: 0 0 0 4px rgba(169,154,255,.12);
 }
+
+
+/* Communication and homework workflows: consistent glass, with readable content. */
+.messages-page .messages-panel,.messages-page .messages-back,.messages-page .messages-flash,
+.messages-page .messages-conversation,.messages-page .messages-thread-head,.messages-page .messages-send-form,
+.messages-page .message-card,.notifications-page .notifications-panel,.notifications-page .notifications-back,
+.notifications-page .notification-card,.announcements-page .announcement-panel,
+.student-homework-page .homework-card,.homework-page .homework-panel {
+    border-color:rgba(190,178,255,.18);
+    box-shadow:0 14px 34px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.055);
+    background-image:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.014));
+    background-blend-mode:screen;
+}
+.messages-page .messages-panel,.notifications-page .notifications-panel,.announcements-page .announcement-panel,
+.student-homework-page .homework-card,.homework-page .homework-panel {
+    -webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);
+}
+.messages-page .messages-conversation.active,.messages-page .message-card.mine {
+    border-color:rgba(169,154,255,.42);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.12);
+}
+.messages-page .messages-panel input,.messages-page .messages-panel select,.messages-page .messages-panel textarea,
+.messages-page .messages-send-form textarea,.notifications-page .notifications-form input,
+.notifications-page .notifications-form select,.notifications-page .notifications-form textarea,
+.announcements-page input,.announcements-page select,.announcements-page textarea,
+.student-homework-page input,.student-homework-page select,.student-homework-page textarea,
+.homework-page input,.homework-page select,.homework-page textarea {
+    border-color:rgba(190,178,255,.24);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 16px rgba(0,0,0,.08);
+}
+.messages-page button,.notifications-page button,.announcements-page button,
+.student-homework-page button,.homework-page button {
+    transition:filter .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+    .messages-page button:hover,.notifications-page button:hover,.announcements-page button:hover,
+    .student-homework-page button:hover,.homework-page button:hover {
+        filter:brightness(1.06);box-shadow:0 9px 22px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.10);
+    }
+}
+@media (max-width:700px) {
+    .messages-page .messages-shell,.notifications-page .notifications-shell {
+        width:min(100% - 22px,1120px);margin:16px auto 32px;
+    }
+    .messages-page .messages-panel,.notifications-page .notifications-panel,.announcements-page .announcement-panel {
+        border-radius:17px;padding:16px;
+    }
+    .messages-page .messages-feed {max-height:58vh;padding:12px}
+    .messages-page .message-card {max-width:96%}
+}
+@media (prefers-reduced-motion:reduce) {
+    .messages-page button,.notifications-page button,.announcements-page button,
+    .student-homework-page button,.homework-page button {transition:none!important}
+}
