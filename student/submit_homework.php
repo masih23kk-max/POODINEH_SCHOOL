@@ -70,11 +70,11 @@ try {
 
     $stmt = $pdo->prepare("
         SELECT
-            id,
-            title,
-            description,
-            subject_name,
-            due_at
+            h.id,
+            h.title,
+            h.description,
+            h.subject_name,
+            h.due_at
         FROM teacher_homework h
         INNER JOIN classes active_class
             ON active_class.id = h.class_id
