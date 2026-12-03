@@ -138,15 +138,19 @@ $now = new DateTime('now', new DateTimeZone('Asia/Tehran'));
       </tr></thead>
       <tbody>
       <?php foreach ($assessments as $item):
-        $opens = new DateTime($item['opens_at'], new DateTimeZone('Asia/Tehran'));
-        $closes = new DateTime($item['closes_at'], new DateTimeZone('Asia/Tehran'));
+        $opens = $item['opens_at'] !== null
+            ? new DateTime($item['opens_at'], new DateTimeZone('Asia/Tehran'))
+            : null;
+        $closes = $item['closes_at'] !== null
+            ? new DateTime($item['closes_at'], new DateTimeZone('Asia/Tehran'))
+            : null;
         if ($item['status'] !== 'published') {
             $state = 'پیش‌نویس';
             $stateClass = 'draft';
-        } elseif ($now < $opens) {
+        } elseif ($opens && $now < $opens) {
             $state = 'در انتظار شروع';
             $stateClass = 'upcoming';
-        } elseif ($now <= $closes) {
+        } elseif (!$closes || $now <= $closes) {
             $state = 'در حال برگزاری';
             $stateClass = 'active';
         } else {
@@ -159,7 +163,7 @@ $now = new DateTime('now', new DateTimeZone('Asia/Tehran'));
         <td>پایه <?php echo adminAssessmentPersianNumber($item['grade']); ?> · <?php echo adminAssessmentEscape($item['class_name']); ?><small><?php echo adminAssessmentEscape($item['subject_name']); ?></small></td>
         <td><?php echo adminAssessmentEscape($item['teacher_name']); ?></td>
         <td><?php echo $item['kind'] === 'exam' ? 'آزمون' : 'کوییز'; ?></td>
-        <td><?php echo adminAssessmentPersianNumber($opens->format('Y/m/d H:i')); ?><small>تا <?php echo adminAssessmentPersianNumber($closes->format('Y/m/d H:i')); ?></small></td>
+        <td><?php if (!$opens && !$closes): ?>بدون محدودیت زمانی<?php else: ?><?php echo $opens ? adminAssessmentPersianNumber($opens->format('Y/m/d H:i')) : 'آزاد'; ?><small>تا <?php echo $closes ? adminAssessmentPersianNumber($closes->format('Y/m/d H:i')) : 'آزاد'; ?></small><?php endif; ?></td>
         <td><?php echo adminAssessmentPersianNumber($item['question_count']); ?></td>
         <td><?php echo adminAssessmentPersianNumber($item['attempt_count']); ?></td>
         <td><span class="state <?php echo adminAssessmentEscape($stateClass); ?>"><?php echo adminAssessmentEscape($state); ?></span></td>
