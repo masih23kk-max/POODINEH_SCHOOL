@@ -40,8 +40,8 @@ try {
             AND c.grade IN (7, 8, 9)
         WHERE a.teacher_id = ?
             AND a.status = 'published'
-            AND opens_at <= ?
-            AND closes_at >= ?
+            AND (a.opens_at IS NULL OR a.opens_at <= ?)
+            AND (a.closes_at IS NULL OR a.closes_at >= ?)
     ");
     $stmt->execute(array($userId, $currentSchoolTime, $currentSchoolTime));
     $activeAssessmentCount = (int) $stmt->fetchColumn();
