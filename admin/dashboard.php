@@ -110,6 +110,8 @@ function dashboardEscape($value)
         rel="stylesheet"
         href="../assets/css/admin-dashboard.css"
     >
+
+    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 <body class="admin-dashboard">
