@@ -550,6 +550,7 @@ $schedules = $scheduleQuery->fetchAll(PDO::FETCH_ASSOC);
         rel="stylesheet"
         href="../assets/css/admin-schedule.css"
     >
+    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 <body>
