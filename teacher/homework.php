@@ -373,7 +373,7 @@ if (isset($_GET['success']) && $_GET['success'] == '1') {
 
     <title>تکالیف معلم | پودینه</title>
 
-    <link rel="stylesheet" href="../assets/css/main.css">\n    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
+    <link rel="stylesheet" href="../assets/css/main.css">\n
     <link rel="stylesheet" href="../assets/css/teacher-dashboard.css">
 
     <link
@@ -604,6 +604,7 @@ if (isset($_GET['success']) && $_GET['success'] == '1') {
             }
         }
     </style>
+    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 <body>
