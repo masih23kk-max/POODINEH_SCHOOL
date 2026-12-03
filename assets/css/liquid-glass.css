@@ -940,9 +940,13 @@ body.dark-mode .about-highlight {
     outline: 3px solid #8b78ed;
     outline-offset: 3px;
 }
-body.dark-mode .logout-page .logout-card,
-.logout-page:has(.logout-card) .logout-card {
-    border-color: rgba(190,178,255,.22);
+@media (prefers-color-scheme:dark) {
+    .logout-page .logout-card {
+        border-color: rgba(190,178,255,.22);
+        background: linear-gradient(145deg,rgba(44,40,67,.96),rgba(25,23,39,.94));
+    }
+    .logout-page .logout-card h1 {color:#f2efff}
+    .logout-page .logout-card p {color:#c3bdd7}
 }
 @media (prefers-reduced-motion:reduce) {
     .logout-page .logout-actions button,
