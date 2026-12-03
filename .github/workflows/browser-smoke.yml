@@ -90,6 +90,9 @@ jobs:
       - name: Validate parent-child data isolation
         run: php tests/security/parent_child_access_contract.php
 
+      - name: Validate attendance access and schema contract
+        run: php tests/security/attendance_contract.php
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
