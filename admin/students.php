@@ -1052,6 +1052,7 @@ $lastStudent = min($offset + $perPage, $totalStudents);
     }
 }
 </style>
+    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
 </head>
 
 <body>
