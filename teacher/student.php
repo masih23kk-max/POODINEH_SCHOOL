@@ -39,10 +39,14 @@ try {
 
     // بررسی دسترسی معلم به کلاس
     $accessStmt = $pdo->prepare(
-        "SELECT id
-         FROM teacher_assignments
-         WHERE teacher_id = ?
-           AND class_id = ?
+        "SELECT ta.id
+         FROM teacher_assignments ta
+         INNER JOIN classes active_class
+             ON active_class.id = ta.class_id
+             AND active_class.is_active = 1
+             AND active_class.grade IN (7, 8, 9)
+         WHERE ta.teacher_id = ?
+           AND ta.class_id = ?
          LIMIT 1"
     );
 
@@ -76,7 +80,9 @@ try {
          WHERE s.id = ?
            AND s.class_id = ?
            AND u.role = 'student'
-         LIMIT 1"
+            AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
+          LIMIT 1"
     );
 
     $studentStmt->execute([
