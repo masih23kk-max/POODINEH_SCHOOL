@@ -12,6 +12,7 @@ if ($role === 'admin') {
 } else {
     $sql = "SELECT a.*, u.full_name AS author_name, c.grade, c.class_name FROM school_announcements a INNER JOIN users u ON u.id = a.author_id LEFT JOIN classes c ON c.id = a.class_id WHERE a.status = 'published' AND a.audience_role IN ('all', :role) AND (a.class_id IS NULL OR (c.is_active = 1 AND a.class_id IN (" . $classSql . "))) ORDER BY a.published_at DESC, a.id DESC LIMIT 100";
     $stmt = $pdo->prepare($sql);
+    $stmt->execute([':role' => $role]);
 }
 $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 function announcementViewEscape($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
