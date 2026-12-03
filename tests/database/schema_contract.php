@@ -61,6 +61,11 @@ foreach ($contract as $table => $columns) {
     }
 }
 
+if (!preg_match('/opens_at\\s+DATETIME\\s+DEFAULT\\s+NULL/i', $schema)
+    || !preg_match('/closes_at\\s+DATETIME\\s+DEFAULT\\s+NULL/i', $schema)) {
+    $errors[] = 'Assessment window columns must allow NULL for unrestricted quizzes.';
+}
+
 if ($errors) {
     fwrite(STDERR, implode("\n", $errors) . "\n");
     exit(1);
