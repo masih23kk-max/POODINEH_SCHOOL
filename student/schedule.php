@@ -97,6 +97,10 @@ try {
                     cs.room,
                     u.full_name AS teacher_name
                  FROM class_schedules cs
+                 INNER JOIN classes active_class
+                    ON active_class.id = cs.class_id
+                    AND active_class.is_active = 1
+                    AND active_class.grade IN (7, 8, 9)
                  LEFT JOIN users u
                     ON u.id = cs.teacher_id
                  WHERE cs.class_id = ?
@@ -118,6 +122,10 @@ try {
                     u.id,
                     u.full_name
                  FROM teacher_assignments ta
+                 INNER JOIN classes active_class
+                    ON active_class.id = ta.class_id
+                    AND active_class.is_active = 1
+                    AND active_class.grade IN (7, 8, 9)
                  INNER JOIN users u
                     ON u.id = ta.teacher_id
                  WHERE ta.class_id = ?
