@@ -43,7 +43,7 @@ try {
             ORDER BY created_at DESC, id DESC
         ");
 
-        $stmt->execute([$studentId]);
+        $stmt->execute([$userId, $studentId]);
         $grades = $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
