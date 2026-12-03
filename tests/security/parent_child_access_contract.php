@@ -18,4 +18,9 @@ parentAccessAssert($dashboard !== false && strpos($dashboard, 'WHERE sp.parent_i
 $studentGrades = file_get_contents(__DIR__ . '/../../student/grades.php');
 parentAccessAssert($studentGrades !== false && strpos($studentGrades, 'c.is_active = 1') !== false && strpos($studentGrades, 'c.grade IN (7, 8, 9)') !== false, 'Student grade records must be restricted to active supported classes.');
 parentAccessAssert(strpos($studentGrades, 's.user_id = ?') !== false && strpos($studentGrades, "u.role = 'student'") !== false && strpos($studentGrades, 'u.is_active = 1') !== false, 'Student grade records must be bound to the active signed-in student.');
+
+$studentDetail = file_get_contents(__DIR__ . '/../../parent/student.php');
+parentAccessAssert($studentDetail !== false && strpos($studentDetail, 'FROM student_grades') !== false && strpos($studentDetail, 'WHERE student_id = ?') !== false, 'Parent child detail must load recent grades only after ownership validation.');
+parentAccessAssert(strpos($studentDetail, 'FROM teacher_homework h') !== false && strpos($studentDetail, 'sub.student_id = ?') !== false, 'Parent child detail homework must bind submissions to the selected child.');
+parentAccessAssert(strpos($studentDetail, 'parent-academic-stats') !== false && strpos($studentDetail, 'recentGrades') !== false && strpos($studentDetail, 'recentHomeworks') !== false, 'Parent child detail must render grades and homework summaries.');
 echo "Parent-child and grade class-scope contract passed." . PHP_EOL;
