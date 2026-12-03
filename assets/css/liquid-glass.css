@@ -1148,3 +1148,28 @@ body.dark-mode.logout-page .logout-card p {color:#c3bdd7}
         padding-inline: 11px;
     }
 }
+
+
+/* The student logout action shares the compact mobile sidebar footer. */
+@media (max-width: 760px) {
+    .student-dashboard-page .sidebar-bottom {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        min-height: 0;
+        margin-top: 6px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(190,178,255,.13);
+    }
+
+    .student-dashboard-page .sidebar-bottom .logout-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 40px;
+        width: max-content;
+        margin: 0;
+        padding: 8px 11px;
+        white-space: nowrap;
+    }
+}
