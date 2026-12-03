@@ -12,9 +12,13 @@ $errorMessage = '';
 try {
     // پیدا کردن دانش‌آموز متعلق به حساب واردشده
     $stmt = $pdo->prepare("
-        SELECT id, student_number
-        FROM students
-        WHERE user_id = ?
+        SELECT s.id, s.student_number
+        FROM students s
+        INNER JOIN classes c
+            ON c.id = s.class_id
+            AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
+        WHERE s.user_id = ?
         LIMIT 1
     ");
 
