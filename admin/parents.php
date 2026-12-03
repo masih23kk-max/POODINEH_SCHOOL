@@ -459,8 +459,10 @@ $studentsStmt = $pdo->query(
      INNER JOIN users u ON u.id = s.user_id
      INNER JOIN classes c ON c.id = s.class_id
      WHERE u.role = 'student'
-       AND u.is_active = 1
-     ORDER BY c.grade, c.class_name, u.full_name"
+        AND u.is_active = 1
+        AND c.is_active = 1
+        AND c.grade IN (7, 8, 9)
+      ORDER BY c.grade, c.class_name, u.full_name"
 );
 
 $students = $studentsStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -535,8 +537,14 @@ $listStmt = $pdo->prepare(
      INNER JOIN users u ON u.id = p.user_id
      LEFT JOIN student_parents sp ON sp.parent_id = p.id
      LEFT JOIN students s ON s.id = sp.student_id
-     LEFT JOIN users su ON su.id = s.user_id
-     LEFT JOIN classes c ON c.id = s.class_id
+     LEFT JOIN users su
+        ON su.id = s.user_id
+       AND su.role = 'student'
+       AND su.is_active = 1
+      LEFT JOIN classes c
+        ON c.id = s.class_id
+       AND c.is_active = 1
+       AND c.grade IN (7, 8, 9)
      $whereSql
      GROUP BY
         p.id,
@@ -579,9 +587,15 @@ if ($editParent) {
             sp.relationship
          FROM student_parents sp
          INNER JOIN students s ON s.id = sp.student_id
-         INNER JOIN users u ON u.id = s.user_id
-         LEFT JOIN classes c ON c.id = s.class_id
-         WHERE sp.parent_id = :parent_id
+         INNER JOIN users u
+             ON u.id = s.user_id
+            AND u.role = 'student'
+            AND u.is_active = 1
+          INNER JOIN classes c
+             ON c.id = s.class_id
+            AND c.is_active = 1
+            AND c.grade IN (7, 8, 9)
+          WHERE sp.parent_id = :parent_id
          ORDER BY u.full_name"
     );
 
