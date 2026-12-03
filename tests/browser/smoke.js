@@ -1342,6 +1342,8 @@ const assert = require('node:assert/strict');
     assert.ok(ownChildDetailText.includes('ارزشیابی آزمایشی'), "Parent child detail should display the child's recent grade");
     assert.ok(ownChildDetailText.includes('تکلیف آزمایشی CI'), "Parent child detail should display the child's homework");
     assert.ok(ownChildDetailText.includes('ارسال شده'), 'Parent child detail should display homework submission status');
+    assert.ok(ownChildDetailText.includes('سوابق حضور و غیاب'), 'Parent child detail should display attendance history');
+    assert.ok(ownChildDetailText.includes('غایب'), 'Parent should see the attendance status recorded for their child');
     const otherChildDetailResponse = await parentChildDetail.goto('http://127.0.0.1:8000/parent/student.php?id=302', { waitUntil: 'networkidle' });
     assert.equal(otherChildDetailResponse.status(), 200, 'Unauthorized child detail should be handled without a server error');
     const otherChildDetailText = await parentChildDetail.locator('body').innerText();
