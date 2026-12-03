@@ -197,6 +197,8 @@ function teacherDashboardEscape($value)
         href="../assets/css/teacher-dashboard.css"
     >
 
+    <link rel="stylesheet" href="../assets/css/liquid-glass.css">
+
     <style>
         .teacher-stat-link { text-decoration: none; color: inherit; transition: transform 160ms ease-out, border-color 160ms ease-out; }
         .teacher-stat-link:focus-visible { outline: 2px solid #a99aff; outline-offset: 3px; }
