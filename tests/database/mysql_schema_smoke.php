@@ -58,7 +58,7 @@ $windowColumns = $pdo->prepare(
 );
 $windowColumns->execute(['poodineh_school']);
 if ((int) $windowColumns->fetchColumn() !== 2) {
-    fwrite(STDERR, "Assessment window columns must allow NULL for unrestricted quizzes.\\n");
+    fwrite(STDERR, "Assessment window columns must allow NULL for unrestricted quizzes.\n");
     exit(1);
 }
 
