@@ -20,3 +20,10 @@
 - Do not claim a feature or test passed unless it was actually run.
 - Prefer small, coherent commits with clear messages. Run the existing browser smoke workflow after relevant changes and fix failures before continuing.
 - Keep production database/configuration separate from CI-only SQLite fixtures.
+
+
+## Liquid Glass / Glisse visual direction
+- Incorporate restrained Apple-style Liquid Glass cues from https://github.com/0kzh/glisse into suitable controls and surfaces: translucent layered glass, subtle edge lighting, backdrop-aware frost/refraction, and tactile but restrained press feedback.
+- Keep Poodineh's approved illustrated pastel-purple identity and dark admin palette. Glisse is a React 18+ component library; this repository's application is currently PHP-rendered with separate CSS/JS and no React runtime. Do not add `npm install glisse` or React solely as a decorative dependency to PHP pages.
+- Until a deliberate React 18+ island is introduced, implement compatible visual treatments in the existing separated CSS/JS layer, preserving native HTML forms, PHP routes, accessibility, RTL, responsive behavior, reduced-motion support, and all existing security flows. If a React island is later approved, use Glisse components there and follow its official skill/docs rather than approximating its controls.
+- Use Liquid Glass selectively where it improves hierarchy (e.g. role selector, floating navigation, compact action controls, selected cards); avoid applying heavy blur to dense tables, long forms, or data-heavy admin screens where readability and performance take priority.
