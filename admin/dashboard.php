@@ -176,6 +176,11 @@ function dashboardEscape($value)
                 <span>برنامه هفتگی</span>
             </a>
 
+            <a href="attendance.php">
+                <span>📋</span>
+                <span>گزارش حضور و غیاب</span>
+            </a>
+
             <a href="announcements.php">
                 <span>📢</span>
                 <span>اطلاعیه‌های مدرسه</span>
@@ -444,6 +449,11 @@ function dashboardEscape($value)
                     <a href="assessments.php">
                         <span>📋</span>
                         نظارت بر آزمون‌ها
+                    </a>
+
+                    <a href="attendance.php">
+                        <span>📋</span>
+                        گزارش حضور و غیاب
                     </a>
 
                 </div>
