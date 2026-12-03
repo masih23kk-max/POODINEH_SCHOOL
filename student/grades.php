@@ -31,16 +31,27 @@ try {
         // دریافت نمرات خود دانش‌آموز
         $stmt = $pdo->prepare("
             SELECT
-                subject_name,
-                assessment_title,
-                grade,
-                max_grade,
-                term,
-                description,
-                created_at
-            FROM student_grades
-            WHERE student_id = ?
-            ORDER BY created_at DESC, id DESC
+                sg.subject_name,
+                sg.assessment_title,
+                sg.grade,
+                sg.max_grade,
+                sg.term,
+                sg.description,
+                sg.created_at
+            FROM student_grades sg
+            INNER JOIN students s
+                ON s.id = sg.student_id
+                AND s.user_id = ?
+            INNER JOIN users u
+                ON u.id = s.user_id
+                AND u.role = 'student'
+                AND u.is_active = 1
+            INNER JOIN classes c
+                ON c.id = s.class_id
+                AND c.is_active = 1
+                AND c.grade IN (7, 8, 9)
+            WHERE sg.student_id = ?
+            ORDER BY sg.created_at DESC, sg.id DESC
         ");
 
         $stmt->execute([$userId, $studentId]);
