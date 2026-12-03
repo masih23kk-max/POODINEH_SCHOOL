@@ -387,3 +387,55 @@ body.dark-mode .login-page .login-label {
         transition: none !important;
     }
 }
+
+
+/* Data-heavy inner pages get a quieter glass surface, not a blurred table. */
+.assessments .panel,
+.student-grades-page .grades-section,
+.parent-grades-page .grades-section,
+.student-grades-page .grades-table-wrapper,
+.parent-grades-page .grades-table-wrapper,
+.teacher-class-page .class-header,
+.teacher-class-page .students-panel,
+.classes-page .classes-panel {
+    background-image: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+    background-blend-mode: screen;
+    border-color: rgba(190,178,255,.16);
+    box-shadow: 0 14px 34px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.05);
+}
+
+.assessments .panel,
+.student-grades-page .grades-table-wrapper,
+.parent-grades-page .grades-table-wrapper,
+.teacher-class-page .students-table-wrapper {
+    -webkit-backdrop-filter: blur(10px) saturate(1.08);
+    backdrop-filter: blur(10px) saturate(1.08);
+}
+
+/* Tables stay opaque enough for clear row scanning and long Persian text. */
+.student-grades-page .grades-table,
+.parent-grades-page .grades-table,
+.teacher-class-page .students-table {
+    background: rgba(17,16,27,.88);
+}
+
+.assessments input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.assessments select,
+.assessments textarea,
+.student-grades-page select,
+.parent-grades-page select,
+.teacher-class-page .students-search input {
+    border-color: rgba(190,178,255,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 5px 16px rgba(0,0,0,.08);
+}
+
+.assessments input:focus-visible,
+.assessments select:focus-visible,
+.assessments textarea:focus-visible,
+.student-grades-page select:focus-visible,
+.parent-grades-page select:focus-visible,
+.teacher-class-page .students-search input:focus-visible {
+    outline: 2px solid rgba(169,154,255,.82);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(169,154,255,.12);
+}
