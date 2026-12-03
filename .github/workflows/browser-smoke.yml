@@ -99,7 +99,8 @@ jobs:
       - name: Install Playwright
         timeout-minutes: 8
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright postcss
+          node tests/visual/liquid_glass_css_contract.js
           npx playwright install chromium
 
       - name: Create isolated test database config and session helper
