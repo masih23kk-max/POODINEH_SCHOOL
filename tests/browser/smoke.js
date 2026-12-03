@@ -1049,6 +1049,8 @@ const assert = require('node:assert/strict');
     await examTeacherPage.locator('input[name="password"]').fill('TestPass123!');
     await Promise.all([examTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), examTeacherPage.locator('button[type="submit"]').click()]);
     await examTeacherPage.goto('http://127.0.0.1:8000/teacher/exams.php', { waitUntil: 'networkidle' });
+     assert.equal(await examTeacherPage.locator('input[name="opens_at"]').evaluate(input => input.required), true, 'Formal exams must require a start date');
+     assert.equal(await examTeacherPage.locator('input[name="closes_at"]').evaluate(input => input.required), true, 'Formal exams must require a closing date');
     await examTeacherPage.locator('input[name="title"]').fill('CI timed assessment');
     await examTeacherPage.locator('textarea[name="questions[0][text]"]').fill('پایتخت ایران کدام شهر است؟');
     await examTeacherPage.locator('input[name="questions[0][a]"]').fill('تهران');
@@ -1072,6 +1074,8 @@ const assert = require('node:assert/strict');
     // A repeatable quiz allows exactly the configured number of attempts.
     await examTeacherPage.locator('input[name="title"]').fill('CI repeatable quiz');
     await examTeacherPage.locator('select[name="kind"]').selectOption('quiz');
+     assert.equal(await examTeacherPage.locator('input[name="opens_at"]').evaluate(input => input.required), false, 'Quiz start date must be optional');
+     assert.equal(await examTeacherPage.locator('input[name="closes_at"]').evaluate(input => input.required), false, 'Quiz closing date must be optional');
     await examTeacherPage.locator('input[name="attempt_limit"]').fill('2');
     await examTeacherPage.locator('textarea[name="questions[0][text]"]').fill('آب در چند درجه سانتی‌گراد می‌جوشد؟');
     await examTeacherPage.locator('input[name="questions[0][a]"]').fill('۱۰۰');
@@ -1079,8 +1083,7 @@ const assert = require('node:assert/strict');
     await examTeacherPage.locator('input[name="questions[0][c]"]').fill('۵۰');
     await examTeacherPage.locator('input[name="questions[0][d]"]').fill('۲۰');
     await examTeacherPage.locator('select[name="questions[0][correct]"]').selectOption('a');
-    await examTeacherPage.locator('input[name="opens_at"]').fill('2020-01-01T00:00');
-    await examTeacherPage.locator('input[name="closes_at"]').fill('2099-12-31T23:59');
+    
     await Promise.all([examTeacherPage.waitForNavigation({ waitUntil: 'networkidle' }), examTeacherPage.locator('form button[type="submit"], form button:not([type])').first().click()]);
     assert.ok((await examTeacherPage.locator('body').innerText()).includes('آزمون با موفقیت منتشر شد.'));
     await examTeacherPage.close();
@@ -1101,6 +1104,7 @@ const assert = require('node:assert/strict');
     await Promise.all([assessmentSearchPage.waitForNavigation({ waitUntil: 'networkidle' }), assessmentSearchPage.locator('form.assessment-filter button[type="submit"]').click()]);
     const quizFilteredBody = await assessmentSearchPage.locator('body').innerText();
     assert.ok(quizFilteredBody.includes('CI repeatable quiz'), 'Admin kind filter should include published quizzes');
+     assert.ok(quizFilteredBody.includes('بدون محدودیت زمانی'), 'Admin should label a quiz with no availability window');
     assert.ok(!quizFilteredBody.includes('CI timed assessment'), 'Admin kind filter should exclude exams when quiz is selected');
     await assessmentSearchPage.close();
 
@@ -1142,6 +1146,7 @@ const assert = require('node:assert/strict');
 
     await examStudentPage.goto('http://127.0.0.1:8000/student/exams.php', { waitUntil: 'networkidle' });
     const quizCard = examStudentPage.locator('.card').filter({ hasText: 'CI repeatable quiz' });
+     assert.ok((await quizCard.innerText()).includes('بدون محدودیت زمانی'), 'Student should see that the quiz has no availability window');
     await quizCard.locator('a.action').click();
     await examStudentPage.locator('button[name="action"][value="start"]').click();
     await examStudentPage.locator('.choice input[value="a"]').check();
