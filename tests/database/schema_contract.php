@@ -66,6 +66,17 @@ if (!preg_match('/opens_at\\s+DATETIME\\s+DEFAULT\\s+NULL/i', $schema)
     $errors[] = 'Assessment window columns must allow NULL for unrestricted quizzes.';
 }
 
+
+$migrationPath = __DIR__ . '/../../database/migrations/2026_12_03_optional_quiz_window.sql';
+$migration = is_file($migrationPath) ? file_get_contents($migrationPath) : false;
+if (
+    $migration === false ||
+    strpos($migration, 'MODIFY COLUMN opens_at DATETIME NULL DEFAULT NULL') === false ||
+    strpos($migration, 'MODIFY COLUMN closes_at DATETIME NULL DEFAULT NULL') === false
+) {
+    $errors[] = 'Existing-database migration must make both assessment window columns nullable.';
+}
+
 if ($errors) {
     fwrite(STDERR, implode("\n", $errors) . "\n");
     exit(1);
