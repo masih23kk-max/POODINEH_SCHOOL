@@ -979,6 +979,15 @@ const assert = require('node:assert/strict');
         assert.equal(malformedHomeworkResponse.status(), 200, 'Array-shaped homework answer should be handled without a server error');
         assert.ok((await malformedHomeworkResponse.text()).includes('لطفاً پاسخ متنی یا تصویر تکلیف را وارد کنید'), 'Malformed answer should safely fall back to empty text and show validation');
         await loginTestPage.locator('#answer_text').fill(answerText);
+        // Exercise the real image upload path with a tiny valid PNG fixture.
+        await loginTestPage.locator('#homework_image').setInputFiles({
+          name: 'ci-homework.png',
+          mimeType: 'image/png',
+          buffer: Buffer.from(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
+            'base64'
+          )
+        });
         await Promise.all([
           loginTestPage.waitForNavigation({ waitUntil: 'networkidle' }),
           loginTestPage.locator('button.submit-button').click()
