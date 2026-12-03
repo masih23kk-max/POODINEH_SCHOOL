@@ -104,6 +104,61 @@ foreach ($checked as $path) {
     }
 }
 
+
+/*
+ * Discover full HTML documents automatically so newly added pages cannot
+ * silently miss the shared visual layer.
+ */
+$projectRoot = dirname(__DIR__, 2);
+$documentIterator = new RecursiveIteratorIterator(
+    new RecursiveDirectoryIterator($projectRoot, FilesystemIterator::SKIP_DOTS)
+);
+$discoveredDocuments = 0;
+
+foreach ($documentIterator as $fileInfo) {
+    if (!$fileInfo->isFile() || strtolower($fileInfo->getExtension()) !== 'php') {
+        continue;
+    }
+
+    $relativePath = substr($fileInfo->getPathname(), strlen($projectRoot) + 1);
+    $relativePath = str_replace(DIRECTORY_SEPARATOR, '/', $relativePath);
+    if (strpos($relativePath, 'tests/') === 0
+        || strpos($relativePath, 'tools/') === 0
+        || strpos($relativePath, 'config/') === 0
+    ) {
+        continue;
+    }
+
+    $documentSource = file_get_contents($fileInfo->getPathname());
+    if (!is_string($documentSource) || !preg_match('~<html(?:\\s|>)~i', $documentSource)) {
+        continue;
+    }
+
+    $discoveredDocuments++;
+    $documentLinkCount = preg_match_all(
+        '~<link[^>]*liquid-glass\\.css[^>]*>~i',
+        $documentSource
+    );
+    if ($documentLinkCount !== 1) {
+        $failures[] = $relativePath
+            . ': discovered HTML document must load Liquid Glass exactly once; found '
+            . (int) $documentLinkCount;
+        continue;
+    }
+
+    $documentLinkPosition = strpos($documentSource, 'liquid-glass.css');
+    $documentHeadEnd = stripos($documentSource, '</head>');
+    if ($documentLinkPosition === false || $documentHeadEnd === false
+        || $documentLinkPosition > $documentHeadEnd
+    ) {
+        $failures[] = $relativePath . ': Liquid Glass link must be inside the document head';
+    }
+}
+
+if ($discoveredDocuments === 0) {
+    $failures[] = 'No rendered HTML documents were discovered for the Liquid Glass contract';
+}
+
 foreach ($sharedRoutes as $route => $view) {
     $routePath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR
         . str_replace('/', DIRECTORY_SEPARATOR, $route);
@@ -167,4 +222,5 @@ if ($failures) {
 
 echo 'Liquid Glass stylesheet contract passed for '
     . count($pages) . ' rendered pages and '
-    . count($sharedViews) . ' shared views.' . PHP_EOL;
+    . count($sharedViews) . ' shared views and '
+    . $discoveredDocuments . ' auto-discovered HTML documents.' . PHP_EOL;

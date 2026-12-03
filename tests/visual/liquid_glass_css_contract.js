@@ -49,6 +49,11 @@ for (const feature of requiredFeatures) {
     }
 }
 
+const forcedColorsBlock = css.split('@media (forced-colors: active)')[1] || '';
+if (!forcedColorsBlock.includes('.logout-page')) {
+    throw new Error('Logout confirmation is missing forced-colors keyboard focus styling.');
+}
+
 console.log(
     'Liquid Glass CSS parsed successfully (' +
     root.nodes.length +

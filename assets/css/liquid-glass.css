@@ -863,7 +863,8 @@ body.dark-mode .about-highlight {
         .student-homework-page,
         .submission-page,
         .review-page,
-        .change-password-page
+        .change-password-page,
+        .logout-page
     ) :is(a, button, input, select, textarea, [tabindex]):focus {
         outline: 2px solid Highlight;
         outline-offset: 3px;
