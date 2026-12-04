@@ -132,13 +132,12 @@ $recentHomeworks = $homeworkStmt->fetchAll(PDO::FETCH_ASSOC);
 $attendanceStmt = $pdo->prepare(
     "SELECT attendance_date, status
      FROM attendance_records
-     WHERE student_id = ? AND class_id = ?
+     WHERE student_id = ?
      ORDER BY attendance_date DESC, id DESC
      LIMIT 10"
 );
 $attendanceStmt->execute([
-    (int) $student['id'],
-    (int) $student['class_id']
+    (int) $student['id']
 ]);
 $recentAttendance = $attendanceStmt->fetchAll(PDO::FETCH_ASSOC);
 
