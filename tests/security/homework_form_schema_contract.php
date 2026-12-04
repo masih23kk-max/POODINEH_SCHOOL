@@ -23,8 +23,8 @@ homeworkSchemaAssert(
     'The homework form must continue to support an omitted deadline and validate supplied dates.'
 );
 homeworkSchemaAssert(
-    preg_match('/title\\s+VARCHAR\\(200\\)\\s+NOT NULL/i', $schema) === 1 &&
-    preg_match('/due_at\\s+DATETIME\\s+DEFAULT\\s+NULL/i', $schema) === 1,
+    strpos($schema, 'title VARCHAR(200) NOT NULL') !== false &&
+    strpos($schema, 'due_at DATETIME DEFAULT NULL') !== false,
     'Fresh schema must allow NULL homework deadlines and support the form title limit.'
 );
 homeworkSchemaAssert(
