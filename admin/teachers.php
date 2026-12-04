@@ -724,6 +724,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $pdo->beginTransaction();
 
+                /*
+                 * حذف کاربر می‌تواند به‌واسطهٔ کلیدهای خارجی، تکالیف، اطلاعیه‌ها،
+                 * آزمون‌ها، پیام‌ها و سوابق مدرسه را به‌صورت آبشاری پاک کند.
+                 * تا وقتی هرکدام از این سوابق وجود دارد، حذف دائمی ممنوع است.
+                 */
+                $protectedTeacherHistory = array(
+                    'teacher_homework' => 'teacher_id',
+                    'announcements' => 'author_id',
+                    'assessments' => 'teacher_id',
+                    'conversations' => 'created_by',
+                    'school_messages' => 'sender_id',
+                    'school_notifications' => 'author_id',
+                    'class_schedules' => 'teacher_id',
+                    'attendance_records' => 'teacher_id',
+                    'student_discipline_records' => 'teacher_id'
+                );
+
+                foreach ($protectedTeacherHistory as $historyTable => $historyColumn) {
+                    $historyCheck = $pdo->prepare(
+                        'SELECT COUNT(*) FROM ' . $historyTable . ' WHERE ' . $historyColumn . ' = ?'
+                    );
+                    $historyCheck->execute(array($teacherId));
+
+                    if ((int) $historyCheck->fetchColumn() > 0) {
+                        throw new Exception('Teacher has linked school history; permanent deletion was blocked.');
+                    }
+                }
+
                 $tables = array(
                     'teacher_subjects' => 'teacher_id',
                     'teacher_grades' => 'teacher_id',
