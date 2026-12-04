@@ -219,7 +219,7 @@ $classes = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="classes-layout">
         <section class="classes-panel">
             <h2>ساخت کلاس جدید</h2>
-            <form method="POST" action="">
+            <form id="class-create-form" method="POST" action="">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['classes_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="class_action" value="create">
                 <label for="grade">پایه تحصیلی</label>
