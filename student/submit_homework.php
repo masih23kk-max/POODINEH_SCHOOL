@@ -428,10 +428,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     @unlink($newUploadedFile);
                 }
 
-                $message = $error->getMessage();
-
-                if ($message === '') {
+                if ($error instanceof PDOException) {
+                    // Never expose SQL, table names, or driver details to students.
                     $message = 'ثبت پاسخ ناموفق بود. لطفاً دوباره تلاش کنید.';
+                } else {
+                    $message = $error->getMessage();
+
+                    if ($message === '') {
+                        $message = 'ثبت پاسخ ناموفق بود. لطفاً دوباره تلاش کنید.';
+                    }
                 }
             }
         }
