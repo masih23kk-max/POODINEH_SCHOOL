@@ -19,7 +19,7 @@ attendanceContractAssert(strpos($page, 'beginTransaction') !== false && strpos($
 attendanceContractAssert(strpos($page, "getAttribute(PDO::ATTR_DRIVER_NAME)") !== false && strpos($page, "ON CONFLICT(student_id, attendance_date)") !== false, 'Attendance upsert must support the SQLite browser-test driver as well as MySQL.');
 $adminPage = file_get_contents(__DIR__ . '/../../admin/attendance.php');
 $adminDashboard = file_get_contents(__DIR__ . '/../../admin/dashboard.php');
-attendanceContractAssert($adminPage !== false && strpos($adminPage, "$requiredRole = 'admin'") !== false && strpos($adminPage, "includes/auth.php") !== false, 'Attendance report must require administrator authentication.');
+attendanceContractAssert($adminPage !== false && strpos($adminPage, '$requiredRole = \'admin\'') !== false && strpos($adminPage, "includes/auth.php") !== false, 'Attendance report must require administrator authentication.');
 attendanceContractAssert(strpos($adminPage, 'COUNT(*)') !== false && strpos($adminPage, 'teacher_name') !== false && strpos($adminPage, 'htmlspecialchars') !== false, 'Administrator attendance report must summarize records, identify teachers and escape output.');
 attendanceContractAssert(strpos($adminDashboard, 'attendance.php') !== false, 'Administrator dashboard must link to attendance reporting.');
 attendanceContractAssert(strpos($schema, 'CREATE TABLE IF NOT EXISTS attendance_records') !== false && strpos($migration, 'CREATE TABLE IF NOT EXISTS attendance_records') !== false, 'Attendance table must exist in the fresh schema and upgrade migration.');
