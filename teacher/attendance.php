@@ -99,16 +99,27 @@ try {
             } else {
                 $pdo->beginTransaction();
                 try {
-                    $saveStmt = $pdo->prepare(
-                        "INSERT INTO attendance_records
+                    $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+                    if ($driver === 'sqlite') {
+                        $saveSql = "INSERT INTO attendance_records
                             (student_id, class_id, teacher_id, attendance_date, status)
-                         VALUES (?, ?, ?, ?, ?)
-                         ON DUPLICATE KEY UPDATE
-                            class_id = VALUES(class_id),
-                            teacher_id = VALUES(teacher_id),
-                            status = VALUES(status),
-                            updated_at = CURRENT_TIMESTAMP"
-                    );
+                            VALUES (?, ?, ?, ?, ?)
+                            ON CONFLICT(student_id, attendance_date) DO UPDATE SET
+                                class_id = excluded.class_id,
+                                teacher_id = excluded.teacher_id,
+                                status = excluded.status,
+                                updated_at = CURRENT_TIMESTAMP";
+                    } else {
+                        $saveSql = "INSERT INTO attendance_records
+                            (student_id, class_id, teacher_id, attendance_date, status)
+                            VALUES (?, ?, ?, ?, ?)
+                            ON DUPLICATE KEY UPDATE
+                                class_id = VALUES(class_id),
+                                teacher_id = VALUES(teacher_id),
+                                status = VALUES(status),
+                                updated_at = CURRENT_TIMESTAMP";
+                    }
+                    $saveStmt = $pdo->prepare($saveSql);
                     foreach ($rosterIds as $rosterId) {
                         $saveStmt->execute(array(
                             $rosterId,
