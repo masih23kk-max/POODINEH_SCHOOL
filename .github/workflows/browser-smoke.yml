@@ -233,6 +233,19 @@ jobs:
                   updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
                   UNIQUE (student_id, attendance_date)
               )",
+              "CREATE TABLE student_discipline_records (
+                  id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  student_id INTEGER NOT NULL,
+                  class_id INTEGER NOT NULL,
+                  teacher_id INTEGER NOT NULL,
+                  title TEXT NOT NULL,
+                  description TEXT DEFAULT NULL,
+                  severity TEXT NOT NULL DEFAULT 'notice',
+                  status TEXT NOT NULL DEFAULT 'pending',
+                  parent_visible INTEGER NOT NULL DEFAULT 1,
+                  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+              )",
               "CREATE TABLE parents (
                   id INTEGER PRIMARY KEY,
                   user_id INTEGER NOT NULL,

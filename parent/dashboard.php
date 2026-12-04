@@ -231,6 +231,14 @@ function parentDashboardPersianNumber($number)
     <span>←</span>
 </a>
 
+<a
+    href="discipline.php?student_id=<?php echo (int) $child['id']; ?>"
+    class="student-detail-link"
+>
+    مشاهده سوابق انضباطی
+    <span>←</span>
+</a>
+
                             </article>
 
                         <?php endforeach; ?>
