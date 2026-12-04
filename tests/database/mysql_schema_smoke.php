@@ -168,7 +168,10 @@ $disciplineInsert->execute([$studentId, $classId, $teacherId, 'CI discipline rec
 
 $expectedRestrictConstraints = [
     'fk_attendance_student', 'fk_attendance_class', 'fk_attendance_teacher',
-    'fk_discipline_student', 'fk_discipline_class', 'fk_discipline_teacher'
+    'fk_discipline_student', 'fk_discipline_class', 'fk_discipline_teacher',
+    'fk_student_grades_student', 'fk_homework_submissions_student',
+    'fk_assessment_attempt_student', 'fk_conversation_creator',
+    'fk_school_message_sender'
 ];
 $restrictCheck = $pdo->prepare(
     'SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS
@@ -177,7 +180,7 @@ $restrictCheck = $pdo->prepare(
 );
 $restrictCheck->execute(array_merge(['poodineh_school', 'RESTRICT'], $expectedRestrictConstraints));
 if (count($restrictCheck->fetchAll(PDO::FETCH_COLUMN)) !== count($expectedRestrictConstraints)) {
-    fwrite(STDERR, "Attendance and discipline foreign keys must all use ON DELETE RESTRICT.\n");
+    fwrite(STDERR, "Attendance, discipline, academic and communication history foreign keys must use ON DELETE RESTRICT.\n");
     exit(1);
 }
 
