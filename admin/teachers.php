@@ -731,9 +731,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  */
                 $protectedTeacherHistory = array(
                     'teacher_homework' => 'teacher_id',
-                    'announcements' => 'author_id',
-                    'assessments' => 'teacher_id',
-                    'conversations' => 'created_by',
+                    'school_announcements' => 'author_id',
+                    'teacher_assessments' => 'teacher_id',
+                    'school_conversations' => 'created_by',
                     'school_messages' => 'sender_id',
                     'school_notifications' => 'author_id',
                     'class_schedules' => 'teacher_id',
