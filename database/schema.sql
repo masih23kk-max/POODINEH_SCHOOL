@@ -120,9 +120,9 @@ CREATE TABLE IF NOT EXISTS teacher_assignments (
   UNIQUE KEY uq_teacher_assignment (teacher_id, class_id, subject_name),
   KEY idx_teacher_assignments_class (class_id),
   CONSTRAINT fk_teacher_assignments_teacher FOREIGN KEY (teacher_id)
-    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    REFERENCES users (id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_teacher_assignments_class FOREIGN KEY (class_id)
-    REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE
+    REFERENCES classes (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS teacher_subjects (
