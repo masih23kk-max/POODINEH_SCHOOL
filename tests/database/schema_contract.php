@@ -29,6 +29,8 @@ $contract = [
     'parents' => ['user_id', 'phone'],
     'student_parents' => ['parent_id', 'student_id', 'relationship'],
     'school_announcements' => ['author_id', 'title', 'body', 'audience_role', 'class_id', 'status', 'published_at'],
+    'attendance_records' => ['student_id', 'class_id', 'teacher_id', 'attendance_date', 'status', 'note', 'created_at', 'updated_at'],
+    'student_discipline_records' => ['student_id', 'class_id', 'teacher_id', 'title', 'description', 'severity', 'status', 'parent_visible', 'created_at', 'updated_at'],
     'teacher_assessments' => ['teacher_id', 'class_id', 'subject_name', 'title', 'kind', 'opens_at', 'closes_at', 'duration_minutes', 'attempt_limit', 'status'],
     'assessment_questions' => ['assessment_id', 'question_text', 'option_a', 'option_b', 'option_c', 'option_d', 'correct_option', 'points', 'sort_order'],
     'assessment_attempts' => ['assessment_id', 'student_id', 'attempt_no', 'started_at', 'submitted_at', 'score', 'status'],
@@ -66,6 +68,20 @@ if (!preg_match('/opens_at\\s+DATETIME\\s+DEFAULT\\s+NULL/i', $schema)
     $errors[] = 'Assessment window columns must allow NULL for unrestricted quizzes.';
 }
 
+
+$retentionConstraints = [
+    'fk_attendance_student' => '/CONSTRAINT\\s+fk_attendance_student\\s+FOREIGN KEY\\s*\\(student_id\\)\\s+REFERENCES\\s+students\\s*\\(id\\)\\s+ON DELETE RESTRICT/i',
+    'fk_attendance_class' => '/CONSTRAINT\\s+fk_attendance_class\\s+FOREIGN KEY\\s*\\(class_id\\)\\s+REFERENCES\\s+classes\\s*\\(id\\)\\s+ON DELETE RESTRICT/i',
+    'fk_attendance_teacher' => '/CONSTRAINT\\s+fk_attendance_teacher\\s+FOREIGN KEY\\s*\\(teacher_id\\)\\s+REFERENCES\\s+users\\s*\\(id\\)\\s+ON DELETE RESTRICT/i',
+    'fk_discipline_student' => '/CONSTRAINT\\s+fk_discipline_student\\s+FOREIGN KEY\\s*\\(student_id\\)\\s+REFERENCES\\s+students\\s*\\(id\\)\\s+ON DELETE RESTRICT/i',
+    'fk_discipline_class' => '/CONSTRAINT\\s+fk_discipline_class\\s+FOREIGN KEY\\s*\\(class_id\\)\\s+REFERENCES\\s+classes\\s*\\(id\\)\\s+ON DELETE RESTRICT/i',
+    'fk_discipline_teacher' => '/CONSTRAINT\\s+fk_discipline_teacher\\s+FOREIGN KEY\\s*\\(teacher_id\\)\\s+REFERENCES\\s+users\\s*\\(id\\)\\s+ON DELETE RESTRICT/i'
+];
+foreach ($retentionConstraints as $constraint => $pattern) {
+    if (!preg_match($pattern, $schema)) {
+        $errors[] = 'Missing restrictive history-retention foreign key: ' . $constraint;
+    }
+}
 
 $migrationPath = __DIR__ . '/../../database/migrations/2026_12_03_optional_quiz_window.sql';
 $migration = is_file($migrationPath) ? file_get_contents($migrationPath) : false;
