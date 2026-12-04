@@ -478,6 +478,9 @@ jobs:
 
       - name: Validate class-linked history retention on PHP 7.4
         run: php tests/security/attendance_contract.php
+
+      - name: Validate safe administrator class management on PHP 7.4
+        run: php tests/security/class_management_contract.php
   mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
