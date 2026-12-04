@@ -29,6 +29,9 @@ jobs:
       - name: Validate role-page authentication guards
         run: php tests/security/role_page_guard_contract.php
 
+      - name: Validate homework submission error handling
+        run: php tests/security/homework_submission_error_contract.php
+
       - name: Lint every PHP source file
         run: |
           find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
