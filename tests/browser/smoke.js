@@ -1474,7 +1474,59 @@ const assert = require('node:assert/strict');
     await announcementParent.close();
     await announcementStudent.close();
 
-// Check PHP server output for fatal runtime failures during the browser suite.
+// Discipline reports are limited to assigned teacher classes and parent-visible child records.
+    const disciplineTeacher = await browser.newPage();
+    await disciplineTeacher.goto('http://127.0.0.1:8000/login.php?role=teacher', { waitUntil: 'networkidle' });
+    await disciplineTeacher.locator('input[name="username"]').fill('ci_teacher');
+    await disciplineTeacher.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([disciplineTeacher.waitForNavigation({ waitUntil: 'networkidle' }), disciplineTeacher.locator('button[type="submit"]').click()]);
+    const disciplineTeacherResponse = await disciplineTeacher.goto('http://127.0.0.1:8000/teacher/discipline.php?class_id=201', { waitUntil: 'networkidle' });
+    assert.equal(disciplineTeacherResponse.status(), 200, 'Assigned teacher should open discipline reporting');
+    await disciplineTeacher.locator('select[name="student_id"]').selectOption('301');
+    await disciplineTeacher.locator('input[name="title"]').fill('CI discipline report');
+    await disciplineTeacher.locator('textarea[name="description"]').fill('CI discipline description');
+    await disciplineTeacher.locator('select[name="severity"]').selectOption('warning');
+    await Promise.all([disciplineTeacher.waitForNavigation({ waitUntil: 'networkidle' }), disciplineTeacher.locator('button[type="submit"]').last().click()]);
+    assert.match(disciplineTeacher.url(), /saved=1/, 'Teacher discipline report should be saved');
+    const unauthorizedDisciplineClass = await disciplineTeacher.goto('http://127.0.0.1:8000/teacher/discipline.php?class_id=202', { waitUntil: 'networkidle' });
+    assert.equal(unauthorizedDisciplineClass.status(), 403, 'Teacher must not create reports for unassigned classes');
+    await disciplineTeacher.close();
+
+    const disciplineAdmin = await browser.newPage();
+    await disciplineAdmin.goto('http://127.0.0.1:8000/login.php?role=admin', { waitUntil: 'networkidle' });
+    await disciplineAdmin.locator('input[name="username"]').fill('ci_admin');
+    await disciplineAdmin.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([disciplineAdmin.waitForNavigation({ waitUntil: 'networkidle' }), disciplineAdmin.locator('button[type="submit"]').click()]);
+    await disciplineAdmin.goto('http://127.0.0.1:8000/admin/discipline.php', { waitUntil: 'networkidle' });
+    const disciplineRow = disciplineAdmin.locator('tr').filter({ hasText: 'CI discipline report' });
+    await disciplineRow.locator('select[name="status"]').selectOption('resolved');
+    await Promise.all([disciplineAdmin.waitForNavigation({ waitUntil: 'networkidle' }), disciplineRow.locator('button[type="submit"]').click()]);
+    assert.ok((await disciplineAdmin.locator('body').innerText()).includes('وضعیت گزارش به‌روزرسانی شد.'));
+    await disciplineAdmin.close();
+
+    const disciplineStudent = await browser.newPage();
+    await disciplineStudent.goto('http://127.0.0.1:8000/login.php?role=student', { waitUntil: 'networkidle' });
+    await disciplineStudent.locator('input[name="username"]').fill('ci_student');
+    await disciplineStudent.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([disciplineStudent.waitForNavigation({ waitUntil: 'networkidle' }), disciplineStudent.locator('button[type="submit"]').click()]);
+    await disciplineStudent.goto('http://127.0.0.1:8000/student/discipline.php', { waitUntil: 'networkidle' });
+    assert.ok((await disciplineStudent.locator('body').innerText()).includes('CI discipline report'), 'Student should see their own discipline record');
+    await disciplineStudent.close();
+
+    const disciplineParent = await browser.newPage();
+    await disciplineParent.goto('http://127.0.0.1:8000/login.php?role=parent', { waitUntil: 'networkidle' });
+    await disciplineParent.locator('input[name="username"]').fill('ci_parent');
+    await disciplineParent.locator('input[name="password"]').fill('TestPass123!');
+    await Promise.all([disciplineParent.waitForNavigation({ waitUntil: 'networkidle' }), disciplineParent.locator('button[type="submit"]').click()]);
+    await disciplineParent.goto('http://127.0.0.1:8000/parent/discipline.php?student_id=301', { waitUntil: 'networkidle' });
+    assert.ok((await disciplineParent.locator('body').innerText()).includes('CI discipline report'), 'Linked parent should see parent-visible discipline record');
+    await disciplineParent.goto('http://127.0.0.1:8000/parent/discipline.php?student_id=302', { waitUntil: 'networkidle' });
+    const unauthorizedDisciplineText = await disciplineParent.locator('body').innerText();
+    assert.ok(unauthorizedDisciplineText.includes('فرزند موردنظر به حساب شما متصل نیست'), 'Parent must not access another student discipline history');
+    assert.ok(!unauthorizedDisciplineText.includes('CI discipline report'), 'Unlinked parent must not see discipline records');
+    await disciplineParent.close();
+
+    // Check PHP server output for fatal runtime failures during the browser suite.
     const fs = require('node:fs');
     const phpLog = fs.readFileSync('/tmp/poodineh-php.log', 'utf8');
     assert.doesNotMatch(phpLog, /PHP Fatal error|PHP Parse error|Uncaught (?:Error|PDOException)/, 'PHP server must not log fatal runtime errors');
