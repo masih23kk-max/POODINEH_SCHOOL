@@ -209,7 +209,7 @@ try {
     $studentDeleteRestricted = true;
 }
 if (!$studentDeleteRestricted) {
-    fwrite(STDERR, "Attendance and discipline records must prevent silent student-history deletion.\n");
+    fwrite(STDERR, "Attendance, discipline and academic records must prevent silent student-history deletion.\n");
     exit(1);
 }
 
