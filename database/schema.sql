@@ -428,9 +428,9 @@ CREATE TABLE IF NOT EXISTS student_discipline_records (
   KEY idx_discipline_teacher_created (teacher_id, created_at),
   KEY idx_discipline_status_created (status, created_at),
   CONSTRAINT fk_discipline_student FOREIGN KEY (student_id)
-    REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    REFERENCES students (id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_discipline_class FOREIGN KEY (class_id)
-    REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    REFERENCES classes (id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_discipline_teacher FOREIGN KEY (teacher_id)
     REFERENCES users (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
