@@ -57,6 +57,9 @@ foreach ($protectedStudentTables as $protectedTable) {
         'Permanent student deletion must check and preserve ' . $protectedTable . '.'
     );
 }
+$studentHistoryCheck = strpos($studentAction, '$protectedStudentHistory = [');
+$studentCleanup = strpos($studentAction, '$schemaStmt = $pdo->query');
+attendanceContractAssert($studentHistoryCheck !== false && $studentCleanup !== false && $studentHistoryCheck < $studentCleanup, 'Student history must be checked before generic related-record cleanup.');
 attendanceContractAssert(strpos($studentAction, '$protectedStudentHistory = [') !== false && strpos($studentAction, 'status=history_protected') !== false, 'Permanent student deletion must detect protected academic and communication history before cleanup.');
 attendanceContractAssert(strpos($studentAction, 'array_keys($protectedStudentHistory)') !== false && strpos($studentAction, 'in_array($table, $protectedHistoryTables, true)') !== false, 'Generic related-record cleanup must never delete protected student history.');
 attendanceContractAssert(strpos($studentAdminPage, "'history_protected' =>") !== false && strpos($studentAdminPage, 'نمره‌ها، تکالیف، آزمون‌ها و پیام‌ها') !== false, 'Student deletion must explain that accounts with academic or communication history should be deactivated instead.');
