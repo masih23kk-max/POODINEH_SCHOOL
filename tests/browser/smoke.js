@@ -667,6 +667,7 @@ const assert = require('node:assert/strict');
       if (role === 'admin') {
         const classesPage = loginTestPage;
         classesPage.on('pageerror', error => errors.push(error.message));
+        classesPage.on('dialog', dialog => dialog.accept());
         await classesPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
         await classesPage.setViewportSize({ width: 390, height: 844 });
         const classesOverflow = await classesPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
