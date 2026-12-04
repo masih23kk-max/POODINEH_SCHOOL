@@ -472,6 +472,9 @@ jobs:
 
       - name: Validate homework form and database schema compatibility on PHP 7.4
         run: php tests/security/homework_form_schema_contract.php
+
+      - name: Validate class-linked history retention on PHP 7.4
+        run: php tests/security/attendance_contract.php
   mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -502,6 +505,13 @@ jobs:
 
       - name: Import schema and verify MySQL relations
         run: php tests/database/mysql_schema_smoke.php
+
+      - name: Apply class-linked history protection migration on MySQL
+        run: mysql --host=127.0.0.1 --user=root poodineh_school < database/migrations/2026_12_04_protect_class_linked_history.sql
+
+      - name: Verify class-linked history restrictions on MySQL
+        run: |
+          test "$(mysql --host=127.0.0.1 --user=root --batch --skip-column-names poodineh_school -e "SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND DELETE_RULE = 'RESTRICT' AND CONSTRAINT_NAME IN ('fk_class_schedules_class','fk_teacher_homework_class','fk_announcements_class','fk_assessment_class','fk_conversation_class','fk_school_notification_class')")" = "6"
 
       - name: Apply optional homework deadline migration on MySQL
         run: mysql --host=127.0.0.1 --user=root poodineh_school < database/migrations/2026_12_04_optional_homework_due_date.sql

@@ -238,7 +238,10 @@ $expectedRestrictConstraints = [
     'fk_assessment_attempt_student', 'fk_conversation_creator',
     'fk_school_message_sender', 'fk_class_schedules_teacher',
     'fk_teacher_homework_teacher', 'fk_announcements_author',
-    'fk_assessment_teacher', 'fk_school_notification_author'
+    'fk_assessment_teacher', 'fk_school_notification_author',
+    'fk_class_schedules_class', 'fk_teacher_homework_class',
+    'fk_announcements_class', 'fk_assessment_class',
+    'fk_conversation_class', 'fk_school_notification_class'
 ];
 $restrictCheck = $pdo->prepare(
     'SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS
@@ -284,14 +287,29 @@ if (!$invalidForeignKeyRejected) {
     exit(1);
 }
 
-$pdo->prepare('DELETE FROM classes WHERE id = ?')->execute([$otherClassId]);
-$announcementCheck = $pdo->prepare('SELECT COUNT(*) FROM school_announcements WHERE title = ?');
-$announcementCheck->execute(['CI class-bound']);
-
-if ((int) $announcementCheck->fetchColumn() !== 0) {
-    fwrite(STDERR, "Deleting a target class must remove its class-bound announcement.\n");
+$classDeleteRestricted = false;
+try {
+    $pdo->prepare('DELETE FROM classes WHERE id = ?')->execute([$otherClassId]);
+} catch (PDOException $error) {
+    $classDeleteRestricted = true;
+}
+if (!$classDeleteRestricted) {
+    fwrite(STDERR, "Class-linked school history must prevent permanent class deletion.\n");
     exit(1);
 }
+
+$announcementCheck = $pdo->prepare('SELECT COUNT(*) FROM school_announcements WHERE title = ?');
+$announcementCheck->execute(['CI class-bound']);
+$classCheck = $pdo->prepare('SELECT COUNT(*) FROM classes WHERE id = ?');
+$classCheck->execute([$otherClassId]);
+
+if ((int) $announcementCheck->fetchColumn() !== 1 || (int) $classCheck->fetchColumn() !== 1) {
+    fwrite(STDERR, "A blocked class deletion must preserve both the class and its announcement.\n");
+    exit(1);
+}
+
+$pdo->prepare('DELETE FROM school_announcements WHERE class_id = ?')->execute([$otherClassId]);
+$pdo->prepare('DELETE FROM classes WHERE id = ?')->execute([$otherClassId]);
 
 $academicDeleteRestricted = false;
 try {
