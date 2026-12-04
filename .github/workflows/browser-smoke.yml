@@ -32,6 +32,9 @@ jobs:
       - name: Validate homework submission error handling
         run: php tests/security/homework_submission_error_contract.php
 
+      - name: Validate homework form and database schema compatibility
+        run: php tests/security/homework_form_schema_contract.php
+
       - name: Lint every PHP source file
         run: |
           find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
@@ -460,6 +463,9 @@ jobs:
 
       - name: Validate parent management database error handling on PHP 7.4
         run: php tests/security/parent_management_error_contract.php
+
+      - name: Validate homework form and database schema compatibility on PHP 7.4
+        run: php tests/security/homework_form_schema_contract.php
   mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -490,6 +496,14 @@ jobs:
 
       - name: Import schema and verify MySQL relations
         run: php tests/database/mysql_schema_smoke.php
+
+      - name: Apply optional homework deadline migration on MySQL
+        run: mysql --host=127.0.0.1 --user=root poodineh_school < database/migrations/2026_12_04_optional_homework_due_date.sql
+
+      - name: Verify homework columns after MySQL migration
+        run: |
+          test "$(mysql --host=127.0.0.1 --user=root --batch --skip-column-names poodineh_school -e "SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'teacher_homework' AND COLUMN_NAME = 'due_at'")" = "YES"
+          test "$(mysql --host=127.0.0.1 --user=root --batch --skip-column-names poodineh_school -e "SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'teacher_homework' AND COLUMN_NAME = 'title'")" = "200"
 
       - name: Configure isolated CI database connection
         run: |
