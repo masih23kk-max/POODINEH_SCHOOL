@@ -143,6 +143,7 @@ $homeworkTitleCheck = $pdo->prepare(
     "SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS
      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'teacher_homework' AND COLUMN_NAME = 'title'"
 );
+$homeworkTitleCheck->execute();
 if ((int) $homeworkTitleCheck->fetchColumn() !== 200) {
     fwrite(STDERR, "Homework title column must allow 200 characters after migration.\n");
     exit(1);
