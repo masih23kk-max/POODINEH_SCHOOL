@@ -112,22 +112,34 @@ try {
          * اگر برای دانش‌آموز سابقه‌ای وجود دارد، حذف دائمی را متوقف می‌کنیم
          * تا مدیر بتواند حساب را غیرفعال کند و تاریخچه از بین نرود.
          */
-        $attendanceHistory = $pdo->prepare(
-            'SELECT COUNT(*) FROM attendance_records WHERE student_id = ?'
-        );
-        $attendanceHistory->execute([$studentId]);
-        $disciplineHistory = $pdo->prepare(
-            'SELECT COUNT(*) FROM student_discipline_records WHERE student_id = ?'
-        );
-        $disciplineHistory->execute([$studentId]);
+        /*
+         * سوابق آموزشی و ارتباطی دانش‌آموز باید حفظ شوند.
+         * وجود هر سابقه‌ای حذف دائمی را متوقف می‌کند؛ مدیر می‌تواند حساب را غیرفعال کند.
+         * ستون‌ها و مقادیر فقط از فهرست ثابت زیر انتخاب می‌شوند.
+         */
+        $protectedStudentHistory = [
+            'attendance_records' => ['student_id', $studentId],
+            'student_discipline_records' => ['student_id', $studentId],
+            'student_grades' => ['student_id', $studentId],
+            'student_homework_submissions' => ['student_id', $studentId],
+            'assessment_attempts' => ['student_id', $studentId],
+            'school_messages' => ['sender_id', $userId],
+            'school_conversations' => ['created_by', $userId]
+        ];
 
-        if (
-            (int) $attendanceHistory->fetchColumn() > 0 ||
-            (int) $disciplineHistory->fetchColumn() > 0
-        ) {
-            $pdo->rollBack();
-            header('Location: students.php?status=history_protected#students-list');
-            exit;
+        foreach ($protectedStudentHistory as $historyTable => $historyDetails) {
+            $historyColumn = $historyDetails[0];
+            $historyValue = $historyDetails[1];
+            $historyCheck = $pdo->prepare(
+                'SELECT COUNT(*) FROM ' . $historyTable . ' WHERE ' . $historyColumn . ' = ?'
+            );
+            $historyCheck->execute([$historyValue]);
+
+            if ((int) $historyCheck->fetchColumn() > 0) {
+                $pdo->rollBack();
+                header('Location: students.php?status=history_protected#students-list');
+                exit;
+            }
         }
 
         /* پیدا کردن ارتباط‌های دیتابیس */
@@ -152,7 +164,7 @@ try {
             $referencedColumn = $relation['REFERENCED_COLUMN_NAME'];
 
             /* حذف جداگانه جدول‌های اصلی یا سوابقی که باید حفظ شوند */
-            $protectedHistoryTables = ['attendance_records', 'student_discipline_records'];
+            $protectedHistoryTables = array_keys($protectedStudentHistory);
             if (
                 $table === 'students' ||
                 $table === 'users' ||
