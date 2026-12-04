@@ -264,6 +264,11 @@ if (!$studentDeleteRestricted) {
 
 $pdo->prepare('DELETE FROM attendance_records WHERE student_id = ?')->execute([$studentId]);
 $pdo->prepare('DELETE FROM student_discipline_records WHERE student_id = ?')->execute([$studentId]);
+
+// Restore teacher-attributed records after the student cascade check so teacher retention is tested independently.
+$attendanceInsert->execute([$studentId, $classId, $teacherId, '2026-12-04', 'present', 'Teacher history retention']);
+$disciplineInsert->execute([$studentId, $classId, $teacherId, 'CI teacher history record', 'Teacher history retention', 'notice', 'pending', 1]);
+
 $invalidForeignKeyRejected = false;
 try {
     $pdo->prepare(
