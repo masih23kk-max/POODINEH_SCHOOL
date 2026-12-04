@@ -45,7 +45,7 @@ $expectedTables = [
     'users', 'login_attempts', 'classes', 'students', 'student_grades', 'class_schedules',
     'teacher_assignments', 'teacher_subjects', 'teacher_grades', 'password_history',
     'teacher_homework', 'student_homework_submissions', 'parents', 'student_parents',
-    'school_announcements', 'teacher_assessments', 'assessment_questions', 'assessment_attempts', 'assessment_attempt_answers', 'school_conversations', 'conversation_members', 'school_messages', 'school_notifications', 'notification_reads'
+    'school_announcements', 'attendance_records', 'student_discipline_records', 'teacher_assessments', 'assessment_questions', 'assessment_attempts', 'assessment_attempt_answers', 'school_conversations', 'conversation_members', 'school_messages', 'school_notifications', 'notification_reads'
 ];
 
 $tableCheck = $pdo->prepare(
@@ -154,6 +154,46 @@ $pdo->prepare(
      VALUES (?, ?, ?, ?, ?, ?)'
 )->execute([$adminId, 'CI class-bound', 'متن', 'all', $otherClassId, 'published']);
 
+$attendanceInsert = $pdo->prepare(
+    'INSERT INTO attendance_records (student_id, class_id, teacher_id, attendance_date, status, note)
+     VALUES (?, ?, ?, ?, ?, ?)'
+);
+$attendanceInsert->execute([$studentId, $classId, $teacherId, '2026-12-04', 'present', null]);
+
+$disciplineInsert = $pdo->prepare(
+    'INSERT INTO student_discipline_records (student_id, class_id, teacher_id, title, description, severity, status, parent_visible)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+);
+$disciplineInsert->execute([$studentId, $classId, $teacherId, 'CI discipline record', 'Retention check', 'notice', 'pending', 1]);
+
+$expectedRestrictConstraints = [
+    'fk_attendance_student', 'fk_attendance_class', 'fk_attendance_teacher',
+    'fk_discipline_student', 'fk_discipline_class', 'fk_discipline_teacher'
+];
+$restrictCheck = $pdo->prepare(
+    'SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS
+     WHERE CONSTRAINT_SCHEMA = ? AND DELETE_RULE = ? AND CONSTRAINT_NAME IN (' .
+     implode(',', array_fill(0, count($expectedRestrictConstraints), '?')) . ')'
+);
+$restrictCheck->execute(array_merge(['poodineh_school', 'RESTRICT'], $expectedRestrictConstraints));
+if (count($restrictCheck->fetchAll(PDO::FETCH_COLUMN)) !== count($expectedRestrictConstraints)) {
+    fwrite(STDERR, "Attendance and discipline foreign keys must all use ON DELETE RESTRICT.\n");
+    exit(1);
+}
+
+$studentDeleteRestricted = false;
+try {
+    $pdo->prepare('DELETE FROM students WHERE id = ?')->execute([$studentId]);
+} catch (PDOException $error) {
+    $studentDeleteRestricted = true;
+}
+if (!$studentDeleteRestricted) {
+    fwrite(STDERR, "Attendance and discipline records must prevent silent student-history deletion.\n");
+    exit(1);
+}
+
+$pdo->prepare('DELETE FROM attendance_records WHERE student_id = ?')->execute([$studentId]);
+$pdo->prepare('DELETE FROM student_discipline_records WHERE student_id = ?')->execute([$studentId]);
 $invalidForeignKeyRejected = false;
 try {
     $pdo->prepare(
@@ -189,4 +229,4 @@ foreach (['student_grades' => 'student_id', 'student_homework_submissions' => 's
     }
 }
 
-fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, relations, and delete rules verified.\n");
+fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, relations, attendance/discipline retention, and delete rules verified.\n");
