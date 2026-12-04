@@ -181,6 +181,11 @@ function dashboardEscape($value)
                 <span>گزارش حضور و غیاب</span>
             </a>
 
+            <a href="discipline.php">
+                <span>⚖️</span>
+                <span>مدیریت انضباطی</span>
+            </a>
+
             <a href="announcements.php">
                 <span>📢</span>
                 <span>اطلاعیه‌های مدرسه</span>
