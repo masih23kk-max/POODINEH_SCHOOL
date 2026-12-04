@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS class_schedules (
   CONSTRAINT fk_class_schedules_class FOREIGN KEY (class_id)
     REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_class_schedules_teacher FOREIGN KEY (teacher_id)
-    REFERENCES users (id) ON DELETE SET NULL ON UPDATE CASCADE
+    REFERENCES users (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS teacher_assignments (
@@ -172,7 +172,7 @@ CREATE TABLE IF NOT EXISTS teacher_homework (
   KEY idx_teacher_homework_class_due (class_id, is_active, due_at),
   KEY idx_teacher_homework_teacher (teacher_id, created_at),
   CONSTRAINT fk_teacher_homework_teacher FOREIGN KEY (teacher_id)
-    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    REFERENCES users (id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_teacher_homework_class FOREIGN KEY (class_id)
     REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -238,7 +238,7 @@ CREATE TABLE IF NOT EXISTS school_announcements (
   KEY idx_announcements_status_published (status, published_at),
   KEY idx_announcements_audience_class (audience_role, class_id),
   CONSTRAINT fk_announcements_author FOREIGN KEY (author_id)
-    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    REFERENCES users (id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_announcements_class FOREIGN KEY (class_id)
     REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -261,7 +261,7 @@ CREATE TABLE IF NOT EXISTS teacher_assessments (
   PRIMARY KEY (id),
   KEY idx_assessment_class_time (class_id, status, opens_at, closes_at),
   CONSTRAINT fk_assessment_teacher FOREIGN KEY (teacher_id)
-    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    REFERENCES users (id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_assessment_class FOREIGN KEY (class_id)
     REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -381,7 +381,7 @@ CREATE TABLE IF NOT EXISTS school_notifications (
   KEY idx_school_notifications_audience (audience_role, status, created_at),
   KEY idx_school_notifications_class (class_id, status, expires_at),
   CONSTRAINT fk_school_notification_author FOREIGN KEY (author_id)
-    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    REFERENCES users (id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_school_notification_class FOREIGN KEY (class_id)
     REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

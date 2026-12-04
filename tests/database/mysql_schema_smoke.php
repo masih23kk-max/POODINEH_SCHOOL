@@ -51,6 +51,17 @@ foreach (array_filter(array_map('trim', explode(';', $studentHistoryMigrationSql
     $pdo->exec($statement);
 }
 
+$teacherHistoryMigrationPath = __DIR__ . '/../../database/migrations/2026_12_04_protect_teacher_authored_history.sql';
+$teacherHistoryMigrationSql = file_get_contents($teacherHistoryMigrationPath);
+if ($teacherHistoryMigrationSql === false) {
+    fwrite(STDERR, "Teacher history-retention migration is missing.\n");
+    exit(1);
+}
+$teacherHistoryMigrationSql = preg_replace('/^\\s*--.*$/m', '', $teacherHistoryMigrationSql);
+foreach (array_filter(array_map('trim', explode(';', $teacherHistoryMigrationSql))) as $statement) {
+    $pdo->exec($statement);
+}
+
 $expectedTables = [
     'users', 'login_attempts', 'classes', 'students', 'student_grades', 'class_schedules',
     'teacher_assignments', 'teacher_subjects', 'teacher_grades', 'password_history',
@@ -194,12 +205,40 @@ $disciplineInsert = $pdo->prepare(
 );
 $disciplineInsert->execute([$studentId, $classId, $teacherId, 'CI discipline record', 'Retention check', 'notice', 'pending', 1]);
 
+$pdo->prepare(
+    'INSERT INTO class_schedules (class_id, teacher_id, weekday, start_time, end_time, subject_name, room)
+     VALUES (?, ?, ?, ?, ?, ?, ?)'
+)->execute([$classId, $teacherId, 2, '09:00:00', '09:45:00', 'علوم', 'اتاق ۲']);
+
+$pdo->prepare(
+    'INSERT INTO school_announcements (author_id, title, body, audience_role, class_id, status, published_at)
+     VALUES (?, ?, ?, ?, ?, ?, NOW())'
+)->execute([$teacherId, 'CI teacher announcement', 'Teacher history retention', 'student', $classId, 'published']);
+
+$pdo->prepare(
+    'INSERT INTO school_notifications (author_id, title, body, audience_role, class_id, status)
+     VALUES (?, ?, ?, ?, ?, ?)'
+)->execute([$teacherId, 'CI teacher notification', 'Teacher history retention', 'student', $classId, 'published']);
+
+$pdo->prepare(
+    'INSERT INTO school_conversations (type, class_id, title, created_by)
+     VALUES (?, ?, ?, ?)'
+)->execute(['direct', $classId, 'CI teacher conversation', $teacherId]);
+$teacherConversationId = (int) $pdo->lastInsertId();
+
+$pdo->prepare(
+    'INSERT INTO school_messages (conversation_id, sender_id, body)
+     VALUES (?, ?, ?)'
+)->execute([$teacherConversationId, $teacherId, 'CI teacher message']);
+
 $expectedRestrictConstraints = [
     'fk_attendance_student', 'fk_attendance_class', 'fk_attendance_teacher',
     'fk_discipline_student', 'fk_discipline_class', 'fk_discipline_teacher',
     'fk_student_grades_student', 'fk_homework_submissions_student',
     'fk_assessment_attempt_student', 'fk_conversation_creator',
-    'fk_school_message_sender'
+    'fk_school_message_sender', 'fk_class_schedules_teacher',
+    'fk_teacher_homework_teacher', 'fk_announcements_author',
+    'fk_assessment_teacher', 'fk_school_notification_author'
 ];
 $restrictCheck = $pdo->prepare(
     'SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS
@@ -225,6 +264,11 @@ if (!$studentDeleteRestricted) {
 
 $pdo->prepare('DELETE FROM attendance_records WHERE student_id = ?')->execute([$studentId]);
 $pdo->prepare('DELETE FROM student_discipline_records WHERE student_id = ?')->execute([$studentId]);
+
+// Restore teacher-attributed records after the student cascade check so teacher retention is tested independently.
+$attendanceInsert->execute([$studentId, $classId, $teacherId, '2026-12-04', 'present', 'Teacher history retention']);
+$disciplineInsert->execute([$studentId, $classId, $teacherId, 'CI teacher history record', 'Teacher history retention', 'notice', 'pending', 1]);
+
 $invalidForeignKeyRejected = false;
 try {
     $pdo->prepare(
@@ -294,4 +338,41 @@ foreach ([
     }
 }
 
-fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, relations, student academic/communication retention, and delete rules verified.\n");
+$teacherDeleteRestricted = false;
+try {
+    $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$teacherId]);
+} catch (PDOException $error) {
+    $teacherDeleteRestricted = true;
+}
+if (!$teacherDeleteRestricted) {
+    fwrite(STDERR, "Teacher-authored school history must prevent permanent account deletion.\n");
+    exit(1);
+}
+
+$teacherStillExists = $pdo->prepare('SELECT COUNT(*) FROM users WHERE id = ? AND role = ?');
+$teacherStillExists->execute([$teacherId, 'teacher']);
+if ((int) $teacherStillExists->fetchColumn() !== 1) {
+    fwrite(STDERR, "Teacher account must remain after a protected deletion attempt.\n");
+    exit(1);
+}
+
+foreach ([
+    'teacher_homework' => 'teacher_id',
+    'school_announcements' => 'author_id',
+    'teacher_assessments' => 'teacher_id',
+    'school_conversations' => 'created_by',
+    'school_messages' => 'sender_id',
+    'school_notifications' => 'author_id',
+    'class_schedules' => 'teacher_id',
+    'attendance_records' => 'teacher_id',
+    'student_discipline_records' => 'teacher_id'
+] as $table => $column) {
+    $check = $pdo->prepare('SELECT COUNT(*) FROM ' . $table . ' WHERE ' . $column . ' = ?');
+    $check->execute([$teacherId]);
+    if ((int) $check->fetchColumn() < 1) {
+        fwrite(STDERR, "Protected teacher history disappeared from " . $table . ".\n");
+        exit(1);
+    }
+}
+
+fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, student and teacher history retention, relations, and delete rules verified.\n");
