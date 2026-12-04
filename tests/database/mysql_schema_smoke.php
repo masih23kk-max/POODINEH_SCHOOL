@@ -279,9 +279,9 @@ foreach ([
     $check->execute([$reference[1]]);
 
     if ((int) $check->fetchColumn() < 1) {
-        fwrite(STDERR, "Protected student history disappeared from " . $table . ".\\n");
+        fwrite(STDERR, "Protected student history disappeared from " . $table . ".\n");
         exit(1);
     }
 }
 
-fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, relations, student academic/communication retention, and delete rules verified.\\n");
+fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, relations, student academic/communication retention, and delete rules verified.\n");
