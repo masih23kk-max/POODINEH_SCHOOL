@@ -10,7 +10,7 @@ $checks = [
     'shared authentication included' => strpos($source, "includes/auth.php") !== false,
     'CSRF validation' => strpos($source, "hash_equals(\$_SESSION['classes_csrf'], \$submittedCsrf)") !== false,
     'class rename is scoped by id' => strpos($source, 'AND id <> ?') !== false && strpos($source, 'UPDATE classes SET class_name = ? WHERE id = ?') !== false,
-    'all classes including inactive are listed' => strpos($source, 'WHERE c.grade IN (7, 8, 9)') !== false && strpos($source, 'c.is_active DESC') !== false,
+    'all classes including inactive are listed' => strpos($source, 'AND grade IN (7, 8, 9)') !== false && strpos($source, 'c.is_active DESC') !== false && strpos($source, 'WHERE c.is_active = 1') === false,
     'deactivation checks every linked student record' => strpos($source, 'SELECT COUNT(*) FROM students WHERE class_id = ?') !== false,
     'deactivation guard precedes update' => strpos($source, 'fetchColumn() > 0') < strpos($source, 'UPDATE classes SET is_active = ? WHERE id = ?'),
     'mysql class row is locked during status change' => strpos($source, "if (\$driver === 'mysql')") !== false && strpos($source, 'FOR UPDATE') !== false,
