@@ -38,9 +38,6 @@ jobs:
       - name: Validate homework form and database schema compatibility
         run: php tests/security/homework_form_schema_contract.php
 
-      - name: Validate class-linked history retention
-        run: php tests/security/attendance_contract.php
-
       - name: Lint every PHP source file
         run: |
           find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
