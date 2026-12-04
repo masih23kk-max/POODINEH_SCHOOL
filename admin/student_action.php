@@ -107,6 +107,29 @@ try {
 
         $pdo->beginTransaction();
 
+        /*
+         * سوابق حضور و غیاب و انضباطی باید حفظ شوند.
+         * اگر برای دانش‌آموز سابقه‌ای وجود دارد، حذف دائمی را متوقف می‌کنیم
+         * تا مدیر بتواند حساب را غیرفعال کند و تاریخچه از بین نرود.
+         */
+        $attendanceHistory = $pdo->prepare(
+            'SELECT COUNT(*) FROM attendance_records WHERE student_id = ?'
+        );
+        $attendanceHistory->execute([$studentId]);
+        $disciplineHistory = $pdo->prepare(
+            'SELECT COUNT(*) FROM student_discipline_records WHERE student_id = ?'
+        );
+        $disciplineHistory->execute([$studentId]);
+
+        if (
+            (int) $attendanceHistory->fetchColumn() > 0 ||
+            (int) $disciplineHistory->fetchColumn() > 0
+        ) {
+            $pdo->rollBack();
+            header('Location: students.php?status=history_protected#students-list');
+            exit;
+        }
+
         /* پیدا کردن ارتباط‌های دیتابیس */
         $schemaStmt = $pdo->query("
             SELECT
@@ -128,10 +151,12 @@ try {
             $referencedTable = $relation['REFERENCED_TABLE_NAME'];
             $referencedColumn = $relation['REFERENCED_COLUMN_NAME'];
 
-            /* حذف جداگانه جدول‌های اصلی */
+            /* حذف جداگانه جدول‌های اصلی یا سوابقی که باید حفظ شوند */
+            $protectedHistoryTables = ['attendance_records', 'student_discipline_records'];
             if (
                 $table === 'students' ||
-                $table === 'users'
+                $table === 'users' ||
+                in_array($table, $protectedHistoryTables, true)
             ) {
                 continue;
             }
