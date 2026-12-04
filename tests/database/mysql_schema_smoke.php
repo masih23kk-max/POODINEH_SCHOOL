@@ -98,6 +98,7 @@ $optionalQuiz = $pdo->prepare(
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
 );
 $optionalQuiz->execute([$teacherId, $classId, 'ریاضی', 'MYSQL unrestricted quiz', null, 'quiz', null, null, 20, 3, 'published']);
+$assessmentId = (int) $pdo->lastInsertId();
 
 $studentInsert = $pdo->prepare(
     'INSERT INTO students (user_id, class_id, student_number, birth_date, gender)
@@ -138,6 +139,23 @@ $pdo->prepare(
     'INSERT INTO student_homework_submissions (homework_id, student_id, answer_text, file_name, status)
      VALUES (?, ?, ?, ?, ?)'
 )->execute([$homeworkId, $studentId, 'پاسخ', null, 'submitted']);
+
+$pdo->prepare(
+    'INSERT INTO assessment_attempts (assessment_id, student_id, attempt_no, started_at, status)
+     VALUES (?, ?, ?, NOW(), ?)'
+)->execute([$assessmentId, $studentId, 1, 'submitted']);
+
+$pdo->prepare(
+    'INSERT INTO school_conversations (type, class_id, title, created_by)
+     VALUES (?, ?, ?, ?)'
+)->execute(['direct', $classId, 'CI student retention', $studentUserId]);
+$conversationId = (int) $pdo->lastInsertId();
+
+$pdo->prepare(
+    'INSERT INTO school_messages (conversation_id, sender_id, body)
+     VALUES (?, ?, ?)'
+)->execute([$conversationId, $studentUserId, 'CI message retention']);
+
 
 $pdo->prepare('INSERT INTO parents (user_id, phone) VALUES (?, ?)')->execute([$parentUserId, '09120000000']);
 $parentId = (int) $pdo->lastInsertId();
@@ -221,15 +239,49 @@ if ((int) $announcementCheck->fetchColumn() !== 0) {
     exit(1);
 }
 
-$pdo->prepare('DELETE FROM students WHERE id = ?')->execute([$studentId]);
-foreach (['student_grades' => 'student_id', 'student_homework_submissions' => 'student_id', 'student_parents' => 'student_id'] as $table => $column) {
-    $check = $pdo->prepare('SELECT COUNT(*) FROM ' . $table . ' WHERE ' . $column . ' = ?');
-    $check->execute([$studentId]);
+$academicDeleteRestricted = false;
+try {
+    $pdo->prepare('DELETE FROM students WHERE id = ?')->execute([$studentId]);
+} catch (PDOException $error) {
+    $academicDeleteRestricted = true;
+}
+if (!$academicDeleteRestricted) {
+    fwrite(STDERR, "Academic records must prevent permanent student deletion.\n");
+    exit(1);
+}
 
-    if ((int) $check->fetchColumn() !== 0) {
-        fwrite(STDERR, "Delete cascade failed for " . $table . ".\n");
+$userDeleteRestricted = false;
+try {
+    $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$studentUserId]);
+} catch (PDOException $error) {
+    $userDeleteRestricted = true;
+}
+if (!$userDeleteRestricted) {
+    fwrite(STDERR, "Student-authored conversations and messages must prevent permanent account deletion.\n");
+    exit(1);
+}
+
+$studentStillExists = $pdo->prepare('SELECT COUNT(*) FROM students WHERE id = ?');
+$studentStillExists->execute([$studentId]);
+if ((int) $studentStillExists->fetchColumn() !== 1) {
+    fwrite(STDERR, "Student record must remain after a protected deletion attempt.\n");
+    exit(1);
+}
+
+foreach ([
+    'student_grades' => ['student_id', $studentId],
+    'student_homework_submissions' => ['student_id', $studentId],
+    'assessment_attempts' => ['student_id', $studentId],
+    'school_conversations' => ['created_by', $studentUserId],
+    'school_messages' => ['sender_id', $studentUserId]
+] as $table => $reference) {
+    $check = $pdo->prepare('SELECT COUNT(*) FROM ' . $table . ' WHERE ' . $reference[0] . ' = ?');
+    $check->execute([$reference[1]]);
+
+    if ((int) $check->fetchColumn() < 1) {
+        fwrite(STDERR, "Protected student history disappeared from " . $table . ".\\n");
         exit(1);
     }
 }
 
-fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, relations, attendance/discipline retention, and delete rules verified.\n");
+fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, relations, student academic/communication retention, and delete rules verified.\\n");
