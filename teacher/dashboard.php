@@ -399,6 +399,10 @@ function teacherDashboardEscape($value)
                 <span>📋</span>
                 <span>حضور و غیاب</span>
             </a>
+            <a href="discipline.php" class="teacher-nav-link">
+                <span>⚖️</span>
+                <span>گزارش انضباطی</span>
+            </a>
 
             <a href="announcements.php" class="teacher-nav-link">
                 <span>📢</span>
