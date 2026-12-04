@@ -674,12 +674,12 @@ const assert = require('node:assert/strict');
         await classesPage.setViewportSize({ width: 1440, height: 1000 });
         assert.equal(await classesPage.title(), 'مدیریت کلاس‌ها | پودینه');
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 2, 'Both seeded classes should appear initially');
-        const validCsrf = await classesPage.locator('input[name="csrf_token"]').inputValue();
+        const validCsrf = await classesPage.locator('#class-create-form input[name="csrf_token"]').inputValue();
 
         const submitClassForm = async () => {
           await Promise.all([
             classesPage.waitForNavigation({ waitUntil: 'networkidle' }),
-            classesPage.locator('button[type="submit"]').click()
+            classesPage.locator('#class-create-form button[type="submit"]').click()
           ]);
         };
 
@@ -720,7 +720,7 @@ const assert = require('node:assert/strict');
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
 
         // Reject a forged CSRF token without changing the class list.
-        await classesPage.locator('input[name="csrf_token"]').evaluate(input => input.value = 'forged-token');
+        await classesPage.locator('#class-create-form input[name="csrf_token"]').evaluate(input => input.value = 'forged-token');
         await classesPage.locator('#grade').selectOption('9');
         await classesPage.locator('#class_name').fill('CI-CSRF');
         await submitClassForm();
@@ -728,7 +728,7 @@ const assert = require('node:assert/strict');
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
 
         // Array-shaped CSRF input must be rejected cleanly, not trigger a PHP TypeError.
-        await classesPage.locator('input[name="csrf_token"]').evaluate(input => {
+        await classesPage.locator('#class-create-form input[name="csrf_token"]').evaluate(input => {
           input.name = 'csrf_token[]';
           input.value = 'malformed-token';
         });
@@ -739,7 +739,7 @@ const assert = require('node:assert/strict');
         assert.equal(await classesPage.locator('.classes-list .class-item').count(), 3);
 
         // Restore the valid token and verify server-side empty/length validation.
-        await classesPage.locator('input[name="csrf_token"]').evaluate((input, value) => input.value = value, validCsrf);
+        await classesPage.locator('#class-create-form input[name="csrf_token"]').evaluate((input, value) => input.value = value, validCsrf);
 
         // Array-shaped class names must be treated as invalid input, not crash PHP.
         await classesPage.locator('#class_name').evaluate(input => input.name = 'class_name[]');
@@ -774,6 +774,41 @@ const assert = require('node:assert/strict');
         assert.match(await classesPage.locator('.classes-message').innerText(), /کلاس با موفقیت ساخته شد/);
         assert.equal(await classesPage.locator('b').count(), 0, 'User markup must not create HTML elements');
         assert.ok((await classesPage.locator('body').innerText()).includes(htmlName), 'Escaped markup should remain visible as text');
+
+        // Class renaming must retain the class identity and linked student records.
+        const renameClassRow = classesPage.locator('.class-item').filter({ hasText: 'CI-Auto-8A' });
+        await renameClassRow.locator('input[name="class_name"]').fill('CI-Auto-8B');
+        await Promise.all([
+          classesPage.waitForNavigation({ waitUntil: 'networkidle' }),
+          renameClassRow.locator('form').first().locator('button[type="submit"]').click()
+        ]);
+        assert.match(await classesPage.locator('.classes-message').innerText(), /نام کلاس با موفقیت تغییر کرد/);
+        assert.ok((await classesPage.locator('.classes-list').innerText()).includes('CI-Auto-8B'));
+        assert.ok(!(await classesPage.locator('.classes-list').innerText()).includes('CI-Auto-8A'));
+
+        // A class with student records cannot be deactivated.
+        const occupiedClassRow = classesPage.locator('.class-item').filter({ hasText: 'CI-7A' });
+        await Promise.all([
+          classesPage.waitForNavigation({ waitUntil: 'networkidle' }),
+          occupiedClassRow.locator('form').nth(1).locator('button[type="submit"]').click()
+        ]);
+        assert.match(await classesPage.locator('.classes-message').innerText(), /ابتدا همه دانش‌آموزان را به کلاس مقصد منتقل کنید/);
+        assert.match(await occupiedClassRow.locator('.class-status').innerText(), /فعال/);
+
+        // An empty class may be archived and later reactivated without deletion.
+        const emptyClassRow = classesPage.locator('.class-item').filter({ hasText: 'CI-Auto-8B' });
+        await Promise.all([
+          classesPage.waitForNavigation({ waitUntil: 'networkidle' }),
+          emptyClassRow.locator('form').nth(1).locator('button[type="submit"]').click()
+        ]);
+        assert.match(await classesPage.locator('.classes-message').innerText(), /کلاس غیرفعال شد/);
+        assert.match(await emptyClassRow.locator('.class-status').innerText(), /غیرفعال/);
+        await Promise.all([
+          classesPage.waitForNavigation({ waitUntil: 'networkidle' }),
+          emptyClassRow.locator('form').nth(1).locator('button[type="submit"]').click()
+        ]);
+        assert.match(await classesPage.locator('.classes-message').innerText(), /کلاس دوباره فعال شد/);
+        assert.match(await emptyClassRow.locator('.class-status').innerText(), /فعال/);
 
         // Student activation must reject a forged CSRF token without changing account state.
         await classesPage.goto('http://127.0.0.1:8000/admin/students.php', { waitUntil: 'networkidle' });
