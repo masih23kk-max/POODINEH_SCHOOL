@@ -426,15 +426,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new Exception('عملیات درخواست‌شده معتبر نیست.');
             }
 
-        } catch (Exception $e) {
-
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-
-            $message = $e->getMessage();
-            $messageType = 'error';
-
         } catch (PDOException $e) {
 
             if ($pdo->inTransaction()) {
@@ -447,6 +438,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $message = 'خطای دیتابیس رخ داد. اطلاعات ثبت نشد.';
             }
 
+            $messageType = 'error';
+
+        } catch (Exception $e) {
+
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            $message = $e->getMessage();
             $messageType = 'error';
         }
     }
