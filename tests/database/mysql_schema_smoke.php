@@ -287,14 +287,29 @@ if (!$invalidForeignKeyRejected) {
     exit(1);
 }
 
-$pdo->prepare('DELETE FROM classes WHERE id = ?')->execute([$otherClassId]);
-$announcementCheck = $pdo->prepare('SELECT COUNT(*) FROM school_announcements WHERE title = ?');
-$announcementCheck->execute(['CI class-bound']);
-
-if ((int) $announcementCheck->fetchColumn() !== 0) {
-    fwrite(STDERR, "Deleting a target class must remove its class-bound announcement.\n");
+$classDeleteRestricted = false;
+try {
+    $pdo->prepare('DELETE FROM classes WHERE id = ?')->execute([$otherClassId]);
+} catch (PDOException $error) {
+    $classDeleteRestricted = true;
+}
+if (!$classDeleteRestricted) {
+    fwrite(STDERR, "Class-linked school history must prevent permanent class deletion.\n");
     exit(1);
 }
+
+$announcementCheck = $pdo->prepare('SELECT COUNT(*) FROM school_announcements WHERE title = ?');
+$announcementCheck->execute(['CI class-bound']);
+$classCheck = $pdo->prepare('SELECT COUNT(*) FROM classes WHERE id = ?');
+$classCheck->execute([$otherClassId]);
+
+if ((int) $announcementCheck->fetchColumn() !== 1 || (int) $classCheck->fetchColumn() !== 1) {
+    fwrite(STDERR, "A blocked class deletion must preserve both the class and its announcement.\n");
+    exit(1);
+}
+
+$pdo->prepare('DELETE FROM school_announcements WHERE class_id = ?')->execute([$otherClassId]);
+$pdo->prepare('DELETE FROM classes WHERE id = ?')->execute([$otherClassId]);
 
 $academicDeleteRestricted = false;
 try {
