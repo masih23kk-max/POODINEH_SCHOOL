@@ -137,6 +137,9 @@ $pdo->prepare(
     'INSERT INTO teacher_assignments (teacher_id, class_id, subject_name) VALUES (?, ?, ?)'
 )->execute([$teacherId, $classId, 'ریاضی']);
 $pdo->prepare(
+    'INSERT INTO teacher_assignments (teacher_id, class_id, subject_name) VALUES (?, ?, ?)'
+)->execute([$teacherId, $otherClassId, 'علوم']);
+$pdo->prepare(
     'INSERT INTO teacher_subjects (teacher_id, subject_name) VALUES (?, ?)'
 )->execute([$teacherId, 'ریاضی']);
 $pdo->prepare(
@@ -241,7 +244,8 @@ $expectedRestrictConstraints = [
     'fk_assessment_teacher', 'fk_school_notification_author',
     'fk_class_schedules_class', 'fk_teacher_homework_class',
     'fk_announcements_class', 'fk_assessment_class',
-    'fk_conversation_class', 'fk_school_notification_class'
+    'fk_conversation_class', 'fk_school_notification_class',
+    'fk_teacher_assignments_teacher', 'fk_teacher_assignments_class'
 ];
 $restrictCheck = $pdo->prepare(
     'SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS
@@ -309,6 +313,20 @@ if ((int) $announcementCheck->fetchColumn() !== 1 || (int) $classCheck->fetchCol
 }
 
 $pdo->prepare('DELETE FROM school_announcements WHERE class_id = ?')->execute([$otherClassId]);
+
+$assignmentClassDeleteRestricted = false;
+try {
+    $pdo->prepare('DELETE FROM classes WHERE id = ?')->execute([$otherClassId]);
+} catch (PDOException $error) {
+    $assignmentClassDeleteRestricted = true;
+}
+$assignmentClassCheck = $pdo->prepare('SELECT COUNT(*) FROM teacher_assignments WHERE class_id = ?');
+$assignmentClassCheck->execute([$otherClassId]);
+if (!$assignmentClassDeleteRestricted || (int) $assignmentClassCheck->fetchColumn() !== 1) {
+    fwrite(STDERR, "A blocked class deletion must preserve its teacher assignment records.\\n");
+    exit(1);
+}
+$pdo->prepare('DELETE FROM teacher_assignments WHERE class_id = ?')->execute([$otherClassId]);
 $pdo->prepare('DELETE FROM classes WHERE id = ?')->execute([$otherClassId]);
 
 $academicDeleteRestricted = false;
@@ -383,7 +401,8 @@ foreach ([
     'school_notifications' => 'author_id',
     'class_schedules' => 'teacher_id',
     'attendance_records' => 'teacher_id',
-    'student_discipline_records' => 'teacher_id'
+    'student_discipline_records' => 'teacher_id',
+    'teacher_assignments' => 'teacher_id'
 ] as $table => $column) {
     $check = $pdo->prepare('SELECT COUNT(*) FROM ' . $table . ' WHERE ' . $column . ' = ?');
     $check->execute([$teacherId]);
