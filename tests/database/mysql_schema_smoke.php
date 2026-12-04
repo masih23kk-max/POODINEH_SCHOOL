@@ -323,7 +323,7 @@ try {
 $assignmentClassCheck = $pdo->prepare('SELECT COUNT(*) FROM teacher_assignments WHERE class_id = ?');
 $assignmentClassCheck->execute([$otherClassId]);
 if (!$assignmentClassDeleteRestricted || (int) $assignmentClassCheck->fetchColumn() !== 1) {
-    fwrite(STDERR, "A blocked class deletion must preserve its teacher assignment records.\\n");
+    fwrite(STDERR, "A blocked class deletion must preserve its teacher assignment records.\n");
     exit(1);
 }
 $pdo->prepare('DELETE FROM teacher_assignments WHERE class_id = ?')->execute([$otherClassId]);
