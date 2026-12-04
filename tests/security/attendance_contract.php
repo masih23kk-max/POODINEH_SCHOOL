@@ -46,9 +46,20 @@ attendanceContractAssert(strpos($studentDiscipline, 's.user_id=?') !== false && 
 attendanceContractAssert(strpos($parentDiscipline, 'sp.parent_id=?') !== false && strpos($parentDiscipline, 'd.parent_visible=1') !== false, 'Parent discipline history must verify parent-child linkage and parent visibility.');
 $studentAction = file_get_contents(__DIR__ . '/../../admin/student_action.php');
 $studentAdminPage = file_get_contents(__DIR__ . '/../../admin/students.php');
-attendanceContractAssert($studentAction !== false && strpos($studentAction, 'attendance_records WHERE student_id = ?') !== false && strpos($studentAction, 'student_discipline_records WHERE student_id = ?') !== false, 'Permanent student deletion must detect protected attendance and discipline history before cleanup.');
-attendanceContractAssert(strpos($studentAction, 'status=history_protected') !== false && strpos($studentAdminPage, "'history_protected' =>") !== false, 'Student deletion must explain that accounts with protected history should be deactivated instead.');
-attendanceContractAssert(strpos($studentAction, "['attendance_records', 'student_discipline_records']") !== false && strpos($studentAction, 'in_array($table, $protectedHistoryTables, true)') !== false, 'Generic related-record cleanup must never delete attendance or discipline history.');
+$protectedStudentTables = array(
+    'attendance_records', 'student_discipline_records', 'student_grades',
+    'student_homework_submissions', 'assessment_attempts',
+    'school_messages', 'school_conversations'
+);
+foreach ($protectedStudentTables as $protectedTable) {
+    attendanceContractAssert(
+        strpos($studentAction, "'" . $protectedTable . "'") !== false,
+        'Permanent student deletion must check and preserve ' . $protectedTable . '.'
+    );
+}
+attendanceContractAssert(strpos($studentAction, '$protectedStudentHistory = [') !== false && strpos($studentAction, 'status=history_protected') !== false, 'Permanent student deletion must detect protected academic and communication history before cleanup.');
+attendanceContractAssert(strpos($studentAction, 'array_keys($protectedStudentHistory)') !== false && strpos($studentAction, 'in_array($table, $protectedHistoryTables, true)') !== false, 'Generic related-record cleanup must never delete protected student history.');
+attendanceContractAssert(strpos($studentAdminPage, "'history_protected' =>") !== false && strpos($studentAdminPage, 'نمره‌ها، تکالیف، آزمون‌ها و پیام‌ها') !== false, 'Student deletion must explain that accounts with academic or communication history should be deactivated instead.');
 $teacherAdminPage = file_get_contents(__DIR__ . '/../../admin/teachers.php');
 $teacherHistoryCheck = strpos($teacherAdminPage, '$protectedTeacherHistory = array(');
 $teacherCleanup = strpos($teacherAdminPage, '$tables = array(', $teacherHistoryCheck === false ? 0 : $teacherHistoryCheck);
