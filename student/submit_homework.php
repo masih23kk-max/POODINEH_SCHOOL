@@ -251,35 +251,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                              */
 
                             $htaccessPath = $uploadDirectory . '.htaccess';
+                            $htaccessContent = "Require all denied\\n";
+                            $existingProtection = is_file($htaccessPath)
+                                ? @file_get_contents($htaccessPath)
+                                : false;
 
-                            if (!file_exists($htaccessPath)) {
-
-                                @file_put_contents(
+                            if ($existingProtection !== $htaccessContent) {
+                                $protectionWrite = @file_put_contents(
                                     $htaccessPath,
-                                    "Require all denied\n"
+                                    $htaccessContent,
+                                    LOCK_EX
                                 );
+
+                                if (
+                                    $protectionWrite === false ||
+                                    @file_get_contents($htaccessPath) !== $htaccessContent
+                                ) {
+                                    $uploadError = 'ایمن‌سازی پوشه ذخیره تصویر ناموفق بود.';
+                                }
                             }
 
-                            $newFileName = bin2hex(random_bytes(16))
-                                . '.'
-                                . $allowedTypes[$mimeType];
+                            if ($uploadError === '') {
+                                $newFileName = bin2hex(random_bytes(16))
+                                    . '.'
+                                    . $allowedTypes[$mimeType];
 
-                            $destination = $uploadDirectory
-                                . $newFileName;
+                                $destination = $uploadDirectory . $newFileName;
 
-                            if (
-                                move_uploaded_file(
-                                    $file['tmp_name'],
-                                    $destination
-                                )
-                            ) {
-
-                                $fileName = $newFileName;
-                                $newUploadedFile = $destination;
-
-                            } else {
-
-                                $uploadError = 'ذخیره تصویر ناموفق بود.';
+                                if (move_uploaded_file($file['tmp_name'], $destination)) {
+                                    $fileName = $newFileName;
+                                    $newUploadedFile = $destination;
+                                } else {
+                                    $uploadError = 'ذخیره تصویر ناموفق بود.';
+                                }
                             }
                         }
                     }
