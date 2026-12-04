@@ -32,6 +32,9 @@ jobs:
       - name: Validate homework submission error handling
         run: php tests/security/homework_submission_error_contract.php
 
+      - name: Validate fail-closed homework upload directory protection
+        run: php tests/security/homework_upload_protection_contract.php
+
       - name: Validate homework form and database schema compatibility
         run: php tests/security/homework_form_schema_contract.php
 
@@ -463,6 +466,9 @@ jobs:
 
       - name: Validate parent management database error handling on PHP 7.4
         run: php tests/security/parent_management_error_contract.php
+
+      - name: Validate homework upload directory protection on PHP 7.4
+        run: php tests/security/homework_upload_protection_contract.php
 
       - name: Validate homework form and database schema compatibility on PHP 7.4
         run: php tests/security/homework_form_schema_contract.php
