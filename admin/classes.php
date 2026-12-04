@@ -172,7 +172,8 @@ $stmt = $pdo->query(
     'SELECT c.id, c.grade, c.class_name, c.is_active, c.created_at,
             (SELECT COUNT(*) FROM students s WHERE s.class_id = c.id) AS student_count
      FROM classes c
-     WHERE grade IN (7, 8, 9)
+     WHERE 1 = 1
+       AND grade IN (7, 8, 9)
      ORDER BY c.is_active DESC, c.grade ASC, c.class_name ASC'
 );
 $classes = $stmt->fetchAll(PDO::FETCH_ASSOC);
