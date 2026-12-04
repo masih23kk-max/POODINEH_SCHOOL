@@ -32,6 +32,9 @@ jobs:
       - name: Validate homework submission error handling
         run: php tests/security/homework_submission_error_contract.php
 
+      - name: Validate fail-closed homework upload directory protection
+        run: php tests/security/homework_upload_protection_contract.php
+
       - name: Lint every PHP source file
         run: |
           find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
@@ -460,6 +463,9 @@ jobs:
 
       - name: Validate parent management database error handling on PHP 7.4
         run: php tests/security/parent_management_error_contract.php
+
+      - name: Validate homework upload directory protection on PHP 7.4
+        run: php tests/security/homework_upload_protection_contract.php
   mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
