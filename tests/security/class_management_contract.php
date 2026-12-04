@@ -16,7 +16,7 @@ $checks = [
     'mysql class row is locked during status change' => strpos($source, "if (\$driver === 'mysql')") !== false && strpos($source, 'FOR UPDATE') !== false,
     'no permanent class deletion route' => stripos($source, 'DELETE FROM classes') === false,
     'teacher assignment deletion rules are restrictive in fresh schema' => preg_match('/fk_teacher_assignments_teacher FOREIGN KEY \\(teacher_id\\).*?ON DELETE RESTRICT/s', file_get_contents(__DIR__ . '/../../database/schema.sql')) === 1 && preg_match('/fk_teacher_assignments_class FOREIGN KEY \\(class_id\\).*?ON DELETE RESTRICT/s', file_get_contents(__DIR__ . '/../../database/schema.sql')) === 1,
-    'teacher assignment protection migration covers both foreign keys' => strpos(file_get_contents(__DIR__ . '/../../database/migrations/2026_12_04_protect_teacher_assignments.sql'), 'fk_teacher_assignments_teacher') !== false && strpos(file_get_contents(__DIR__ . '/../../database/migrations/2026_12_04_protect_teacher_assignments.sql'), 'fk_teacher_assignments_class') !== false,
+    'teacher assignment protection migration restricts both foreign keys' => preg_match('/fk_teacher_assignments_teacher.*?ON DELETE RESTRICT/s', file_get_contents(__DIR__ . '/../../database/migrations/2026_12_04_protect_teacher_assignments.sql')) === 1 && preg_match('/fk_teacher_assignments_class.*?ON DELETE RESTRICT/s', file_get_contents(__DIR__ . '/../../database/migrations/2026_12_04_protect_teacher_assignments.sql')) === 1,
     'transaction rollback on failed status change' => strpos($source, 'rollBack()') !== false,
 ];
 
