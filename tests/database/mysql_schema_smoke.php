@@ -40,6 +40,16 @@ foreach (array_filter(array_map('trim', explode(';', $migrationSql))) as $statem
     $pdo->exec($statement);
 }
 
+$studentHistoryMigrationPath = __DIR__ . '/../../database/migrations/2026_12_04_protect_student_academic_history.sql';
+$studentHistoryMigrationSql = file_get_contents($studentHistoryMigrationPath);
+if ($studentHistoryMigrationSql === false) {
+    fwrite(STDERR, "Student history-retention migration is missing.\n");
+    exit(1);
+}
+$studentHistoryMigrationSql = preg_replace('/^\\s*--.*$/m', '', $studentHistoryMigrationSql);
+foreach (array_filter(array_map('trim', explode(';', $studentHistoryMigrationSql))) as $statement) {
+    $pdo->exec($statement);
+}
 
 $expectedTables = [
     'users', 'login_attempts', 'classes', 'students', 'student_grades', 'class_schedules',
@@ -98,6 +108,7 @@ $optionalQuiz = $pdo->prepare(
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
 );
 $optionalQuiz->execute([$teacherId, $classId, 'ریاضی', 'MYSQL unrestricted quiz', null, 'quiz', null, null, 20, 3, 'published']);
+$assessmentId = (int) $pdo->lastInsertId();
 
 $studentInsert = $pdo->prepare(
     'INSERT INTO students (user_id, class_id, student_number, birth_date, gender)
@@ -139,6 +150,23 @@ $pdo->prepare(
      VALUES (?, ?, ?, ?, ?)'
 )->execute([$homeworkId, $studentId, 'پاسخ', null, 'submitted']);
 
+$pdo->prepare(
+    'INSERT INTO assessment_attempts (assessment_id, student_id, attempt_no, started_at, status)
+     VALUES (?, ?, ?, NOW(), ?)'
+)->execute([$assessmentId, $studentId, 1, 'submitted']);
+
+$pdo->prepare(
+    'INSERT INTO school_conversations (type, class_id, title, created_by)
+     VALUES (?, ?, ?, ?)'
+)->execute(['direct', $classId, 'CI student retention', $studentUserId]);
+$conversationId = (int) $pdo->lastInsertId();
+
+$pdo->prepare(
+    'INSERT INTO school_messages (conversation_id, sender_id, body)
+     VALUES (?, ?, ?)'
+)->execute([$conversationId, $studentUserId, 'CI message retention']);
+
+
 $pdo->prepare('INSERT INTO parents (user_id, phone) VALUES (?, ?)')->execute([$parentUserId, '09120000000']);
 $parentId = (int) $pdo->lastInsertId();
 $pdo->prepare(
@@ -168,7 +196,10 @@ $disciplineInsert->execute([$studentId, $classId, $teacherId, 'CI discipline rec
 
 $expectedRestrictConstraints = [
     'fk_attendance_student', 'fk_attendance_class', 'fk_attendance_teacher',
-    'fk_discipline_student', 'fk_discipline_class', 'fk_discipline_teacher'
+    'fk_discipline_student', 'fk_discipline_class', 'fk_discipline_teacher',
+    'fk_student_grades_student', 'fk_homework_submissions_student',
+    'fk_assessment_attempt_student', 'fk_conversation_creator',
+    'fk_school_message_sender'
 ];
 $restrictCheck = $pdo->prepare(
     'SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS
@@ -177,7 +208,7 @@ $restrictCheck = $pdo->prepare(
 );
 $restrictCheck->execute(array_merge(['poodineh_school', 'RESTRICT'], $expectedRestrictConstraints));
 if (count($restrictCheck->fetchAll(PDO::FETCH_COLUMN)) !== count($expectedRestrictConstraints)) {
-    fwrite(STDERR, "Attendance and discipline foreign keys must all use ON DELETE RESTRICT.\n");
+    fwrite(STDERR, "Attendance, discipline, academic and communication history foreign keys must use ON DELETE RESTRICT.\n");
     exit(1);
 }
 
@@ -188,7 +219,7 @@ try {
     $studentDeleteRestricted = true;
 }
 if (!$studentDeleteRestricted) {
-    fwrite(STDERR, "Attendance and discipline records must prevent silent student-history deletion.\n");
+    fwrite(STDERR, "Attendance, discipline and academic records must prevent silent student-history deletion.\n");
     exit(1);
 }
 
@@ -218,15 +249,49 @@ if ((int) $announcementCheck->fetchColumn() !== 0) {
     exit(1);
 }
 
-$pdo->prepare('DELETE FROM students WHERE id = ?')->execute([$studentId]);
-foreach (['student_grades' => 'student_id', 'student_homework_submissions' => 'student_id', 'student_parents' => 'student_id'] as $table => $column) {
-    $check = $pdo->prepare('SELECT COUNT(*) FROM ' . $table . ' WHERE ' . $column . ' = ?');
-    $check->execute([$studentId]);
+$academicDeleteRestricted = false;
+try {
+    $pdo->prepare('DELETE FROM students WHERE id = ?')->execute([$studentId]);
+} catch (PDOException $error) {
+    $academicDeleteRestricted = true;
+}
+if (!$academicDeleteRestricted) {
+    fwrite(STDERR, "Academic records must prevent permanent student deletion.\n");
+    exit(1);
+}
 
-    if ((int) $check->fetchColumn() !== 0) {
-        fwrite(STDERR, "Delete cascade failed for " . $table . ".\n");
+$userDeleteRestricted = false;
+try {
+    $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$studentUserId]);
+} catch (PDOException $error) {
+    $userDeleteRestricted = true;
+}
+if (!$userDeleteRestricted) {
+    fwrite(STDERR, "Student-authored conversations and messages must prevent permanent account deletion.\n");
+    exit(1);
+}
+
+$studentStillExists = $pdo->prepare('SELECT COUNT(*) FROM students WHERE id = ?');
+$studentStillExists->execute([$studentId]);
+if ((int) $studentStillExists->fetchColumn() !== 1) {
+    fwrite(STDERR, "Student record must remain after a protected deletion attempt.\n");
+    exit(1);
+}
+
+foreach ([
+    'student_grades' => ['student_id', $studentId],
+    'student_homework_submissions' => ['student_id', $studentId],
+    'assessment_attempts' => ['student_id', $studentId],
+    'school_conversations' => ['created_by', $studentUserId],
+    'school_messages' => ['sender_id', $studentUserId]
+] as $table => $reference) {
+    $check = $pdo->prepare('SELECT COUNT(*) FROM ' . $table . ' WHERE ' . $reference[0] . ' = ?');
+    $check->execute([$reference[1]]);
+
+    if ((int) $check->fetchColumn() < 1) {
+        fwrite(STDERR, "Protected student history disappeared from " . $table . ".\n");
         exit(1);
     }
 }
 
-fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, relations, attendance/discipline retention, and delete rules verified.\n");
+fwrite(STDOUT, "MySQL schema smoke passed: " . count($expectedTables) . " tables, relations, student academic/communication retention, and delete rules verified.\n");
