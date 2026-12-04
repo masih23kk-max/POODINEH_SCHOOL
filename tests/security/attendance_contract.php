@@ -79,6 +79,22 @@ attendanceContractAssert(
     substr_count($studentHistoryMigration, 'ON DELETE RESTRICT') === count($studentHistoryConstraints),
     'Existing-database migration must convert every protected student-history foreign key to RESTRICT.'
 );
+$teacherHistoryMigration = file_get_contents(__DIR__ . '/../../database/migrations/2026_12_04_protect_teacher_authored_history.sql');
+$teacherHistoryConstraints = array(
+    'fk_class_schedules_teacher', 'fk_teacher_homework_teacher',
+    'fk_announcements_author', 'fk_assessment_teacher',
+    'fk_school_notification_author'
+);
+foreach ($teacherHistoryConstraints as $constraintName) {
+    attendanceContractAssert(
+        strpos($teacherHistoryMigration, $constraintName) !== false,
+        'Existing-database migration must protect ' . $constraintName . '.'
+    );
+}
+attendanceContractAssert(
+    substr_count($teacherHistoryMigration, 'ON DELETE RESTRICT') === count($teacherHistoryConstraints),
+    'Teacher history migration must convert every remaining teacher-authored foreign key to RESTRICT.'
+);
 $teacherAdminPage = file_get_contents(__DIR__ . '/../../admin/teachers.php');
 $teacherHistoryCheck = strpos($teacherAdminPage, '$protectedTeacherHistory = array(');
 $teacherCleanup = strpos($teacherAdminPage, '$tables = array(', $teacherHistoryCheck === false ? 0 : $teacherHistoryCheck);
