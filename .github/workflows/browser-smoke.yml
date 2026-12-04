@@ -451,6 +451,9 @@ jobs:
 
       - name: Validate bulk student import contract on PHP 7.4
         run: php tests/security/student_import_contract.php
+
+      - name: Validate parent management database error handling on PHP 7.4
+        run: php tests/security/parent_management_error_contract.php
   mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
