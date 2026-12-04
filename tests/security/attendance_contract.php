@@ -23,6 +23,7 @@ attendanceContractAssert($adminPage !== false && strpos($adminPage, '$requiredRo
 attendanceContractAssert(strpos($adminPage, 'COUNT(*)') !== false && strpos($adminPage, 'teacher_name') !== false && strpos($adminPage, 'htmlspecialchars') !== false, 'Administrator attendance report must summarize records, identify teachers and escape output.');
 attendanceContractAssert(strpos($adminDashboard, 'attendance.php') !== false, 'Administrator dashboard must link to attendance reporting.');
 attendanceContractAssert(strpos($schema, 'CREATE TABLE IF NOT EXISTS attendance_records') !== false && strpos($migration, 'CREATE TABLE IF NOT EXISTS attendance_records') !== false, 'Attendance table must exist in the fresh schema and upgrade migration.');
+attendanceContractAssert(strpos($migration, 'REFERENCES students (id) ON DELETE RESTRICT') !== false && strpos($migration, 'REFERENCES classes (id) ON DELETE RESTRICT') !== false && strpos($schema, 'CONSTRAINT fk_attendance_student FOREIGN KEY (student_id)') !== false && strpos($schema, 'REFERENCES students (id) ON DELETE RESTRICT') !== false && strpos($schema, 'CONSTRAINT fk_attendance_class FOREIGN KEY (class_id)') !== false && strpos($schema, 'REFERENCES classes (id) ON DELETE RESTRICT') !== false, 'Attendance history must be protected consistently in fresh installs and upgrades.');
 attendanceContractAssert(strpos($dashboard, 'attendance.php') !== false, 'Teacher dashboard must link to attendance management.');
 echo "Attendance access, validation and schema contract passed." . PHP_EOL;
 
