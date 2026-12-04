@@ -95,6 +95,32 @@ attendanceContractAssert(
     substr_count($teacherHistoryMigration, 'ON DELETE RESTRICT') === count($teacherHistoryConstraints),
     'Teacher history migration must convert every remaining teacher-authored foreign key to RESTRICT.'
 );
+$classHistoryMigration = file_get_contents(__DIR__ . '/../../database/migrations/2026_12_04_protect_class_linked_history.sql');
+$classHistoryConstraints = array(
+    'fk_class_schedules_class', 'fk_teacher_homework_class',
+    'fk_announcements_class', 'fk_assessment_class',
+    'fk_conversation_class', 'fk_school_notification_class'
+);
+foreach ($classHistoryConstraints as $constraintName) {
+    attendanceContractAssert(
+        strpos($classHistoryMigration, $constraintName) !== false,
+        'Existing-database migration must protect class-linked history in ' . $constraintName . '.'
+    );
+}
+attendanceContractAssert(
+    substr_count($classHistoryMigration, 'ON DELETE RESTRICT') === count($classHistoryConstraints),
+    'Class-linked school history migration must convert all six foreign keys to RESTRICT.'
+);
+foreach ($classHistoryConstraints as $constraintName) {
+    attendanceContractAssert(
+        strpos($schema, 'CONSTRAINT ' . $constraintName) !== false,
+        'Fresh-install schema must protect class-linked history in ' . $constraintName . '.'
+    );
+}
+attendanceContractAssert(
+    substr_count($schema, 'ON DELETE RESTRICT') >= count($classHistoryConstraints),
+    'Fresh-install schema must define restrictive class history foreign keys.'
+);
 $teacherAdminPage = file_get_contents(__DIR__ . '/../../admin/teachers.php');
 $teacherHistoryCheck = strpos($teacherAdminPage, '$protectedTeacherHistory = array(');
 $teacherCleanup = strpos($teacherAdminPage, '$tables = array(', $teacherHistoryCheck === false ? 0 : $teacherHistoryCheck);
