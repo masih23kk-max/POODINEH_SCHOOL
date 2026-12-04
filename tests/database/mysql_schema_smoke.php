@@ -238,7 +238,10 @@ $expectedRestrictConstraints = [
     'fk_assessment_attempt_student', 'fk_conversation_creator',
     'fk_school_message_sender', 'fk_class_schedules_teacher',
     'fk_teacher_homework_teacher', 'fk_announcements_author',
-    'fk_assessment_teacher', 'fk_school_notification_author'
+    'fk_assessment_teacher', 'fk_school_notification_author',
+    'fk_class_schedules_class', 'fk_teacher_homework_class',
+    'fk_announcements_class', 'fk_assessment_class',
+    'fk_conversation_class', 'fk_school_notification_class'
 ];
 $restrictCheck = $pdo->prepare(
     'SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS
