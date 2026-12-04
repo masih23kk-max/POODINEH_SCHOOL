@@ -784,8 +784,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->rollBack();
                 }
 
+                try {
+                    $deactivateTeacher = $pdo->prepare(
+                        "UPDATE users SET is_active = 0 WHERE id = ? AND role = 'teacher'"
+                    );
+                    $deactivateTeacher->execute(array($teacherId));
+                } catch (Exception $deactivateError) {
+                    // Keep the original deletion failure visible if deactivation also fails.
+                }
+
                 teacherNotice(
-                    'حساب به سوابق مدرسه متصل است؛ برای حفظ اطلاعات، غیرفعال شد.',
+                    'حذف دائمی انجام نشد؛ حساب معلم برای حفظ سوابق غیرفعال شد.',
                     'error'
                 );
             }
