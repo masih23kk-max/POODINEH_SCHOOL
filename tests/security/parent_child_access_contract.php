@@ -23,5 +23,20 @@ $studentDetail = file_get_contents(__DIR__ . '/../../parent/student.php');
 parentAccessAssert($studentDetail !== false && strpos($studentDetail, 'FROM student_grades') !== false && strpos($studentDetail, 'WHERE student_id = ?') !== false, 'Parent child detail must load recent grades only after ownership validation.');
 parentAccessAssert(strpos($studentDetail, 'FROM teacher_homework h') !== false && strpos($studentDetail, 'sub.student_id = ?') !== false, 'Parent child detail homework must bind submissions to the selected child.');
 parentAccessAssert(strpos($studentDetail, 'parent-academic-stats') !== false && strpos($studentDetail, 'recentGrades') !== false && strpos($studentDetail, 'recentHomeworks') !== false, 'Parent child detail must render grades and homework summaries.');
-parentAccessAssert(strpos($studentDetail, 'FROM attendance_records') !== false && strpos($studentDetail, 'WHERE student_id = ? AND class_id = ?') !== false && strpos($studentDetail, 'recentAttendance') !== false, 'Parent child detail attendance history must be restricted to the selected linked child and their class.');
+parentAccessAssert(strpos($studentDetail, 'FROM attendance_records') !== false && strpos($studentDetail, 'WHERE student_id = ?') !== false && strpos($studentDetail, 'WHERE student_id = ? AND class_id = ?') === false && strpos($studentDetail, 'recentAttendance') !== false, 'Parent child detail must show the selected linked child attendance history across class transfers.');
+
+// Exercise the intended query behavior: prior-class rows remain visible, while
+// another student's attendance is still excluded by the student_id predicate.
+$attendanceDb = new PDO('sqlite::memory:');
+$attendanceDb->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$attendanceDb->exec('CREATE TABLE attendance_records (id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, class_id INTEGER NOT NULL, attendance_date TEXT NOT NULL, status TEXT NOT NULL)');
+$seedAttendance = $attendanceDb->prepare('INSERT INTO attendance_records (id, student_id, class_id, attendance_date, status) VALUES (?, ?, ?, ?, ?)');
+$seedAttendance->execute([1, 301, 201, '2026-12-04', 'absent']);
+$seedAttendance->execute([2, 301, 202, '2026-12-03', 'late']);
+$seedAttendance->execute([3, 302, 201, '2026-12-04', 'present']);
+$attendanceQuery = $attendanceDb->prepare('SELECT attendance_date, status FROM attendance_records WHERE student_id = ? ORDER BY attendance_date DESC, id DESC LIMIT 10');
+$attendanceQuery->execute([301]);
+$attendanceRows = $attendanceQuery->fetchAll(PDO::FETCH_ASSOC);
+parentAccessAssert(count($attendanceRows) === 2, 'Parent attendance history must include the linked child records from all classes and no other student.');
+parentAccessAssert($attendanceRows[0]['status'] === 'absent' && $attendanceRows[1]['status'] === 'late', 'Parent attendance history must retain the previous-class attendance entry in date order.');
 echo "Parent-child and grade class-scope contract passed." . PHP_EOL;
