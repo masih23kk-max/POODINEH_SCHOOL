@@ -112,15 +112,13 @@ attendanceContractAssert(
     'Class-linked school history migration must convert all six foreign keys to RESTRICT.'
 );
 foreach ($classHistoryConstraints as $constraintName) {
+    $constraintPosition = strpos($schema, 'CONSTRAINT ' . $constraintName);
     attendanceContractAssert(
-        strpos($schema, 'CONSTRAINT ' . $constraintName) !== false,
-        'Fresh-install schema must protect class-linked history in ' . $constraintName . '.'
+        $constraintPosition !== false &&
+        strpos(substr($schema, $constraintPosition, 220), 'ON DELETE RESTRICT') !== false,
+        'Fresh-install schema must define ON DELETE RESTRICT for ' . $constraintName . '.'
     );
 }
-attendanceContractAssert(
-    substr_count($schema, 'ON DELETE RESTRICT') >= count($classHistoryConstraints),
-    'Fresh-install schema must define restrictive class history foreign keys.'
-);
 $teacherAdminPage = file_get_contents(__DIR__ . '/../../admin/teachers.php');
 $teacherHistoryCheck = strpos($teacherAdminPage, '$protectedTeacherHistory = array(');
 $teacherCleanup = strpos($teacherAdminPage, '$tables = array(', $teacherHistoryCheck === false ? 0 : $teacherHistoryCheck);
