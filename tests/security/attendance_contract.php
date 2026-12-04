@@ -60,6 +60,22 @@ foreach ($protectedStudentTables as $protectedTable) {
 attendanceContractAssert(strpos($studentAction, '$protectedStudentHistory = [') !== false && strpos($studentAction, 'status=history_protected') !== false, 'Permanent student deletion must detect protected academic and communication history before cleanup.');
 attendanceContractAssert(strpos($studentAction, 'array_keys($protectedStudentHistory)') !== false && strpos($studentAction, 'in_array($table, $protectedHistoryTables, true)') !== false, 'Generic related-record cleanup must never delete protected student history.');
 attendanceContractAssert(strpos($studentAdminPage, "'history_protected' =>") !== false && strpos($studentAdminPage, 'نمره‌ها، تکالیف، آزمون‌ها و پیام‌ها') !== false, 'Student deletion must explain that accounts with academic or communication history should be deactivated instead.');
+$studentHistoryMigration = file_get_contents(__DIR__ . '/../../database/migrations/2026_12_04_protect_student_academic_history.sql');
+$studentHistoryConstraints = array(
+    'fk_student_grades_student', 'fk_homework_submissions_student',
+    'fk_assessment_attempt_student', 'fk_conversation_creator',
+    'fk_school_message_sender'
+);
+foreach ($studentHistoryConstraints as $constraintName) {
+    attendanceContractAssert(
+        strpos($studentHistoryMigration, $constraintName) !== false,
+        'Existing-database migration must protect ' . $constraintName . '.'
+    );
+}
+attendanceContractAssert(
+    substr_count($studentHistoryMigration, 'ON DELETE RESTRICT') === count($studentHistoryConstraints),
+    'Existing-database migration must convert every protected student-history foreign key to RESTRICT.'
+);
 $teacherAdminPage = file_get_contents(__DIR__ . '/../../admin/teachers.php');
 $teacherHistoryCheck = strpos($teacherAdminPage, '$protectedTeacherHistory = array(');
 $teacherCleanup = strpos($teacherAdminPage, '$tables = array(', $teacherHistoryCheck === false ? 0 : $teacherHistoryCheck);
