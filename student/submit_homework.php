@@ -251,7 +251,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                              */
 
                             $htaccessPath = $uploadDirectory . '.htaccess';
-                            $htaccessContent = "Require all denied\\n";
+                            $htaccessContent = "Require all denied\n";
                             $existingProtection = is_file($htaccessPath)
                                 ? @file_get_contents($htaccessPath)
                                 : false;
