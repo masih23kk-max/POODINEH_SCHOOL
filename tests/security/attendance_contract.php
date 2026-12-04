@@ -53,7 +53,7 @@ $teacherAdminPage = file_get_contents(__DIR__ . '/../../admin/teachers.php');
 $teacherHistoryCheck = strpos($teacherAdminPage, '$protectedTeacherHistory = array(');
 $teacherCleanup = strpos($teacherAdminPage, '$tables = array(', $teacherHistoryCheck === false ? 0 : $teacherHistoryCheck);
 attendanceContractAssert($teacherHistoryCheck !== false && $teacherCleanup !== false && $teacherHistoryCheck < $teacherCleanup, 'Teacher history must be checked before deleting assignments or the user account.');
-foreach (array('teacher_homework', 'announcements', 'assessments', 'conversations', 'school_messages', 'school_notifications', 'class_schedules', 'attendance_records', 'student_discipline_records') as $protectedTable) {
+foreach (array('teacher_homework', 'school_announcements', 'teacher_assessments', 'school_conversations', 'school_messages', 'school_notifications', 'class_schedules', 'attendance_records', 'student_discipline_records') as $protectedTable) {
     attendanceContractAssert(strpos($teacherAdminPage, "'" . $protectedTable . "'") !== false, 'Teacher deletion must preserve linked history in ' . $protectedTable . '.');
 }
 attendanceContractAssert(strpos($teacherAdminPage, 'Teacher has linked school history; permanent deletion was blocked.') !== false, 'Teacher deletion must stop rather than cascade-delete school history.');
