@@ -90,6 +90,9 @@ jobs:
       - name: Validate bulk student import contract
         run: php tests/security/student_import_contract.php
 
+      - name: Validate safe administrator class management
+        run: php tests/security/class_management_contract.php
+
       - name: Validate announcement approval and audience controls
         run: php tests/security/announcement_approval_contract.php
 
@@ -475,6 +478,9 @@ jobs:
 
       - name: Validate class-linked history retention on PHP 7.4
         run: php tests/security/attendance_contract.php
+
+      - name: Validate safe administrator class management on PHP 7.4
+        run: php tests/security/class_management_contract.php
   mysql-schema-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
