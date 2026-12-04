@@ -57,4 +57,5 @@ foreach (array('teacher_homework', 'school_announcements', 'teacher_assessments'
     attendanceContractAssert(strpos($teacherAdminPage, "'" . $protectedTable . "'") !== false, 'Teacher deletion must preserve linked history in ' . $protectedTable . '.');
 }
 attendanceContractAssert(strpos($teacherAdminPage, 'Teacher has linked school history; permanent deletion was blocked.') !== false, 'Teacher deletion must stop rather than cascade-delete school history.');
+attendanceContractAssert(strpos($teacherAdminPage, "UPDATE users SET is_active = 0 WHERE id = ? AND role = 'teacher'") !== false, 'Teacher accounts blocked by history retention must actually be deactivated.');
 attendanceContractAssert(strpos($studentDashboard, 'discipline.php') !== false && strpos($parentDashboard, 'discipline.php?student_id=') !== false && strpos($adminDashboard, 'discipline.php') !== false && strpos($teacherDashboard, 'discipline.php') !== false, 'Student and parent dashboards must link to their discipline history.');
