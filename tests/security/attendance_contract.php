@@ -49,4 +49,12 @@ $studentAdminPage = file_get_contents(__DIR__ . '/../../admin/students.php');
 attendanceContractAssert($studentAction !== false && strpos($studentAction, 'attendance_records WHERE student_id = ?') !== false && strpos($studentAction, 'student_discipline_records WHERE student_id = ?') !== false, 'Permanent student deletion must detect protected attendance and discipline history before cleanup.');
 attendanceContractAssert(strpos($studentAction, 'status=history_protected') !== false && strpos($studentAdminPage, "'history_protected' =>") !== false, 'Student deletion must explain that accounts with protected history should be deactivated instead.');
 attendanceContractAssert(strpos($studentAction, "['attendance_records', 'student_discipline_records']") !== false && strpos($studentAction, 'in_array($table, $protectedHistoryTables, true)') !== false, 'Generic related-record cleanup must never delete attendance or discipline history.');
+$teacherAdminPage = file_get_contents(__DIR__ . '/../../admin/teachers.php');
+$teacherHistoryCheck = strpos($teacherAdminPage, '$protectedTeacherHistory = array(');
+$teacherCleanup = strpos($teacherAdminPage, '$tables = array(', $teacherHistoryCheck === false ? 0 : $teacherHistoryCheck);
+attendanceContractAssert($teacherHistoryCheck !== false && $teacherCleanup !== false && $teacherHistoryCheck < $teacherCleanup, 'Teacher history must be checked before deleting assignments or the user account.');
+foreach (array('teacher_homework', 'announcements', 'assessments', 'conversations', 'school_messages', 'school_notifications', 'class_schedules', 'attendance_records', 'student_discipline_records') as $protectedTable) {
+    attendanceContractAssert(strpos($teacherAdminPage, "'" . $protectedTable . "'") !== false, 'Teacher deletion must preserve linked history in ' . $protectedTable . '.');
+}
+attendanceContractAssert(strpos($teacherAdminPage, 'Teacher has linked school history; permanent deletion was blocked.') !== false, 'Teacher deletion must stop rather than cascade-delete school history.');
 attendanceContractAssert(strpos($studentDashboard, 'discipline.php') !== false && strpos($parentDashboard, 'discipline.php?student_id=') !== false && strpos($adminDashboard, 'discipline.php') !== false && strpos($teacherDashboard, 'discipline.php') !== false, 'Student and parent dashboards must link to their discipline history.');
