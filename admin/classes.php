@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new InvalidArgumentException('پایه تحصیلی معتبر نیست.');
                 }
                 if ($className === '' || classInputLength($className) > 50) {
-                    throw new InvalidArgumentException('نام کلاس باید بین ۱ تا ۵۰ نویسه باشد.');
+                    throw new InvalidArgumentException('نام کلاس را وارد کنید.');
                 }
 
                 $duplicate = $pdo->prepare(
