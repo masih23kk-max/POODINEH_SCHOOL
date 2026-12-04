@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS student_grades (
   PRIMARY KEY (id),
   KEY idx_student_grades_student_created (student_id, created_at),
   CONSTRAINT fk_student_grades_student FOREIGN KEY (student_id)
-    REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE
+    REFERENCES students (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS class_schedules (
@@ -194,7 +194,7 @@ CREATE TABLE IF NOT EXISTS student_homework_submissions (
   CONSTRAINT fk_homework_submissions_homework FOREIGN KEY (homework_id)
     REFERENCES teacher_homework (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_homework_submissions_student FOREIGN KEY (student_id)
-    REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE
+    REFERENCES students (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS parents (
@@ -298,7 +298,7 @@ CREATE TABLE IF NOT EXISTS assessment_attempts (
   CONSTRAINT fk_assessment_attempt_assessment FOREIGN KEY (assessment_id)
     REFERENCES teacher_assessments (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_assessment_attempt_student FOREIGN KEY (student_id)
-    REFERENCES students (id) ON DELETE CASCADE ON UPDATE CASCADE
+    REFERENCES students (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS assessment_attempt_answers (
@@ -331,7 +331,7 @@ CREATE TABLE IF NOT EXISTS school_conversations (
   CONSTRAINT fk_conversation_class FOREIGN KEY (class_id)
     REFERENCES classes (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_conversation_creator FOREIGN KEY (created_by)
-    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+    REFERENCES users (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS conversation_members (
@@ -362,7 +362,7 @@ CREATE TABLE IF NOT EXISTS school_messages (
   CONSTRAINT fk_school_message_conversation FOREIGN KEY (conversation_id)
     REFERENCES school_conversations (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_school_message_sender FOREIGN KEY (sender_id)
-    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
+    REFERENCES users (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
