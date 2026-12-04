@@ -519,6 +519,13 @@ jobs:
         run: |
           test "$(mysql --host=127.0.0.1 --user=root --batch --skip-column-names poodineh_school -e "SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND DELETE_RULE = 'RESTRICT' AND CONSTRAINT_NAME IN ('fk_class_schedules_class','fk_teacher_homework_class','fk_announcements_class','fk_assessment_class','fk_conversation_class','fk_school_notification_class')")" = "6"
 
+      - name: Apply teacher assignment deletion protection migration on MySQL
+        run: mysql --host=127.0.0.1 --user=root poodineh_school < database/migrations/2026_12_04_protect_teacher_assignments.sql
+
+      - name: Verify teacher assignment restrictions on MySQL
+        run: |
+          test "$(mysql --host=127.0.0.1 --user=root --batch --skip-column-names poodineh_school -e "SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND DELETE_RULE = 'RESTRICT' AND CONSTRAINT_NAME IN ('fk_teacher_assignments_teacher','fk_teacher_assignments_class')")" = "2"
+
       - name: Apply optional homework deadline migration on MySQL
         run: mysql --host=127.0.0.1 --user=root poodineh_school < database/migrations/2026_12_04_optional_homework_due_date.sql
 
