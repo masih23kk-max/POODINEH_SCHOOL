@@ -43,7 +43,7 @@ foreach (array_filter(array_map('trim', explode(';', $migrationSql))) as $statem
 $studentHistoryMigrationPath = __DIR__ . '/../../database/migrations/2026_12_04_protect_student_academic_history.sql';
 $studentHistoryMigrationSql = file_get_contents($studentHistoryMigrationPath);
 if ($studentHistoryMigrationSql === false) {
-    fwrite(STDERR, "Student history-retention migration is missing.\\n");
+    fwrite(STDERR, "Student history-retention migration is missing.\n");
     exit(1);
 }
 $studentHistoryMigrationSql = preg_replace('/^\\s*--.*$/m', '', $studentHistoryMigrationSql);
