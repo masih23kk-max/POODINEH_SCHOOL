@@ -497,6 +497,14 @@ jobs:
       - name: Import schema and verify MySQL relations
         run: php tests/database/mysql_schema_smoke.php
 
+      - name: Apply optional homework deadline migration on MySQL
+        run: mysql --host=127.0.0.1 --user=root poodineh_school < database/migrations/2026_12_04_optional_homework_due_date.sql
+
+      - name: Verify homework columns after MySQL migration
+        run: |
+          test "$(mysql --host=127.0.0.1 --user=root --batch --skip-column-names poodineh_school -e "SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'teacher_homework' AND COLUMN_NAME = 'due_at'")" = "YES"
+          test "$(mysql --host=127.0.0.1 --user=root --batch --skip-column-names poodineh_school -e "SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'teacher_homework' AND COLUMN_NAME = 'title'")" = "200"
+
       - name: Configure isolated CI database connection
         run: |
           cat > config/database.php <<'PHP'
