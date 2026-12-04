@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
                 $duplicate->execute([$grade, $className]);
                 if ($duplicate->fetchColumn()) {
-                    throw new InvalidArgumentException('این نام کلاس قبلاً برای این پایه ثبت شده است.');
+                    throw new InvalidArgumentException('این کلاس قبلاً برای این پایه ساخته شده است.');
                 }
 
                 $insert = $pdo->prepare(
