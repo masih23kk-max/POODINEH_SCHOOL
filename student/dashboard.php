@@ -169,6 +169,11 @@ try {
                 <span>تغییر رمز ورود</span>
             </a>
 
+            <a href="discipline.php" class="nav-link">
+                <span>⚖️</span>
+                <span>سوابق انضباطی من</span>
+            </a>
+
             <a href="messages.php" class="nav-link">
                 <span>💬</span>
                 <span>پیام‌رسان مدرسه</span>
