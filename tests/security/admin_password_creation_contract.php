@@ -24,14 +24,16 @@ $students = file_get_contents(__DIR__ . '/../../admin/students.php');
 adminPasswordCreationAssert(
     strpos($parents, "require_once __DIR__ . '/../includes/password_policy.php';") !== false
         && strpos($parents, 'poodinehPasswordWithinHashLimit($password)') !== false
-        && strpos($parents, 'بیش از ۷۲ بایت') !== false,
+        && strpos($parents, 'بیش از ۷۲ بایت') !== false
+        && strpos($parents, 'minlength="8" maxlength="72"') !== false,
     'Parent account creation must enforce the bcrypt byte limit.'
 );
 
 adminPasswordCreationAssert(
     strpos($students, "require_once __DIR__ . '/../includes/password_policy.php';") !== false
         && strpos($students, 'poodinehPasswordWithinHashLimit($password)') !== false
-        && strpos($students, 'حداکثر ۷۲ بایت') !== false,
+        && strpos($students, 'حداکثر ۷۲ بایت') !== false
+        && strpos($students, 'maxlength="72"') !== false,
     'Manual student account creation must enforce the bcrypt byte limit.'
 );
 
