@@ -28,7 +28,7 @@ try {
          INNER JOIN classes c ON c.id = h.class_id
              AND c.is_active = 1
              AND c.grade IN (7, 8, 9)
-         WHERE h.teacher_id = ? AND h.is_active = 1 AND h.due_at >= ?");
+         WHERE h.teacher_id = ? AND h.is_active = 1 AND (h.due_at IS NULL OR h.due_at >= ?)");
     $stmt->execute(array($userId, $currentSchoolTime));
     $homeworkCount = (int) $stmt->fetchColumn();
 
