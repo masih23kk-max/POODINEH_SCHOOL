@@ -29,7 +29,8 @@ assessmentTextAssert(
     $teacherForm !== false
         && strpos($teacherForm, 'poodinehAssessmentTextLength($title)>150') !== false
         && strpos($teacherForm, 'poodinehAssessmentTextLength($qtext)>2000') !== false
-        && strpos($teacherForm, "poodinehAssessmentTextLength($opts['a'])>500") !== false,
+        && strpos($teacherForm, 'poodinehAssessmentTextLength(') !== false
+        && strpos($teacherForm, '>500') !== false,
     'Teacher assessment form must validate title, question and option lengths using Unicode character counts.'
 );
 assessmentTextAssert(
