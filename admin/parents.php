@@ -4,6 +4,7 @@ date_default_timezone_set('Asia/Tehran');
 
 $requiredRole = 'admin';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/password_policy.php';
 
 /* =====================================================
    تنظیمات و توابع
@@ -133,6 +134,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (strlen($password) < 8) {
                     throw new Exception('رمز عبور باید حداقل ۸ کاراکتر باشد.');
+                }
+
+                if (!poodinehPasswordWithinHashLimit($password)) {
+                    throw new Exception('رمز عبور نباید بیش از ۷۲ بایت باشد تا هنگام هش‌سازی کوتاه نشود.');
                 }
 
                 if (strlen($phone) > 20) {
