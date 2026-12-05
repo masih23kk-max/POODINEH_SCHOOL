@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ) {
         $errorMessage = 'تمام فیلدها را تکمیل کنید.';
 
-    } elseif (strlen($newPassword) < 8) {
+    } elseif (!poodinehPasswordMeetsMinimumLength($newPassword)) {
         $errorMessage =
             'رمز جدید باید حداقل ۸ کاراکتر باشد.';
 

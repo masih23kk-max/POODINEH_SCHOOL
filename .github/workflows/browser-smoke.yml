@@ -69,6 +69,9 @@ jobs:
       - name: Validate password hash byte limit
         run: php tests/security/password_length_contract.php
 
+      - name: Validate teacher temporary password strength
+        run: php tests/security/teacher_temporary_password_contract.php
+
       - name: Validate administrator-created account password limits
         run: php tests/security/admin_password_creation_contract.php
 
@@ -464,6 +467,9 @@ jobs:
 
       - name: Validate password hash byte limit on PHP 7.4
         run: php tests/security/password_length_contract.php
+
+      - name: Validate teacher temporary password strength on PHP 7.4
+        run: php tests/security/teacher_temporary_password_contract.php
 
       - name: Validate administrator-created account password limits on PHP 7.4
         run: php tests/security/admin_password_creation_contract.php

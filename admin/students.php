@@ -365,11 +365,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || $_POST
             $messageType = 'error';
 
         } elseif (
-            strlen($password) < 8 ||
+            !poodinehPasswordMeetsMinimumLength($password) ||
             !poodinehPasswordWithinHashLimit($password)
         ) {
 
-            $message = 'رمز عبور باید بین ۸ بایت و حداکثر ۷۲ بایت باشد.';
+            $message = 'رمز عبور باید حداقل ۸ نویسه و حداکثر ۷۲ بایت باشد.';
             $messageType = 'error';
 
         } elseif (!in_array($gender, ['', 'male', 'female'], true)) {

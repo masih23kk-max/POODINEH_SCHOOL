@@ -14,3 +14,20 @@ if (!function_exists('poodinehPasswordWithinHashLimit')) {
             && strlen($password) <= POODINEH_PASSWORD_MAX_BYTES;
     }
 }
+
+/**
+ * Require at least eight Unicode code points, independently of UTF-8 byte size.
+ * Invalid UTF-8 and non-string inputs fail closed.
+ */
+if (!function_exists('poodinehPasswordMeetsMinimumLength')) {
+    function poodinehPasswordMeetsMinimumLength($password)
+    {
+        if (!is_string($password)) {
+            return false;
+        }
+
+        $length = preg_match_all('/[\\s\\S]/u', $password, $matches);
+
+        return $length !== false && $length >= 8;
+    }
+}

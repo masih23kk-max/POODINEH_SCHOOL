@@ -40,7 +40,7 @@ if (!preg_match('/^[a-zA-Z0-9_.-]{3,50}$/', $username)) {
     exit(1);
 }
 
-if (strlen($password) < 8) {
+if (!poodinehPasswordMeetsMinimumLength($password)) {
     fwrite(STDERR, "رمز عبور باید حداقل ۸ کاراکتر باشد.\n");
     exit(1);
 }

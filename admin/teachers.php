@@ -407,7 +407,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 teacherMakeUsername($fullName)
             );
 
-            $temporaryPassword = bin2hex(random_bytes(4));
+            $temporaryPassword = bin2hex(random_bytes(16));
             $passwordHash = password_hash(
                 $temporaryPassword,
                 PASSWORD_DEFAULT
@@ -473,7 +473,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new Exception('معلم موردنظر پیدا نشد.');
             }
 
-            $temporaryPassword = bin2hex(random_bytes(4));
+            $temporaryPassword = bin2hex(random_bytes(16));
             $passwordHash = password_hash(
                 $temporaryPassword,
                 PASSWORD_DEFAULT
