@@ -77,8 +77,8 @@ $conversationPdo = new PDO('sqlite::memory:');
 $conversationPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $conversationPdo->exec('CREATE TABLE conversation_members (conversation_id INTEGER NOT NULL, user_id INTEGER NOT NULL)');
 $conversationPdo->exec('CREATE TABLE school_messages (id INTEGER PRIMARY KEY, conversation_id INTEGER NOT NULL, sender_id INTEGER NOT NULL)');
-$conversationPdo->exec('INSERT INTO conversation_members (conversation_id, user_id) VALUES (100, 10), (200, 20), (300, 30)');
-$conversationPdo->exec('INSERT INTO school_messages (conversation_id, sender_id) VALUES (100, 99), (300, 30)');
+$conversationPdo->exec('INSERT INTO conversation_members (conversation_id, user_id) VALUES (100, 10), (200, 20), (300, 30), (400, 12)');
+$conversationPdo->exec('INSERT INTO school_messages (conversation_id, sender_id) VALUES (100, 99), (300, 30), (400, 99)');
 $receivedCheck = $conversationPdo->prepare(
     'SELECT 1 FROM conversation_members cm
      INNER JOIN school_messages sm ON sm.conversation_id = cm.conversation_id
