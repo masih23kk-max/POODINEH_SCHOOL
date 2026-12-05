@@ -1093,7 +1093,7 @@ if ($editParent) {
 
                         <label for="password">رمز عبور اولیه</label>
                         <input type="password" id="password" name="password"
-                               minlength="8" required>
+                               minlength="8" maxlength="72" required>
 
                         <label for="phone">شماره تماس (اختیاری)</label>
                         <input type="text" id="phone" name="phone" maxlength="20">
