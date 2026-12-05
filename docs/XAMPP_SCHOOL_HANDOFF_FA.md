@@ -23,7 +23,7 @@
 3. از دیتابیس خروجی بگیرید. اگر برای MySQL رمز تعیین شده، دستور از شما رمز را می‌پرسد:
 
    ```bat
-   C:\xampp\mysql\bin\mysqldump.exe -u root -p --single-transaction --routines --triggers poodineh_school > C:\Poodineh_Backups\before_update\poodineh_school.sql
+   C:\xampp\mysql\bin\mysqldump.exe -u root -p --default-character-set=utf8mb4 --single-transaction --routines --triggers poodineh_school > C:\Poodineh_Backups\before_update\poodineh_school.sql
    ```
 
    اگر حساب root در نصب محلی بدون رمز است، گزینه‌ی `-p` را حذف کنید.
@@ -74,12 +74,12 @@
 
 **بازگردانی دیتابیس را فقط پس از توقف استفاده انجام دهید؛ این کار داده‌های فعلی دیتابیس مقصد را جایگزین می‌کند.**
 
-1. Apache و MySQL را از کنترل‌پنل XAMPP متوقف نکنید مگر اینکه روند پشتیبان‌گیری/بازیابی یا فایل‌ها نیازمند توقف سرویس باشد؛ اما دسترسی کاربران به سامانه باید قطع باشد.
+1. همه‌ی کاربران باید از سامانه خارج باشند و هنگام بازیابی هیچ ثبت یا تغییری در اطلاعات انجام نشود. برای واردکردن فایل SQL از phpMyAdmin یا `mysql.exe`، سرویس MySQL باید روشن بماند. Apache را فقط زمانی متوقف کنید که بازیابی را از Command Prompt انجام می‌دهید و به phpMyAdmin نیاز ندارید.
 2. دیتابیس مقصد را در phpMyAdmin خالی/بازسازی کنید یا یک دیتابیس جداگانه‌ی بازیابی بسازید.
 3. فایل SQL را با دستور زیر در دیتابیس مقصد وارد کنید:
 
    ```bat
-   C:\xampp\mysql\bin\mysql.exe -u root -p poodineh_school < C:\Poodineh_Backups\before_update\poodineh_school.sql
+   C:\xampp\mysql\bin\mysql.exe -u root -p --default-character-set=utf8mb4 poodineh_school < C:\Poodineh_Backups\before_update\poodineh_school.sql
    ```
 
 4. پوشه‌ی uploads را از backup به مسیر پروژه برگردانید. قبل از جایگزینی، پوشه‌ی فعلی را جداگانه نگه دارید.
