@@ -66,6 +66,9 @@ jobs:
       - name: Validate login rate limit
         run: php tests/security/login_rate_limit_contract.php
 
+      - name: Validate password hash byte limit
+        run: php tests/security/password_length_contract.php
+
       - name: Validate Apache access-control rules
         run: php tests/security/apache_hardening_contract.php
 
@@ -455,6 +458,9 @@ jobs:
 
       - name: Validate login rate limit on PHP 7.4
         run: php tests/security/login_rate_limit_contract.php
+
+      - name: Validate password hash byte limit on PHP 7.4
+        run: php tests/security/password_length_contract.php
 
       - name: Validate active student and teacher class scopes on PHP 7.4
         run: php tests/security/active_student_class_scope_contract.php

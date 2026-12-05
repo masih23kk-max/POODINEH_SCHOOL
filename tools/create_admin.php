@@ -11,6 +11,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/password_policy.php';
 
 function adminSetupPrompt($label)
 {
@@ -41,6 +42,11 @@ if (!preg_match('/^[a-zA-Z0-9_.-]{3,50}$/', $username)) {
 
 if (strlen($password) < 8) {
     fwrite(STDERR, "رمز عبور باید حداقل ۸ کاراکتر باشد.\n");
+    exit(1);
+}
+
+if (!poodinehPasswordWithinHashLimit($password)) {
+    fwrite(STDERR, "رمز عبور نباید بیش از ۷۲ بایت باشد تا هنگام هش‌سازی کوتاه نشود.\\n");
     exit(1);
 }
 
