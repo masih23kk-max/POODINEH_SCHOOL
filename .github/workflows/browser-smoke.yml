@@ -509,6 +509,9 @@ jobs:
           extensions: pdo_mysql
           coverage: none
 
+      - name: Exercise all existing-database migrations on MySQL
+        run: php tests/database/mysql_migration_smoke.php
+
       - name: Import schema and verify MySQL relations
         run: php tests/database/mysql_schema_smoke.php
 
