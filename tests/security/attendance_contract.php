@@ -158,4 +158,18 @@ foreach (array('teacher_homework', 'school_announcements', 'teacher_assessments'
 }
 attendanceContractAssert(strpos($teacherAdminPage, 'Teacher has linked school history; permanent deletion was blocked.') !== false, 'Teacher deletion must stop rather than cascade-delete school history.');
 attendanceContractAssert(strpos($teacherAdminPage, "UPDATE users SET is_active = 0 WHERE id = ? AND role = 'teacher'") !== false, 'Teacher accounts blocked by history retention must actually be deactivated.');
+$teacherReceivedGuard = strpos($teacherAdminPage, '$receivedTeacherMessageHistory = $pdo->prepare(');
+$teacherCleanupPosition = strpos($teacherAdminPage, '$tables = array(', $teacherReceivedGuard === false ? 0 : $teacherReceivedGuard);
+attendanceContractAssert(
+    $teacherReceivedGuard !== false &&
+    $teacherCleanupPosition !== false &&
+    $teacherReceivedGuard < $teacherCleanupPosition &&
+    strpos($teacherAdminPage, 'FROM conversation_members cm') !== false &&
+    strpos($teacherAdminPage, 'INNER JOIN school_messages sm') !== false &&
+    strpos($teacherAdminPage, 'WHERE cm.user_id = ?') !== false,
+    'Permanent teacher deletion must preserve conversations containing received messages.'
+);
+$receivedCheck->execute([12]);
+attendanceContractAssert((bool) $receivedCheck->fetchColumn(), 'A teacher who only received messages must retain their conversation history.');
+
 attendanceContractAssert(strpos($studentDashboard, 'discipline.php') !== false && strpos($parentDashboard, 'discipline.php?student_id=') !== false && strpos($adminDashboard, 'discipline.php') !== false && strpos($teacherDashboard, 'discipline.php') !== false, 'Student and parent dashboards must link to their discipline history.');
