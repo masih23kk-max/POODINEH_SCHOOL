@@ -126,6 +126,26 @@ try {
             'school_conversations' => ['created_by', $userId]
         ];
 
+        /*
+         * A student may only have received messages (or participated in a class
+         * conversation) without ever sending one. Preserve those conversations too.
+         */
+        $receivedMessageHistory = $pdo->prepare("
+            SELECT 1
+            FROM conversation_members cm
+            INNER JOIN school_messages sm
+                ON sm.conversation_id = cm.conversation_id
+            WHERE cm.user_id = ?
+            LIMIT 1
+        ");
+        $receivedMessageHistory->execute([$userId]);
+
+        if ($receivedMessageHistory->fetchColumn()) {
+            $pdo->rollBack();
+            header('Location: students.php?status=history_protected#students-list');
+            exit;
+        }
+
         foreach ($protectedStudentHistory as $historyTable => $historyDetails) {
             $historyColumn = $historyDetails[0];
             $historyValue = $historyDetails[1];
