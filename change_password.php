@@ -5,6 +5,7 @@ poodineh_start_session();
 date_default_timezone_set('Asia/Tehran');
 
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/password_policy.php';
 
 /* بررسی ورود و نقش کاربر */
 if (
@@ -82,6 +83,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (strlen($newPassword) < 8) {
         $errorMessage =
             'رمز جدید باید حداقل ۸ کاراکتر باشد.';
+
+    } elseif (!poodinehPasswordWithinHashLimit($newPassword)) {
+        $errorMessage =
+            'رمز جدید نباید بیشتر از ۷۲ بایت باشد؛ این محدودیت برای جلوگیری از کوتاه‌شدن رمز هنگام هش‌سازی است.';
 
     } elseif ($newPassword !== $confirmPassword) {
         $errorMessage =
