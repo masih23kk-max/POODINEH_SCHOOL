@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                 }
 
-                if (strlen($password) < 8) {
+                if (!poodinehPasswordMeetsMinimumLength($password)) {
                     throw new Exception('رمز عبور باید حداقل ۸ کاراکتر باشد.');
                 }
 
