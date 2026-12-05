@@ -3,6 +3,7 @@ date_default_timezone_set('Asia/Tehran');
 
 $requiredRole = 'admin';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/password_policy.php';
 
 if (empty($_SESSION['students_csrf'])) {
     $_SESSION['students_csrf'] = bin2hex(random_bytes(32));
@@ -365,10 +366,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || $_POST
 
         } elseif (
             strlen($password) < 8 ||
-            strlen($password) > 100
+            !poodinehPasswordWithinHashLimit($password)
         ) {
 
-            $message = 'رمز عبور باید بین ۸ تا ۱۰۰ کاراکتر باشد.';
+            $message = 'رمز عبور باید بین ۸ بایت و حداکثر ۷۲ بایت باشد.';
             $messageType = 'error';
 
         } elseif (!in_array($gender, ['', 'male', 'female'], true)) {
@@ -1259,7 +1260,7 @@ $lastStudent = min($offset + $perPage, $totalStudents);
                     id="password"
                     name="password"
                     minlength="8"
-                    maxlength="100"
+                    maxlength="72"
                     autocomplete="off"
                     autocapitalize="off"
                     spellcheck="false"
