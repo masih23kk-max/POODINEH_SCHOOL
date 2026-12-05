@@ -42,7 +42,7 @@ jobs:
 
       - name: Validate homework form and database schema compatibility
         run: php tests/security/homework_form_schema_contract.php
- 
+
       - name: Validate teacher dashboard counts homework without deadlines
         run: php tests/security/teacher_dashboard_homework_count_contract.php
 
