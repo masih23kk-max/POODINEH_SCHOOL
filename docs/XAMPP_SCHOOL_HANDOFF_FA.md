@@ -8,7 +8,7 @@
 - PHP دارای PDO، PDO MySQL و fileinfo.
 - فضای کافی برای دیتابیس و تصاویر تکالیف.
 - دسترسی مدیریتی برای تهیه‌ی backup و نصب.
-- مسیر پروژه: `C:\\xampp\\htdocs\\Poodineh_school\\`
+- مسیر پروژه: `C:\xampp\htdocs\Poodineh_school\`
 - نام دیتابیس: `poodineh_school`
 
 ## ۲. تهیه‌ی نسخه‌ی پشتیبان پیش از نصب یا migration
@@ -17,20 +17,20 @@
 2. در Command Prompt یک پوشه‌ی تاریخ‌دار برای backup بسازید؛ مثال:
 
    ```bat
-   mkdir C:\\Poodineh_Backups\\before_update
+   mkdir C:\Poodineh_Backups\before_update
    ```
 
 3. از دیتابیس خروجی بگیرید. اگر برای MySQL رمز تعیین شده، دستور از شما رمز را می‌پرسد:
 
    ```bat
-   C:\\xampp\\mysql\\bin\\mysqldump.exe -u root -p --single-transaction --routines --triggers poodineh_school > C:\\Poodineh_Backups\\before_update\\poodineh_school.sql
+   C:\xampp\mysql\bin\mysqldump.exe -u root -p --single-transaction --routines --triggers poodineh_school > C:\Poodineh_Backups\before_update\poodineh_school.sql
    ```
 
    اگر حساب root در نصب محلی بدون رمز است، گزینه‌ی `-p` را حذف کنید.
 4. فایل‌های ارسالی دانش‌آموزان را هم کپی کنید؛ مسیر اصلی پوشه‌ی آپلود را در پروژه بررسی کنید:
 
    ```bat
-   xcopy C:\\xampp\\htdocs\\Poodineh_school\\uploads C:\\Poodineh_Backups\\before_update\\uploads /E /I /H /Y
+   xcopy C:\xampp\htdocs\Poodineh_school\uploads C:\Poodineh_Backups\before_update\uploads /E /I /H /Y
    ```
 
 5. مطمئن شوید فایل SQL وجود دارد و حجم آن صفر نیست. چند فایل تصویر نمونه را هم از پوشه‌ی backup بررسی کنید.
@@ -40,13 +40,13 @@
 
 ## ۳. نصب تازه
 
-1. پروژه را در `C:\\xampp\\htdocs\\Poodineh_school\\` قرار دهید.
+1. پروژه را در `C:\xampp\htdocs\Poodineh_school\` قرار دهید.
 2. در phpMyAdmin دیتابیس `poodineh_school` را بسازید و `database/schema.sql` را فقط برای دیتابیس تازه وارد کنید.
 3. فایل نمونه‌ی اتصال را کپی کنید:
 
    ```bat
-   cd /d C:\\xampp\\htdocs\\Poodineh_school
-   copy config\\database.example.php config\\database.php
+   cd /d C:\xampp\htdocs\Poodineh_school
+   copy config\database.example.php config\database.php
    ```
 
 4. مقادیر میزبان، نام دیتابیس، نام کاربری و رمز MySQL را در `config/database.php` با تنظیمات همان رایانه هماهنگ کنید. این فایل محلی و محرمانه است و نباید در Git بارگذاری شود.
@@ -55,7 +55,7 @@
 7. اگر حساب مدیر اولیه وجود ندارد، از Command Prompt اجرا کنید:
 
    ```bat
-   C:\\xampp\\php\\php.exe C:\\xampp\\htdocs\\Poodineh_school\\tools\\create_admin.php
+   C:\xampp\php\php.exe C:\xampp\htdocs\Poodineh_school\tools\create_admin.php
    ```
 
    این ابزار فقط برای ایجاد مدیر اولیه است. اگر مدیر از قبل وجود دارد، دوباره اجرا نکنید. رمز اولیه را امن نگه دارید و در اولین ورود تغییر دهید.
@@ -79,7 +79,7 @@
 3. فایل SQL را با دستور زیر در دیتابیس مقصد وارد کنید:
 
    ```bat
-   C:\\xampp\\mysql\\bin\\mysql.exe -u root -p poodineh_school < C:\\Poodineh_Backups\\before_update\\poodineh_school.sql
+   C:\xampp\mysql\bin\mysql.exe -u root -p poodineh_school < C:\Poodineh_Backups\before_update\poodineh_school.sql
    ```
 
 4. پوشه‌ی uploads را از backup به مسیر پروژه برگردانید. قبل از جایگزینی، پوشه‌ی فعلی را جداگانه نگه دارید.
