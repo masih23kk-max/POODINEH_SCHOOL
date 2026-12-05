@@ -18,7 +18,7 @@ passwordLengthAssert(poodinehPasswordMeetsMinimumLength(str_repeat('a', 8)), 'Ei
 passwordLengthAssert(!poodinehPasswordMeetsMinimumLength(str_repeat('a', 7)), 'Seven ASCII characters must fail the minimum length.');
 passwordLengthAssert(poodinehPasswordMeetsMinimumLength(str_repeat('ش', 8)), 'Eight Persian Unicode code points must meet the minimum length.');
 passwordLengthAssert(!poodinehPasswordMeetsMinimumLength(str_repeat('ش', 7)), 'Seven Persian Unicode code points must fail the minimum length.');
-passwordLengthAssert(!poodinehPasswordMeetsMinimumLength("\\xFF"), 'Invalid UTF-8 passwords must fail the minimum length.');
+passwordLengthAssert(!poodinehPasswordMeetsMinimumLength("\xFF"), 'Invalid UTF-8 passwords must fail the minimum length.');
 passwordLengthAssert(!poodinehPasswordMeetsMinimumLength(null), 'Non-string passwords must fail the minimum length.');
 
 
@@ -26,12 +26,14 @@ $changePassword = file_get_contents(__DIR__ . '/../../change_password.php');
 $createAdmin = file_get_contents(__DIR__ . '/../../tools/create_admin.php');
 passwordLengthAssert(
     strpos($changePassword, "require_once __DIR__ . '/includes/password_policy.php';") !== false
-        && strpos($changePassword, 'poodinehPasswordWithinHashLimit($newPassword)') !== false,
+        && strpos($changePassword, 'poodinehPasswordWithinHashLimit($newPassword)') !== false
+        && strpos($changePassword, 'poodinehPasswordMeetsMinimumLength($newPassword)') !== false,
     'Password change must enforce the shared bcrypt byte limit.'
 );
 passwordLengthAssert(
     strpos($createAdmin, "require_once __DIR__ . '/../includes/password_policy.php';") !== false
-        && strpos($createAdmin, 'poodinehPasswordWithinHashLimit($password)') !== false,
+        && strpos($createAdmin, 'poodinehPasswordWithinHashLimit($password)') !== false
+        && strpos($createAdmin, 'poodinehPasswordMeetsMinimumLength($password)') !== false,
     'CLI administrator creation must enforce the shared bcrypt byte limit.'
 );
 
