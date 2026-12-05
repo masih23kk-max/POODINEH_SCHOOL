@@ -23,7 +23,7 @@
 3. از دیتابیس خروجی بگیرید. اگر برای MySQL رمز تعیین شده، دستور از شما رمز را می‌پرسد:
 
    ```bat
-   C:\xampp\mysql\bin\mysqldump.exe -u root -p --single-transaction --routines --triggers poodineh_school > C:\Poodineh_Backups\before_update\poodineh_school.sql
+   C:\xampp\mysql\bin\mysqldump.exe -u root -p --default-character-set=utf8mb4 --single-transaction --routines --triggers poodineh_school > C:\Poodineh_Backups\before_update\poodineh_school.sql
    ```
 
    اگر حساب root در نصب محلی بدون رمز است، گزینه‌ی `-p` را حذف کنید.
@@ -79,7 +79,7 @@
 3. فایل SQL را با دستور زیر در دیتابیس مقصد وارد کنید:
 
    ```bat
-   C:\xampp\mysql\bin\mysql.exe -u root -p poodineh_school < C:\Poodineh_Backups\before_update\poodineh_school.sql
+   C:\xampp\mysql\bin\mysql.exe -u root -p --default-character-set=utf8mb4 poodineh_school < C:\Poodineh_Backups\before_update\poodineh_school.sql
    ```
 
 4. پوشه‌ی uploads را از backup به مسیر پروژه برگردانید. قبل از جایگزینی، پوشه‌ی فعلی را جداگانه نگه دارید.
