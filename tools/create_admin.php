@@ -45,6 +45,11 @@ if (strlen($password) < 8) {
     exit(1);
 }
 
+if (!poodinehPasswordWithinHashLimit($password)) {
+    fwrite(STDERR, "رمز عبور نباید بیش از ۷۲ بایت باشد تا هنگام هش‌سازی کوتاه نشود.\\n");
+    exit(1);
+}
+
 try {
     $check = $pdo->prepare('SELECT id FROM users WHERE username = ? LIMIT 1');
     $check->execute([$username]);
