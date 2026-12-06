@@ -61,6 +61,36 @@ $studentHistoryCheck = strpos($studentAction, '$protectedStudentHistory = [');
 $studentCleanup = strpos($studentAction, '$schemaStmt = $pdo->query');
 attendanceContractAssert($studentHistoryCheck !== false && $studentCleanup !== false && $studentHistoryCheck < $studentCleanup, 'Student history must be checked before generic related-record cleanup.');
 attendanceContractAssert(strpos($studentAction, '$protectedStudentHistory = [') !== false && strpos($studentAction, 'status=history_protected') !== false, 'Permanent student deletion must detect protected academic and communication history before cleanup.');
+$receivedMessageGuard = strpos($studentAction, '$receivedMessageHistory = $pdo->prepare(');
+$studentCleanupPosition = strpos($studentAction, '$schemaStmt = $pdo->query');
+attendanceContractAssert(
+    $receivedMessageGuard !== false &&
+    $studentCleanupPosition !== false &&
+    $receivedMessageGuard < $studentCleanupPosition &&
+    strpos($studentAction, 'FROM conversation_members cm') !== false &&
+    strpos($studentAction, 'INNER JOIN school_messages sm') !== false &&
+    strpos($studentAction, 'WHERE cm.user_id = ?') !== false,
+    'Permanent student deletion must preserve conversations containing received messages, not only messages authored by the student.'
+);
+
+$conversationPdo = new PDO('sqlite::memory:');
+$conversationPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$conversationPdo->exec('CREATE TABLE conversation_members (conversation_id INTEGER NOT NULL, user_id INTEGER NOT NULL)');
+$conversationPdo->exec('CREATE TABLE school_messages (id INTEGER PRIMARY KEY, conversation_id INTEGER NOT NULL, sender_id INTEGER NOT NULL)');
+$conversationPdo->exec('INSERT INTO conversation_members (conversation_id, user_id) VALUES (100, 10), (200, 20), (300, 30), (400, 12)');
+$conversationPdo->exec('INSERT INTO school_messages (conversation_id, sender_id) VALUES (100, 99), (300, 30), (400, 99)');
+$receivedCheck = $conversationPdo->prepare(
+    'SELECT 1 FROM conversation_members cm
+     INNER JOIN school_messages sm ON sm.conversation_id = cm.conversation_id
+     WHERE cm.user_id = ? LIMIT 1'
+);
+$receivedCheck->execute([10]);
+attendanceContractAssert((bool) $receivedCheck->fetchColumn(), 'A student who only received messages must retain their conversation history.');
+$receivedCheck->execute([20]);
+attendanceContractAssert($receivedCheck->fetchColumn() === false, 'A conversation without messages must not block permanent deletion.');
+$receivedCheck->execute([40]);
+attendanceContractAssert($receivedCheck->fetchColumn() === false, 'A non-member must not be treated as having conversation history.');
+
 attendanceContractAssert(strpos($studentAction, 'array_keys($protectedStudentHistory)') !== false && strpos($studentAction, 'in_array($table, $protectedHistoryTables, true)') !== false, 'Generic related-record cleanup must never delete protected student history.');
 attendanceContractAssert(strpos($studentAdminPage, "'history_protected' =>") !== false && strpos($studentAdminPage, 'نمره‌ها، تکالیف، آزمون‌ها و پیام‌ها') !== false, 'Student deletion must explain that accounts with academic or communication history should be deactivated instead.');
 $studentHistoryMigration = file_get_contents(__DIR__ . '/../../database/migrations/2026_12_04_protect_student_academic_history.sql');
@@ -128,4 +158,18 @@ foreach (array('teacher_homework', 'school_announcements', 'teacher_assessments'
 }
 attendanceContractAssert(strpos($teacherAdminPage, 'Teacher has linked school history; permanent deletion was blocked.') !== false, 'Teacher deletion must stop rather than cascade-delete school history.');
 attendanceContractAssert(strpos($teacherAdminPage, "UPDATE users SET is_active = 0 WHERE id = ? AND role = 'teacher'") !== false, 'Teacher accounts blocked by history retention must actually be deactivated.');
+$teacherReceivedGuard = strpos($teacherAdminPage, '$receivedTeacherMessageHistory = $pdo->prepare(');
+$teacherCleanupPosition = strpos($teacherAdminPage, '$tables = array(', $teacherReceivedGuard === false ? 0 : $teacherReceivedGuard);
+attendanceContractAssert(
+    $teacherReceivedGuard !== false &&
+    $teacherCleanupPosition !== false &&
+    $teacherReceivedGuard < $teacherCleanupPosition &&
+    strpos($teacherAdminPage, 'FROM conversation_members cm') !== false &&
+    strpos($teacherAdminPage, 'INNER JOIN school_messages sm') !== false &&
+    strpos($teacherAdminPage, 'WHERE cm.user_id = ?') !== false,
+    'Permanent teacher deletion must preserve conversations containing received messages.'
+);
+$receivedCheck->execute([12]);
+attendanceContractAssert((bool) $receivedCheck->fetchColumn(), 'A teacher who only received messages must retain their conversation history.');
+
 attendanceContractAssert(strpos($studentDashboard, 'discipline.php') !== false && strpos($parentDashboard, 'discipline.php?student_id=') !== false && strpos($adminDashboard, 'discipline.php') !== false && strpos($teacherDashboard, 'discipline.php') !== false, 'Student and parent dashboards must link to their discipline history.');

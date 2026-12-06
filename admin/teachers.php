@@ -741,6 +741,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'student_discipline_records' => 'teacher_id'
                 );
 
+                /*
+                 * Also preserve class/direct conversations where this teacher
+                 * only received messages and never authored one.
+                 */
+                $receivedTeacherMessageHistory = $pdo->prepare("
+                    SELECT 1
+                    FROM conversation_members cm
+                    INNER JOIN school_messages sm
+                        ON sm.conversation_id = cm.conversation_id
+                    WHERE cm.user_id = ?
+                    LIMIT 1
+                ");
+                $receivedTeacherMessageHistory->execute(array($teacherId));
+
+                if ($receivedTeacherMessageHistory->fetchColumn()) {
+                    throw new Exception('Teacher has received school messages; permanent deletion was blocked.');
+                }
+
                 foreach ($protectedTeacherHistory as $historyTable => $historyColumn) {
                     $historyCheck = $pdo->prepare(
                         'SELECT COUNT(*) FROM ' . $historyTable . ' WHERE ' . $historyColumn . ' = ?'
