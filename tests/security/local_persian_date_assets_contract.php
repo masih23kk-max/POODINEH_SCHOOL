@@ -50,6 +50,30 @@ foreach ($pages as $relativePath => $references) {
     }
 }
 
+$scheduleStylesheets = array(
+    'assets/css/admin-schedule.css',
+    'assets/css/student-schedule.css'
+);
+foreach ($scheduleStylesheets as $stylesheet) {
+    $css = file_get_contents($root . '/' . $stylesheet);
+    localPersianAssetsAssert($css !== false, 'Could not read ' . $stylesheet . '.');
+    localPersianAssetsAssert(
+        strpos($css, 'fonts.googleapis.com') === false &&
+        strpos($css, 'fonts.gstatic.com') === false,
+        $stylesheet . ' must not load fonts from Google Fonts.'
+    );
+    foreach (array('Vazirmatn-Regular.ttf', 'Vazirmatn-SemiBold.ttf', 'Vazirmatn-Bold.ttf') as $fontFile) {
+        localPersianAssetsAssert(
+            strpos($css, $fontFile) !== false,
+            $stylesheet . ' must use the bundled ' . $fontFile . ' font.'
+        );
+        localPersianAssetsAssert(
+            is_file($root . '/assets/fonts/' . $fontFile),
+            'Bundled font file is missing: ' . $fontFile
+        );
+    }
+}
+
 $vendorFiles = array(
     'assets/vendor/jquery/jquery.min.js',
     'assets/vendor/persian-date/persian-date.min.js',
