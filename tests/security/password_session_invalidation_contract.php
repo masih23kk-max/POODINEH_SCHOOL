@@ -20,6 +20,7 @@ $login = file_get_contents($root . '/login.php');
 $auth = file_get_contents($root . '/includes/auth.php');
 $changePassword = file_get_contents($root . '/change_password.php');
 $teacherAdmin = file_get_contents($root . '/admin/teachers.php');
+$studentAdmin = file_get_contents($root . '/admin/student_edit.php');
 $workflow = file_get_contents($root . '/.github/workflows/browser-smoke.yml');
 $browserSmoke = file_get_contents($root . '/tests/browser/smoke.js');
 
@@ -64,6 +65,13 @@ passwordSessionAssert(
     $teacherAdmin !== false &&
     strpos($teacherAdmin, 'SET password_hash = ?,') !== false,
     'Administrative teacher password reset must replace the database hash.'
+);
+
+passwordSessionAssert(
+    $studentAdmin !== false &&
+    strpos($studentAdmin, "password_hash = ?,") !== false &&
+    strpos($studentAdmin, "must_change_password = 1") !== false,
+    'Administrative student password reset must replace the stored hash and require a new login password.'
 );
 
 passwordSessionAssert(
