@@ -18,7 +18,7 @@ $pdo->exec('CREATE TABLE student_parents (parent_id INTEGER NOT NULL, student_id
 $pdo->exec('CREATE TABLE teacher_assignments (teacher_id INTEGER NOT NULL, class_id INTEGER NOT NULL)');
 $pdo->exec("INSERT INTO users (id,role,is_active) VALUES
  (1,'admin',1),(2,'teacher',1),(3,'student',1),(4,'student',1),
- (5,'parent',1),(6,'parent',1),(7,'teacher',1),(8,'admin',0),(9,'student',0),(10,'teacher',0),(11,'student',1)");
+ (5,'parent',1),(6,'parent',1),(7,'teacher',1),(8,'admin',0),(9,'student',0),(10,'teacher',0),(11,'student',1),(12,'technical',1)");
 $pdo->exec('INSERT INTO students (id,user_id,class_id) VALUES (31,3,10),(32,4,20),(33,9,10),(34,4,30),(35,11,30)');
 $pdo->exec('INSERT INTO parents (id,user_id) VALUES (51,5),(52,6)');
 $pdo->exec('INSERT INTO student_parents (parent_id,student_id) VALUES (51,31)');
@@ -52,8 +52,8 @@ foreach ($cases as $case) {
 }
 
 /* The batched recipient list must exactly match the existing per-recipient authorization policy. */
-$recipientUsers = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11];
-foreach ([1, 2, 3, 5, 6, 7] as $senderId) {
+$recipientUsers = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12];
+foreach ([1, 2, 3, 5, 6, 7, 12] as $senderId) {
     $expectedIds = [];
     foreach ($recipientUsers as $candidateId) {
         if (poodinehMessageCanDirect($pdo, $senderId, $candidateId)) {
