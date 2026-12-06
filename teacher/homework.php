@@ -378,7 +378,7 @@ if (isset($_GET['success']) && $_GET['success'] == '1') {
 
     <link
         rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css"
+        href="../assets/vendor/persian-datepicker/persian-datepicker.min.css"
     >
 
     <style>
@@ -867,9 +867,9 @@ if (isset($_GET['success']) && $_GET['success'] == '1') {
 
 <!-- کتابخانه‌های تقویم شمسی -->
 
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
+<script src="../assets/vendor/jquery/jquery.min.js"></script>
+<script src="../assets/vendor/persian-date/persian-date.min.js"></script>
+<script src="../assets/vendor/persian-datepicker/persian-datepicker.min.js"></script>
 
 <script>
 (function () {
