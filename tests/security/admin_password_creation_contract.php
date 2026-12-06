@@ -29,6 +29,7 @@ adminPasswordCreationAssert(
     strpos($adminTool, 'base64_decode(trim($encoded), true)') !== false &&
     strpos($adminTool, "stty -echo < /dev/tty") !== false &&
     strpos($adminTool, "stty -g < /dev/tty") !== false &&
+    strpos($adminTool, 'stty -echo < /dev/tty 2>/dev/null && printf "echo-disabled"') !== false &&
     strpos($adminTool, "adminSetupPasswordPrompt('رمز عبور مدیر (ورودی مخفی)')") !== false,
     'The initial administrator password must be collected without console echo on Windows and Unix-like terminals.'
 );
