@@ -19,4 +19,9 @@ directMessageAssert(strpos($view, "su.role='student'") !== false && strpos($view
 directMessageAssert(strpos($view, 'poodinehMessageCanDirect($pdo,$userId,(int)$candidate[\'id\'])') !== false, 'Recipient list must contain only authorized contacts.');
 directMessageAssert(substr_count($view, 'poodinehMessageCanDirect($pdo,$userId,$other)') === 1, 'Starting a direct conversation must enforce the policy server-side.');
 directMessageAssert(substr_count($view, 'poodinehMessageCanDirect($pdo,$userId,$peerId)') >= 2, 'Opening and posting to existing direct conversations must revalidate the other participant.');
+
+directMessageAssert(strpos($access, 'function poodinehMessageDirectRecipients(PDO $pdo, $userId)') !== false, 'Recipient lookup must use a dedicated batched helper.');
+directMessageAssert(strpos($view, '$recipients=poodinehMessageDirectRecipients($pdo,$userId);') !== false, 'Message view must use the batched recipient helper.');
+directMessageAssert(strpos($view, 'LIMIT 1000') === false && strpos($view, 'foreach($recipientQuery->fetchAll') === false, 'Message recipient loading must not truncate at 1000 or perform per-user authorization queries.');
+
 echo "Role-aware direct-message access contract passed." . PHP_EOL;
