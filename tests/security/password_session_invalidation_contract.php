@@ -20,6 +20,7 @@ $login = file_get_contents($root . '/login.php');
 $auth = file_get_contents($root . '/includes/auth.php');
 $changePassword = file_get_contents($root . '/change_password.php');
 $teacherAdmin = file_get_contents($root . '/admin/teachers.php');
+$workflow = file_get_contents($root . '/.github/workflows/browser-smoke.yml');
 
 passwordSessionAssert(
     $login !== false &&
@@ -61,6 +62,13 @@ passwordSessionAssert(
     $teacherAdmin !== false &&
     strpos($teacherAdmin, 'SET password_hash = ?,') !== false,
     'Administrative teacher password reset must replace the database hash.'
+);
+
+passwordSessionAssert(
+    $workflow !== false &&
+    strpos($workflow, "SELECT password_hash FROM users WHERE id = ? LIMIT 1") !== false &&
+    strpos($workflow, "\$_SESSION['auth_password_hash'] = is_string(\$sessionPasswordHash)") !== false,
+    'Browser smoke sessions must be seeded with the matching password fingerprint.'
 );
 
 /* Exercise the same fingerprint rule against a real SQLite row. */
