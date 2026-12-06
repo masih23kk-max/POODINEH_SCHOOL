@@ -251,7 +251,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                              */
 
                             $htaccessPath = $uploadDirectory . '.htaccess';
-                            $htaccessContent = "Require all denied\n";
+                            $htaccessContent = "# Uploaded homework files are served only through ownership-checked PHP endpoints.\n"
+                                . "<IfModule mod_authz_core.c>\n"
+                                . "    Require all denied\n"
+                                . "</IfModule>\n"
+                                . "<IfModule !mod_authz_core.c>\n"
+                                . "    Order allow,deny\n"
+                                . "    Deny from all\n"
+                                . "</IfModule>\n";
                             $existingProtection = is_file($htaccessPath)
                                 ? @file_get_contents($htaccessPath)
                                 : false;
