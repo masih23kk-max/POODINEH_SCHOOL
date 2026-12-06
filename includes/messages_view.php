@@ -21,7 +21,7 @@ elseif($role==='teacher'){$st=$pdo->prepare('SELECT DISTINCT c.id,c.grade,c.clas
 elseif($role==='student'){$st=$pdo->prepare('SELECT c.id,c.grade,c.class_name FROM students s JOIN users student_user ON student_user.id=s.user_id AND student_user.role=\'student\' AND student_user.is_active=1 JOIN classes c ON c.id=s.class_id AND c.is_active=1 WHERE s.user_id=?');$st->execute([$userId]);$classRows=$st->fetchAll(PDO::FETCH_ASSOC);}
 elseif($role==='parent'){$st=$pdo->prepare('SELECT DISTINCT c.id,c.grade,c.class_name FROM student_parents sp JOIN parents p ON p.id=sp.parent_id JOIN students s ON s.id=sp.student_id JOIN users student_user ON student_user.id=s.user_id AND student_user.role=\'student\' AND student_user.is_active=1 JOIN classes c ON c.id=s.class_id AND c.is_active=1 WHERE p.user_id=? ORDER BY c.grade,c.class_name');$st->execute([$userId]);$classRows=$st->fetchAll(PDO::FETCH_ASSOC);}
 $classMap=[];foreach($classRows as $row)$classMap[(int)$row['id']]=$row;
-$recipientQuery=$pdo->prepare('SELECT id,full_name,username,role FROM users WHERE is_active=1 AND id<>? ORDER BY full_name LIMIT 1000');$recipientQuery->execute([$userId]);$recipients=[];foreach($recipientQuery->fetchAll(PDO::FETCH_ASSOC) as $candidate){if(poodinehMessageCanDirect($pdo,$userId,(int)$candidate['id']))$recipients[]=$candidate;}
+$recipients=poodinehMessageDirectRecipients($pdo,$userId);
 $flash=isset($_SESSION['messages_flash'])?$_SESSION['messages_flash']:'';unset($_SESSION['messages_flash']);
 if($_SERVER['REQUEST_METHOD']==='POST'){
  $csrf=isset($_POST['csrf_token'])&&is_string($_POST['csrf_token'])?$_POST['csrf_token']:'';if(!$csrf||!hash_equals($_SESSION['messages_csrf'],$csrf))poodinehMessageFail('درخواست معتبر نیست؛ صفحه را تازه‌سازی کنید.');
