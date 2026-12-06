@@ -9,7 +9,7 @@ function directBehaviorAssert($condition, $message)
 }
 $pdo = new PDO('sqlite::memory:');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-$pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, role TEXT NOT NULL, is_active INTEGER NOT NULL)');
+$pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, full_name TEXT, role TEXT NOT NULL, is_active INTEGER NOT NULL)');
 $pdo->exec('CREATE TABLE classes (id INTEGER PRIMARY KEY, is_active INTEGER NOT NULL)');
 $pdo->exec('INSERT INTO classes (id,is_active) VALUES (10,1),(20,1),(30,0)');
 $pdo->exec('CREATE TABLE students (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, class_id INTEGER NOT NULL)');
