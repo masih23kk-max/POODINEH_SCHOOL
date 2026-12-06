@@ -24,6 +24,50 @@ if (
 $userId = (int) $_SESSION['user_id'];
 $role = $_SESSION['role'];
 
+/*
+ * A password reset changes the stored hash. Reject any older session,
+ * including direct visits to this page, before rendering or processing forms.
+ */
+try {
+    $sessionAuthStmt = $pdo->prepare(
+        'SELECT password_hash, role, is_active FROM users WHERE id = ? LIMIT 1'
+    );
+    $sessionAuthStmt->execute([$userId]);
+    $sessionAuthUser = $sessionAuthStmt->fetch(PDO::FETCH_ASSOC);
+} catch (PDOException $error) {
+    http_response_code(500);
+    exit('خطا در بررسی حساب کاربری');
+}
+
+if (
+    !$sessionAuthUser ||
+    (int) $sessionAuthUser['is_active'] !== 1 ||
+    $sessionAuthUser['role'] !== $role ||
+    !isset($_SESSION['auth_password_hash']) ||
+    !is_string($_SESSION['auth_password_hash']) ||
+    !is_string($sessionAuthUser['password_hash']) ||
+    !hash_equals($_SESSION['auth_password_hash'], $sessionAuthUser['password_hash'])
+) {
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $params['path'],
+            $params['domain'],
+            $params['secure'],
+            $params['httponly']
+        );
+    }
+
+    session_destroy();
+    header('Location: login.php');
+    exit;
+}
+
 $roleTitles = [
     'admin'   => 'مدیر',
     'teacher' => 'معلم',
@@ -206,12 +250,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 WHERE id = ?
                                   AND role = ?
                                   AND is_active = 1
+                                  AND password_hash = ?
                             ");
 
                             $update->execute([
                                 $newPasswordHash,
                                 $userId,
-                                $role
+                                $role,
+                                $currentHash
                             ]);
 
                             if ($update->rowCount() !== 1) {
@@ -221,6 +267,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             }
 
                             $pdo->commit();
+
+                            // Keep this session current; all other sessions retain the old hash.
+                            $_SESSION['auth_password_hash'] = $newPasswordHash;
 
                             /*
                              * Rotate the session identifier after a credential
