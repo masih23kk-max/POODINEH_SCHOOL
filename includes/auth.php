@@ -58,7 +58,8 @@ try {
             id,
             role,
             is_active,
-            must_change_password
+            must_change_password,
+            password_hash
         FROM users
         WHERE id = ?
         LIMIT 1
@@ -74,11 +75,15 @@ try {
     exit('خطا در بررسی حساب کاربری');
 }
 
-/* حساب حذف‌شده، غیرفعال یا با نقش تغییرکرده */
+/* حساب حذف‌شده/غیرفعال، نقش تغییرکرده یا نشست متعلق به رمز قبلی */
 if (
     !$authUser ||
     (int) $authUser['is_active'] !== 1 ||
-    $authUser['role'] !== $requiredRole
+    $authUser['role'] !== $requiredRole ||
+    !isset($_SESSION['auth_password_hash']) ||
+    !is_string($_SESSION['auth_password_hash']) ||
+    !is_string($authUser['password_hash']) ||
+    !hash_equals($_SESSION['auth_password_hash'], $authUser['password_hash'])
 ) {
     $_SESSION = [];
 
