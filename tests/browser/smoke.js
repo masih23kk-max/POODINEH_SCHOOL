@@ -343,7 +343,7 @@ const assert = require('node:assert/strict');
     const staleTeacherSessionPage = await browser.newPage();
     await staleTeacherSessionPage.goto('http://127.0.0.1:8000/__ci_session.php?role=teacher&owner=1&stale_password=1', { waitUntil: 'networkidle' });
     await staleTeacherSessionPage.goto('http://127.0.0.1:8000/teacher/dashboard.php', { waitUntil: 'networkidle' });
-    assert.match(staleTeacherSessionPage.url(), /login\\.php\\?role=teacher$/, 'A session with a stale password fingerprint must be revoked');
+    assert.match(staleTeacherSessionPage.url(), /login\.php\?role=teacher$/, 'A session with a stale password fingerprint must be revoked');
     await staleTeacherSessionPage.close();
 
     const forcedTeacherPage = await browser.newPage();
