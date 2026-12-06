@@ -17,7 +17,12 @@ if (
         true
     )
 ) {
-    header('Location: login.php?role=' . urlencode($role));
+    $loginRole = isset($_SESSION['role']) &&
+        is_string($_SESSION['role']) &&
+        in_array($_SESSION['role'], ['admin', 'teacher', 'student', 'parent'], true)
+        ? $_SESSION['role']
+        : 'student';
+    header('Location: login.php?role=' . urlencode($loginRole));
     exit;
 }
 
@@ -64,7 +69,7 @@ if (
     }
 
     session_destroy();
-    header('Location: login.php');
+    header('Location: login.php?role=' . urlencode($role));
     exit;
 }
 
