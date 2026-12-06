@@ -37,15 +37,21 @@ function adminSetupPasswordPrompt($label)
             return false;
         }
 
-        $command = 'powershell -NoLogo -NoProfile -Command "$secure = Read-Host -AsSecureString; $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }"';
-        $value = shell_exec($command);
+        $command = 'powershell -NoLogo -NoProfile -Command "$secure = Read-Host -AsSecureString; $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); try { $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr); [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($plain)) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }"';
+        $encoded = shell_exec($command);
 
-        if (!is_string($value) || trim($value) === '') {
+        if (!is_string($encoded) || trim($encoded) === '') {
             fwrite(STDERR, "\nدریافت امن رمز از PowerShell ناموفق بود.\n");
             return false;
         }
 
-        return rtrim($value, "\r\n");
+        $value = base64_decode(trim($encoded), true);
+        if (!is_string($value)) {
+            fwrite(STDERR, "\nتبدیل امن رمز دریافتی ناموفق بود.\n");
+            return false;
+        }
+
+        return $value;
     }
 
     if (!function_exists('shell_exec')) {
