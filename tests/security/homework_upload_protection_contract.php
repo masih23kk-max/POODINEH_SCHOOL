@@ -21,6 +21,10 @@ $movePosition = strpos($source, 'move_uploaded_file(', $writePosition === false 
 
 homeworkUploadProtectionAssert(
     strpos($source, 'Require all denied') !== false &&
+    strpos($source, '<IfModule mod_authz_core.c>') !== false &&
+    strpos($source, '<IfModule !mod_authz_core.c>') !== false &&
+    strpos($source, 'Deny from all') !== false &&
+    strpos($source, 'Order allow,deny') !== false &&
     $writePosition !== false &&
     $failurePosition !== false &&
     $guardPosition !== false &&
