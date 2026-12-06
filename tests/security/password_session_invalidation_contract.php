@@ -39,7 +39,7 @@ passwordSessionAssert(
 passwordSessionAssert(
     $changePassword !== false &&
     strpos($changePassword, 'SELECT password_hash, role, is_active FROM users') !== false &&
-    strpos($changePassword, "!hash_equals(\$_SESSION['auth_password_hash'], \$sessionAuthUser['password_hash'])") !== false,
+    strpos($changePassword, "!hash_equals(\$_SESSION['auth_password_hash'], \$sessionAuthUser['password_hash'])") !== false &&
     strpos($changePassword, "header('Location: login.php?role=' . urlencode(\$role));") !== false,
     'The standalone password-change page must also reject stale sessions.'
 );
