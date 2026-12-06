@@ -59,17 +59,17 @@ function adminSetupPasswordPrompt($label)
         return false;
     }
 
-    $terminalMode = shell_exec('stty -g 2>/dev/null');
+    $terminalMode = shell_exec('stty -g < /dev/tty 2>/dev/null');
     if (!is_string($terminalMode) || trim($terminalMode) === '') {
         fwrite(STDERR, "\nورودی امن فقط در ترمینال تعاملی پشتیبانی می‌شود.\n");
         return false;
     }
 
-    shell_exec('stty -echo 2>/dev/null');
+    shell_exec('stty -echo < /dev/tty 2>/dev/null');
     try {
         $value = fgets(STDIN);
     } finally {
-        shell_exec('stty ' . escapeshellarg(trim($terminalMode)) . ' 2>/dev/null');
+        shell_exec('stty ' . escapeshellarg(trim($terminalMode)) . ' < /dev/tty 2>/dev/null');
         fwrite(STDOUT, PHP_EOL);
     }
 
