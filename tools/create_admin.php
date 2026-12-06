@@ -107,7 +107,7 @@ if (!poodinehPasswordMeetsMinimumLength($password)) {
 }
 
 if (!poodinehPasswordWithinHashLimit($password)) {
-    fwrite(STDERR, "رمز عبور نباید بیش از ۷۲ بایت باشد تا هنگام هش‌سازی کوتاه نشود.\\n");
+    fwrite(STDERR, "رمز عبور نباید بیش از ۷۲ بایت باشد تا هنگام هش‌سازی کوتاه نشود.\n");
     exit(1);
 }
 
