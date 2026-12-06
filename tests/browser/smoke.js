@@ -339,6 +339,13 @@ const assert = require('node:assert/strict');
     assert.match(inactiveTeacherPage.url(), /login\.php\?role=teacher$/, 'Inactive teacher must be redirected away from teacher dashboard');
     await inactiveTeacherPage.close();
 
+    // A session bound to an old password hash must be revoked after a password reset.
+    const staleTeacherSessionPage = await browser.newPage();
+    await staleTeacherSessionPage.goto('http://127.0.0.1:8000/__ci_session.php?role=teacher&owner=1&stale_password=1', { waitUntil: 'networkidle' });
+    await staleTeacherSessionPage.goto('http://127.0.0.1:8000/teacher/dashboard.php', { waitUntil: 'networkidle' });
+    assert.match(staleTeacherSessionPage.url(), /login\.php\?role=teacher$/, 'A session with a stale password fingerprint must be revoked');
+    await staleTeacherSessionPage.close();
+
     const forcedTeacherPage = await browser.newPage();
     await forcedTeacherPage.goto('http://127.0.0.1:8000/__ci_session.php?role=teacher&force_password=1', { waitUntil: 'networkidle' });
     await forcedTeacherPage.goto('http://127.0.0.1:8000/teacher/dashboard.php', { waitUntil: 'networkidle' });
