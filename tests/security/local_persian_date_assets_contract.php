@@ -80,7 +80,8 @@ $vendorFiles = array(
     'assets/vendor/persian-datepicker/persian-datepicker.min.js',
     'assets/vendor/persian-datepicker/persian-datepicker.min.css',
     'assets/vendor/jquery/LICENSE.txt',
-    'assets/vendor/README.md'
+    'assets/vendor/README.md',
+    'assets/fonts/OFL.txt'
 );
 foreach ($vendorFiles as $file) {
     localPersianAssetsAssert(is_file($root . '/' . $file), 'Required vendored asset or license notice is missing: ' . $file);
