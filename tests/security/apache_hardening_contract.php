@@ -39,6 +39,19 @@ securityContractRequire(
     'Root rules must block executable scripts in uploads.'
 );
 
+$handoffGuide = file_get_contents($root . '/docs/XAMPP_SCHOOL_HANDOFF_FA.md');
+securityContractRequire($handoffGuide !== false, 'The XAMPP handoff guide must be available.');
+securityContractRequire(
+    strpos($handoffGuide, 'AllowOverride') !== false &&
+    strpos($handoffGuide, 'AuthConfig FileInfo Indexes') !== false,
+    'The XAMPP handoff guide must explain which Apache overrides are required.'
+);
+securityContractRequire(
+    strpos($handoffGuide, '403 Forbidden') !== false &&
+    strpos($handoffGuide, 'uploads/homework_submissions') !== false,
+    'The XAMPP handoff checklist must require a direct-upload URL denial test.'
+);
+
 $protectedDirectories = array('config', 'database', 'includes', 'tests', 'tools', 'uploads');
 foreach ($protectedDirectories as $directory) {
     $rules = file_get_contents($root . '/' . $directory . '/.htaccess');
