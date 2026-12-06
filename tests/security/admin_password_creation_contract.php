@@ -18,6 +18,25 @@ adminPasswordCreationAssert(
     'A 73-byte administrator-created password must be rejected.'
 );
 
+$adminTool = file_get_contents(__DIR__ . '/../../tools/create_admin.php');
+$readme = file_get_contents(__DIR__ . '/../../README.md');
+
+adminPasswordCreationAssert(
+    $adminTool !== false &&
+    strpos($adminTool, 'adminSetupPasswordPrompt') !== false &&
+    strpos($adminTool, 'Read-Host -AsSecureString') !== false &&
+    strpos($adminTool, "stty -echo") !== false &&
+    strpos($adminTool, "adminSetupPasswordPrompt('رمز عبور مدیر (ورودی مخفی)')") !== false,
+    'The initial administrator password must be collected without console echo on Windows and Unix-like terminals.'
+);
+
+adminPasswordCreationAssert(
+    $readme !== false &&
+    strpos($readme, 'رمز هنگام تایپ در کنسول نمایش داده می‌شود') === false &&
+    strpos($readme, 'ورودی مخفی') !== false,
+    'Setup documentation must no longer warn that the initial administrator password is echoed.'
+);
+
 $parents = file_get_contents(__DIR__ . '/../../admin/parents.php');
 $students = file_get_contents(__DIR__ . '/../../admin/students.php');
 
