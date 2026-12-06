@@ -21,11 +21,60 @@ function adminSetupPrompt($label)
     return $value === false ? '' : trim($value);
 }
 
+/*
+ * Read the initial administrator password without echoing it to the console.
+ * Windows uses PowerShell's secure prompt (available on supported Windows
+ * installations); Unix-like systems temporarily disable terminal echo.
+ * Fail closed if a hidden prompt cannot be established.
+ */
+function adminSetupPasswordPrompt($label)
+{
+    fwrite(STDOUT, $label . ': ');
+
+    if (PHP_OS_FAMILY === 'Windows') {
+        if (!function_exists('shell_exec')) {
+            fwrite(STDERR, "\nامکان دریافت امن رمز وجود ندارد؛ اجرای PowerShell را بررسی کنید.\n");
+            return false;
+        }
+
+        $command = 'powershell -NoLogo -NoProfile -Command "$secure = Read-Host -AsSecureString; $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }"';
+        $value = shell_exec($command);
+
+        if (!is_string($value) || trim($value) === '') {
+            fwrite(STDERR, "\nدریافت امن رمز از PowerShell ناموفق بود.\n");
+            return false;
+        }
+
+        return rtrim($value, "\r\n");
+    }
+
+    if (!function_exists('shell_exec')) {
+        fwrite(STDERR, "\nابزار مخفی‌کردن ورودی ترمینال در دسترس نیست.\n");
+        return false;
+    }
+
+    $terminalMode = shell_exec('stty -g 2>/dev/null');
+    if (!is_string($terminalMode) || trim($terminalMode) === '') {
+        fwrite(STDERR, "\nورودی امن فقط در ترمینال تعاملی پشتیبانی می‌شود.\n");
+        return false;
+    }
+
+    shell_exec('stty -echo 2>/dev/null');
+    try {
+        $value = fgets(STDIN);
+    } finally {
+        shell_exec('stty ' . escapeshellarg(trim($terminalMode)) . ' 2>/dev/null');
+        fwrite(STDOUT, PHP_EOL);
+    }
+
+    return $value === false ? false : rtrim($value, "\r\n");
+}
+
 $fullName = adminSetupPrompt('نام و نام خانوادگی مدیر');
 $username = adminSetupPrompt('نام کاربری مدیر');
-$password = adminSetupPrompt('رمز عبور (هنگام تایپ نمایش داده می‌شود)');
+$password = adminSetupPasswordPrompt('رمز عبور مدیر (ورودی مخفی)');
 
-if ($fullName === '' || $username === '' || $password === '') {
+if ($fullName === '' || $username === '' || $password === false || $password === '') {
     fwrite(STDERR, "تمام فیلدها الزامی هستند.\n");
     exit(1);
 }
