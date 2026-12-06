@@ -45,7 +45,7 @@ foreach ($pages as $relativePath => $references) {
             localPersianAssetsAssert($position > $lastPosition, 'JavaScript dependencies must load in jQuery, Persian Date, Datepicker order.');
             $lastPosition = $position;
         }
-        $assetPath = $root . '/' . str_replace('../', '', dirname($relativePath) . '/' . $reference);
+        $assetPath = $root . '/' . dirname($relativePath) . '/' . $reference;
         localPersianAssetsAssert(is_file($assetPath), 'Local asset file is missing: ' . $assetPath);
     }
 }
