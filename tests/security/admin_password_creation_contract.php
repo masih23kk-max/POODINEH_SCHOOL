@@ -25,6 +25,8 @@ adminPasswordCreationAssert(
     $adminTool !== false &&
     strpos($adminTool, 'adminSetupPasswordPrompt') !== false &&
     strpos($adminTool, 'Read-Host -AsSecureString') !== false &&
+    strpos($adminTool, 'ToBase64String([Text.Encoding]::UTF8.GetBytes($plain))') !== false &&
+    strpos($adminTool, 'base64_decode(trim($encoded), true)') !== false &&
     strpos($adminTool, "stty -echo") !== false &&
     strpos($adminTool, "adminSetupPasswordPrompt('رمز عبور مدیر (ورودی مخفی)')") !== false,
     'The initial administrator password must be collected without console echo on Windows and Unix-like terminals.'
