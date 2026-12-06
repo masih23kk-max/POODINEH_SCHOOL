@@ -200,5 +200,10 @@ function poodinehMessageDirectRecipients(PDO $pdo, $userId)
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    return [];
+    // Roles outside the four public portals can still contact administrators,
+    // matching the server-side policy's administrator exception.
+    $sql = "SELECT id, full_name, username, role FROM users WHERE is_active=1 AND id<>? AND role='admin' ORDER BY full_name LIMIT 2500";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$userId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
