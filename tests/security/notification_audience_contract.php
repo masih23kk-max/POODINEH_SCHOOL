@@ -12,7 +12,7 @@ notificationContractAssert(strpos($view, "['student','parent']") !== false, 'Tea
 notificationContractAssert(strpos($view, "['all','student','teacher','parent']") !== false, 'Admin notification audiences must be allow-listed.');
 notificationContractAssert(strpos($view, "n.audience_role=?") !== false && strpos($view, "'all'") !== false, 'Recipients must receive only all-user or role-matched notifications.');
 notificationContractAssert(strpos($view, "if($"."target&&$"."notificationRole!=='admin'&&!isset($"."classMap[$"."target]))continue;") !== false, 'Class notifications must be limited to current class membership.');
-notificationContractAssert(strpos($view, 'INSERT INTO notification_reads') !== false, 'Notification reads must be recorded for the signed-in user.');
+notificationContractAssert(strpos($view, 'notification_reads(notification_id,user_id,read_at)') !== false, 'Notification reads must be recorded for the signed-in user.');
 notificationContractAssert(strpos($view, 'پاسخ در این بخش ارسال نمی‌شود') !== false, 'Notification UI must remain read-only.');
 
 notificationContractAssert(strpos($view, "INSERT OR IGNORE INTO notification_reads") !== false && strpos($view, "INSERT IGNORE INTO notification_reads") !== false, 'Concurrent page loads must not fail when the same user marks a notification as read more than once.');
