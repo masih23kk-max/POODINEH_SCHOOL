@@ -415,8 +415,13 @@ jobs:
           $sessionHashQuery->execute([$testUserId]);
           $sessionPasswordHash = $sessionHashQuery->fetchColumn();
 
+          $sessionFingerprint = is_string($sessionPasswordHash) ? $sessionPasswordHash : '';
+          if (isset($_GET['stale_password']) && $_GET['stale_password'] === '1') {
+              $sessionFingerprint = 'stale-password-hash-from-before-reset';
+          }
+
           $_SESSION['user_id'] = $testUserId;
-          $_SESSION['auth_password_hash'] = is_string($sessionPasswordHash) ? $sessionPasswordHash : '';
+          $_SESSION['auth_password_hash'] = $sessionFingerprint;
           $_SESSION['role'] = $role;
           $_SESSION['full_name'] = 'Browser Test';
           $_SESSION['must_change_password'] = 0;
