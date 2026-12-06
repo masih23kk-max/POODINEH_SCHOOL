@@ -21,6 +21,7 @@ $auth = file_get_contents($root . '/includes/auth.php');
 $changePassword = file_get_contents($root . '/change_password.php');
 $teacherAdmin = file_get_contents($root . '/admin/teachers.php');
 $workflow = file_get_contents($root . '/.github/workflows/browser-smoke.yml');
+$browserSmoke = file_get_contents($root . '/tests/browser/smoke.js');
 
 passwordSessionAssert(
     $login !== false &&
@@ -69,6 +70,13 @@ passwordSessionAssert(
     strpos($workflow, "SELECT password_hash FROM users WHERE id = ? LIMIT 1") !== false &&
     strpos($workflow, "\$_SESSION['auth_password_hash'] = is_string(\$sessionPasswordHash)") !== false,
     'Browser smoke sessions must be seeded with the matching password fingerprint.'
+);
+
+passwordSessionAssert(
+    $browserSmoke !== false &&
+    strpos($browserSmoke, '__ci_session.php?role=teacher&owner=1&stale_password=1') !== false &&
+    strpos($browserSmoke, 'A session with a stale password fingerprint must be revoked') !== false,
+    'Browser smoke must verify that a stale password session is redirected from a protected role page.'
 );
 
 /* Exercise the same fingerprint rule against a real SQLite row. */
