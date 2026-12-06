@@ -29,9 +29,8 @@ function adminSetupPrompt($label)
  */
 function adminSetupPasswordPrompt($label)
 {
-    fwrite(STDOUT, $label . ': ');
-
     if (PHP_OS_FAMILY === 'Windows') {
+        fwrite(STDOUT, $label . ': ');
         if (!function_exists('shell_exec')) {
             fwrite(STDERR, "\nامکان دریافت امن رمز وجود ندارد؛ اجرای PowerShell را بررسی کنید.\n");
             return false;
@@ -65,7 +64,14 @@ function adminSetupPasswordPrompt($label)
         return false;
     }
 
-    shell_exec('stty -echo < /dev/tty 2>/dev/null');
+    $echoStatus = shell_exec('stty -echo < /dev/tty 2>/dev/null && printf "echo-disabled"');
+    if ($echoStatus !== 'echo-disabled') {
+        fwrite(STDERR, "\nغیرفعال‌کردن نمایش ورودی ترمینال ناموفق بود.\n");
+        return false;
+    }
+
+    // Disable echo before printing the prompt so an immediate keystroke cannot leak.
+    fwrite(STDOUT, $label . ': ');
     try {
         $value = fgets(STDIN);
     } finally {
