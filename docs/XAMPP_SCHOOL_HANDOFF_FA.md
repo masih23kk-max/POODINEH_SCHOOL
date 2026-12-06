@@ -51,9 +51,9 @@
 
 4. مقادیر میزبان، نام دیتابیس، نام کاربری و رمز MySQL را در `config/database.php` با تنظیمات همان رایانه هماهنگ کنید. این فایل محلی و محرمانه است و نباید در Git بارگذاری شود.
 5. پوشه‌ی `uploads/homework_submissions` را بررسی کنید تا PHP اجازه‌ی نوشتن فایل داشته باشد.
-6. **فعال بودن قوانین امنیتی Apache را بررسی کنید.** فایل `C:\\xampp\\apache\\conf\\httpd.conf` را با ویرایشگر متن باز کنید و بخش مربوط به `<Directory "C:/xampp/htdocs">` را پیدا کنید. مقدار `AllowOverride` باید `All` باشد؛ یا دست‌کم کلاس‌های `AuthConfig FileInfo Indexes` را مجاز کند. اگر تغییر دادید، فایل را ذخیره و Apache را از کنترل‌پنل XAMPP متوقف و دوباره اجرا کنید. تنظیمات واقعی نصب خودتان را بررسی کنید و یک بلوک `<Directory>` تکراری نسازید.
+6. **فعال بودن قوانین امنیتی Apache را بررسی کنید.** فایل `C:\xampp\apache\conf\httpd.conf` را با ویرایشگر متن باز کنید و بخش مربوط به `<Directory "C:/xampp/htdocs">` را پیدا کنید. مقدار `AllowOverride` باید `All` باشد؛ یا دست‌کم کلاس‌های `AuthConfig FileInfo Indexes` را مجاز کند. اگر تغییر دادید، فایل را ذخیره و Apache را از کنترل‌پنل XAMPP متوقف و دوباره اجرا کنید. تنظیمات واقعی نصب خودتان را بررسی کنید و یک بلوک `<Directory>` تکراری نسازید.
 7. Apache و MySQL را از XAMPP روشن کنید.
-7. اگر حساب مدیر اولیه وجود ندارد، از Command Prompt اجرا کنید:
+8. اگر حساب مدیر اولیه وجود ندارد، از Command Prompt اجرا کنید:
 
    ```bat
    C:\xampp\php\php.exe C:\xampp\htdocs\Poodineh_school\tools\create_admin.php
