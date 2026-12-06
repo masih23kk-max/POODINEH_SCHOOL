@@ -21,11 +21,72 @@ function adminSetupPrompt($label)
     return $value === false ? '' : trim($value);
 }
 
+/*
+ * Read the initial administrator password without echoing it to the console.
+ * Windows uses PowerShell's secure prompt (available on supported Windows
+ * installations); Unix-like systems temporarily disable terminal echo.
+ * Fail closed if a hidden prompt cannot be established.
+ */
+function adminSetupPasswordPrompt($label)
+{
+    if (PHP_OS_FAMILY === 'Windows') {
+        fwrite(STDOUT, $label . ': ');
+        if (!function_exists('shell_exec')) {
+            fwrite(STDERR, "\nامکان دریافت امن رمز وجود ندارد؛ اجرای PowerShell را بررسی کنید.\n");
+            return false;
+        }
+
+        $command = 'powershell -NoLogo -NoProfile -Command "$secure = Read-Host -AsSecureString; $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure); try { $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr); [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($plain)) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }"';
+        $encoded = shell_exec($command);
+
+        if (!is_string($encoded) || trim($encoded) === '') {
+            fwrite(STDERR, "\nدریافت امن رمز از PowerShell ناموفق بود.\n");
+            return false;
+        }
+
+        $value = base64_decode(trim($encoded), true);
+        if (!is_string($value)) {
+            fwrite(STDERR, "\nتبدیل امن رمز دریافتی ناموفق بود.\n");
+            return false;
+        }
+
+        return $value;
+    }
+
+    if (!function_exists('shell_exec')) {
+        fwrite(STDERR, "\nابزار مخفی‌کردن ورودی ترمینال در دسترس نیست.\n");
+        return false;
+    }
+
+    $terminalMode = shell_exec('stty -g < /dev/tty 2>/dev/null');
+    if (!is_string($terminalMode) || trim($terminalMode) === '') {
+        fwrite(STDERR, "\nورودی امن فقط در ترمینال تعاملی پشتیبانی می‌شود.\n");
+        return false;
+    }
+
+    $echoStatus = shell_exec('stty -echo < /dev/tty 2>/dev/null && printf "echo-disabled"');
+    if ($echoStatus !== 'echo-disabled') {
+        fwrite(STDERR, "\nغیرفعال‌کردن نمایش ورودی ترمینال ناموفق بود.\n");
+        return false;
+    }
+
+    // Disable echo before printing the prompt so an immediate keystroke cannot leak.
+    fwrite(STDOUT, $label . ': ');
+    try {
+        $value = fgets(STDIN);
+    } finally {
+        shell_exec('stty ' . escapeshellarg(trim($terminalMode)) . ' < /dev/tty 2>/dev/null');
+        fwrite(STDOUT, PHP_EOL);
+    }
+
+    return $value === false ? false : rtrim($value, "\r\n");
+}
+
 $fullName = adminSetupPrompt('نام و نام خانوادگی مدیر');
 $username = adminSetupPrompt('نام کاربری مدیر');
-$password = adminSetupPrompt('رمز عبور (هنگام تایپ نمایش داده می‌شود)');
+$password = adminSetupPasswordPrompt('رمز عبور مدیر (ورودی مخفی)');
 
-if ($fullName === '' || $username === '' || $password === '') {
+if ($fullName === '' || $username === '' || $password === false || $password === '') {
     fwrite(STDERR, "تمام فیلدها الزامی هستند.\n");
     exit(1);
 }
@@ -46,7 +107,7 @@ if (!poodinehPasswordMeetsMinimumLength($password)) {
 }
 
 if (!poodinehPasswordWithinHashLimit($password)) {
-    fwrite(STDERR, "رمز عبور نباید بیش از ۷۲ بایت باشد تا هنگام هش‌سازی کوتاه نشود.\\n");
+    fwrite(STDERR, "رمز عبور نباید بیش از ۷۲ بایت باشد تا هنگام هش‌سازی کوتاه نشود.\n");
     exit(1);
 }
 
