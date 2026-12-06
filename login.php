@@ -122,6 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['username'] = $user['username'];
                 $_SESSION['full_name'] = $user['full_name'];
                 $_SESSION['role'] = $user['role'];
+                $_SESSION['auth_password_hash'] = (string) $user['password_hash'];
 
                 $_SESSION['must_change_password'] =
                     (int) $user['must_change_password'];
