@@ -50,4 +50,24 @@ foreach ($cases as $case) {
         $case[3]
     );
 }
+
+/* The batched recipient list must exactly match the existing per-recipient authorization policy. */
+$recipientUsers = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11];
+foreach ([1, 2, 3, 5, 6, 7] as $senderId) {
+    $expectedIds = [];
+    foreach ($recipientUsers as $candidateId) {
+        if (poodinehMessageCanDirect($pdo, $senderId, $candidateId)) {
+            $expectedIds[] = $candidateId;
+        }
+    }
+    $actualRows = poodinehMessageDirectRecipients($pdo, $senderId);
+    $actualIds = array_map('intval', array_column($actualRows, 'id'));
+    sort($expectedIds);
+    sort($actualIds);
+    directBehaviorAssert(
+        $actualIds === $expectedIds,
+        'Batched recipient list must match direct-message authorization for user ' . $senderId . '.'
+    );
+}
+
 echo "Role-aware direct-message behavior passed." . PHP_EOL;
