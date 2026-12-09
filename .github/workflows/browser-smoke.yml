@@ -240,7 +240,7 @@ jobs:
                   subject_name TEXT NOT NULL,
                   title TEXT NOT NULL,
                   description TEXT DEFAULT '',
-                  due_at TEXT NOT NULL,
+                  due_at TEXT DEFAULT NULL,
                   is_active INTEGER NOT NULL DEFAULT 1,
                   created_at TEXT DEFAULT CURRENT_TIMESTAMP
               )",
