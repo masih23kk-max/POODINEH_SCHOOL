@@ -33,6 +33,8 @@ jobs:
 
       - name: Validate role-page authentication guards
         run: php tests/security/role_page_guard_contract.php
+      - name: Validate locally hosted Persian date assets
+        run: php tests/security/local_persian_date_assets_contract.php
 
       - name: Validate homework submission error handling
         run: php tests/security/homework_submission_error_contract.php
@@ -481,6 +483,8 @@ jobs:
 
       - name: Validate administrator-created account password limits on PHP 7.4
         run: php tests/security/admin_password_creation_contract.php
+      - name: Validate locally hosted Persian date assets on PHP 7.4
+        run: php tests/security/local_persian_date_assets_contract.php
 
       - name: Validate active student and teacher class scopes on PHP 7.4
         run: php tests/security/active_student_class_scope_contract.php
