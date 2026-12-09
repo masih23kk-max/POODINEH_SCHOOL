@@ -886,7 +886,7 @@ if (isset($_GET['success']) && $_GET['success'] == '1') {
         typeof jQuery.fn.persianDatepicker === 'undefined'
     ) {
         jalaliInput.placeholder =
-            'تقویم بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.';
+            'بارگذاری تقویم با مشکل مواجه شد؛ صفحه را تازه‌سازی کنید.';
         return;
     }
 
