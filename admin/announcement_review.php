@@ -1,6 +1,4 @@
 <?php
-date_default_timezone_set('Asia/Tehran');
-date_default_timezone_set('Asia/Tehran');
 $requiredRole='admin';
 require_once __DIR__.'/../includes/auth.php';
 if(empty($_SESSION['announcement_csrf']))$_SESSION['announcement_csrf']=bin2hex(random_bytes(32));
