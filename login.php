@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/includes/session.php';
 poodineh_start_session();
@@ -30,6 +29,18 @@ $roleTitle = $roles[$role];
 $errorMessage = '';
 $successMessage = '';
 $username = '';
+
+/* پایان نشست پیشین به دلیل انقضا یا غیرفعال شدن حساب */
+if (
+    isset($_GET['timeout']) &&
+    $_GET['timeout'] === '1' &&
+    !empty($_SESSION[POODINEH_SESSION_EXPIRED_KEY])
+) {
+    $successMessage =
+        'نشست شما به پایان رسید. برای ادامه دوباره وارد شوید.';
+}
+
+unset($_SESSION[POODINEH_SESSION_EXPIRED_KEY]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -65,9 +76,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
 
-        $loginAttemptKey = poodinehLoginRateLimitKey($username, isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '');
+        $clientIp = isset($_SERVER['REMOTE_ADDR']) && is_string($_SERVER['REMOTE_ADDR'])
+            ? $_SERVER['REMOTE_ADDR']
+            : '';
 
-        if (poodinehLoginIsLimited($pdo, $loginAttemptKey, 10, 900)) {
+        $loginAttemptKey = poodinehLoginRateLimitKey($username, $clientIp);
+        $loginClientKey = poodinehLoginClientKey($clientIp);
+
+        if (
+            poodinehLoginIsLimited($pdo, $loginAttemptKey, 10, 900) ||
+            poodinehLoginIsLimited($pdo, $loginClientKey, 60, 900)
+        ) {
             $errorMessage = 'تلاش‌های ورود بیش از حد بوده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.';
         } else {
 
@@ -103,6 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errorMessage =
                     'نام کاربری، رمز عبور یا نقش اشتباه است.';
                 poodinehLoginRecordFailure($pdo, $loginAttemptKey);
+                poodinehLoginRecordFailure($pdo, $loginClientKey);
 
             } elseif ((int) $user['is_active'] !== 1) {
 
@@ -113,9 +133,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
 
                 poodinehLoginClearFailures($pdo, $loginAttemptKey);
+                // Preserve client-wide failures to prevent password-spray resets after one successful login.
+
+                /* ارتقای هش رمز در صورت تغییر الگوریتم پیش‌فرض PHP */
+                if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
+                    try {
+                        $rehash = $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+                        $rehash->execute([
+                            password_hash($password, PASSWORD_DEFAULT),
+                            (int) $user['id']
+                        ]);
+                    } catch (PDOException $rehashError) {
+                        /* ورود معتبر است؛ ارتقای هش در ورود بعدی تکرار می‌شود. */
+                    }
+                }
 
                 /* ایجاد نشست امن جدید */
                 session_regenerate_id(true);
+                $_SESSION['__poodineh_started_at'] = time();
+                $_SESSION['__poodineh_last_seen'] = time();
+                $_SESSION['__poodineh_rotated_at'] = time();
                 unset($_SESSION['login_csrf']);
 
                 $_SESSION['user_id'] = (int) $user['id'];

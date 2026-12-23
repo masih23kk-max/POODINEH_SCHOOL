@@ -1,13 +1,24 @@
 <?php
 /**
  * Per-account and per-client login throttling.
- * The key is a one-way hash; raw usernames and IP addresses are not stored.
+ * Keys are one-way hashes; raw usernames and IP addresses are not stored.
  */
+
 function poodinehLoginRateLimitKey($username, $ipAddress)
 {
     $username = is_string($username) ? strtolower(trim($username)) : '';
     $ipAddress = is_string($ipAddress) ? $ipAddress : '';
     return hash('sha256', $username . "\0" . $ipAddress);
+}
+
+/**
+ * Client-only key: slows down password spraying across many usernames
+ * from one address.
+ */
+function poodinehLoginClientKey($ipAddress)
+{
+    $ipAddress = is_string($ipAddress) ? $ipAddress : '';
+    return hash('sha256', "client\0" . $ipAddress);
 }
 
 function poodinehLoginIsLimited(PDO $pdo, $key, $limit = 10, $windowSeconds = 900)
