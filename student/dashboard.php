@@ -1,4 +1,3 @@
-
 <?php
 $requiredRole = 'student';
 

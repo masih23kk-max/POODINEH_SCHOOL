@@ -1,3 +1,4 @@
+
 <?php
 $requiredRole = 'admin';
 require_once __DIR__ . '/../includes/auth.php';
@@ -1529,3 +1530,4 @@ function gradesPageUrl($pageNumber, $queryParams)
 
 </body>
 </html>
+
