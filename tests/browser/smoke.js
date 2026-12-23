@@ -411,7 +411,7 @@ const assert = require('node:assert/strict');
     await anonymousPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
     assert.match(
       anonymousPage.url(),
-      /login\.php\?role=admin$/,
+      /login\\.php\\?role=admin(?:&timeout=1)?$/,
       'Anonymous access to class management must redirect to admin login'
     );
     await anonymousPage.close();
@@ -439,7 +439,7 @@ const assert = require('node:assert/strict');
     const nonAdminClassesPage = await browser.newPage();
     await nonAdminClassesPage.goto('http://127.0.0.1:8000/__ci_session.php?role=student', { waitUntil: 'networkidle' });
     await nonAdminClassesPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
-    assert.match(nonAdminClassesPage.url(), /login\.php\?role=admin$/, 'Student session must not access admin class management');
+    assert.match(nonAdminClassesPage.url(), /login\\.php\\?role=admin(?:&timeout=1)?$/, 'Student session must not access admin class management');
     await nonAdminClassesPage.close();
 
     // An account disabled in the database must lose dashboard and class-management access.
@@ -447,7 +447,7 @@ const assert = require('node:assert/strict');
       const inactivePage = await browser.newPage();
       await inactivePage.goto('http://127.0.0.1:8000/__ci_session.php?role=admin&inactive=1', { waitUntil: 'networkidle' });
       await inactivePage.goto(`http://127.0.0.1:8000/${protectedPath}`, { waitUntil: 'networkidle' });
-      assert.match(inactivePage.url(), /login\.php\?role=admin$/, `Inactive admin must be redirected away from ${protectedPath}`);
+      assert.match(inactivePage.url(), /login\\.php\\?role=admin(?:&timeout=1)?$/, `Inactive admin must be redirected away from ${protectedPath}`);
       await inactivePage.close();
     }
 
