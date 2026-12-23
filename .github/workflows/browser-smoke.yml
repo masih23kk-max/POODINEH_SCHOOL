@@ -34,6 +34,9 @@ jobs:
       - name: Validate role-page authentication guards
         run: php tests/security/role_page_guard_contract.php
 
+      - name: Validate PHP files emit no output before the opening tag
+        run: php tests/security/php_output_prefix_contract.php
+
       - name: Validate homework submission error handling
         run: php tests/security/homework_submission_error_contract.php
 
@@ -88,6 +91,9 @@ jobs:
 
       - name: Validate secure session configuration
         run: php tests/security/session_contract.php
+
+      - name: Validate session idle and absolute timeouts
+        run: php tests/security/session_timeout_contract.php
 
       - name: Validate scalar CSRF handling in admin forms
         run: php tests/security/csrf_scalar_contract.php
@@ -461,6 +467,9 @@ jobs:
       - name: Validate database schema contract on PHP 7.4
         run: php tests/database/schema_contract.php
 
+      - name: Validate PHP files emit no output before the opening tag on PHP 7.4
+        run: php tests/security/php_output_prefix_contract.php
+
       - name: Validate administrator schedule result handling on PHP 7.4
         run: php tests/security/schedule_result_contract.php
 
@@ -469,6 +478,9 @@ jobs:
 
       - name: Validate Unicode-aware assessment text lengths on PHP 7.4
         run: php tests/security/assessment_text_length_contract.php
+
+      - name: Validate session timeouts on PHP 7.4
+        run: php tests/security/session_timeout_contract.php
 
       - name: Validate login rate limit on PHP 7.4
         run: php tests/security/login_rate_limit_contract.php

@@ -1,11 +1,14 @@
-# پودینه | Poodineh School
+# پودینه \| Poodineh School
 
 سامانه‌ی مدرسه‌ای فارسی و راست‌چین برای یک مدرسه؛ با نقش‌های مدیر، معلم، دانش‌آموز و والدین. رابط عمومی از تصویرسازی مدرسه و ترکیب رنگ پاستلی/شیشه‌ای پودینه استفاده می‌کند و پیش‌نمایش داشبورد دانش‌آموز و مدیریت را کنار هم نشان می‌دهد.
 
 ## وضعیت فعلی
 
 بخش‌های پیاده‌سازی‌شده در مخزن:
+
 - ورود نقش‌محور، حساب‌های فعال/غیرفعال و تغییر رمز اجباری
+- نشست امن با انقضای بی‌فعالیتی (۳۰ دقیقه)، سقف مطلق ۱۲ ساعت و چرخش دوره‌ای شناسه نشست
+- محدودیت تلاش ورود برای هر حساب و برای هر آدرس شبکه، و ارتقای خودکار هش رمز در ورود
 - مدیریت کلاس‌ها، دانش‌آموزان، معلمان و والدین
 - تخصیص کلاس و درس، برنامه‌ی هفتگی و ثبت نمره
 - تکلیف، ارسال پاسخ/تصویر و بررسی معلم با نمره و بازخورد
@@ -27,42 +30,46 @@
 - افزونه‌های PHP برای session و fileinfo
 - مرورگر مدرن برای تجربه‌ی کامل رابط
 
-آزمون کامل مرورگر CI روی هر دو نسخه‌ی PHP **7.4** و **8.2** اجرا می‌شود؛ علاوه بر آن، job سازگاری PHP 7.4 فایل‌های PHP و قراردادهای امنیتی و پایگاه داده را نیز جداگانه بررسی می‌کند.
+آزمون کامل مرورگر CI روی هر دو نسخه‌ی PHP <b>7.4</b> و <b>8.2</b> اجرا می‌شود؛ علاوه بر آن، job سازگاری PHP 7.4 فایل‌های PHP و قراردادهای امنیتی و پایگاه داده را نیز جداگانه بررسی می‌کند.
 
 ## راه‌اندازی محلی با XAMPP
 
 راهنمای عملیاتی فارسی نصب تازه، به‌روزرسانی دیتابیس موجود، تهیه و بازیابی backup و چک‌لیست تحویل مدرسه: [راهنمای نصب و تحویل XAMPP](docs/XAMPP_SCHOOL_HANDOFF_FA.md).
 
-1. در phpMyAdmin دیتابیس `poodineh_school` را بسازید یا فایل `database/schema.sql` را Import کنید؛ فایل، دیتابیس را در صورت نبودن ایجاد می‌کند. این schema برای نصب تازه است: دستورهای `CREATE TABLE IF NOT EXISTS` جدول‌های موجود را migrate یا تغییر نمی‌دهند. برای دیتابیس دارای اطلاعات، قبل از هر تغییر ساختاری backup بگیرید.
-   برای دیتابیس موجود، پس از تهیه‌ی backup، migrationهای لازم را یک‌بار از پوشه‌ی `database/migrations/` اجرا کنید؛ از جمله `2026_12_02_login_attempts.sql`، `2026_12_03_optional_quiz_window.sql`، `2026_12_04_attendance_records.sql`، `2026_12_04_student_discipline_records.sql` و `2026_12_04_protect_student_academic_history.sql` و `2026_12_04_protect_teacher_authored_history.sql`، `2026_12_04_protect_class_linked_history.sql`، `2026_12_04_protect_teacher_assignments.sql` و `2026_12_04_optional_homework_due_date.sql` (هرکدام فقط اگر قبلاً اجرا نشده‌اند). این migrationها ساختار ورود، کوئیز، حضور و غیاب، گزارش انضباطی و حفاظت از سوابق آموزشی، پیام‌ها و اطلاعات وابسته به کلاس را در برابر حذف ناخواسته به‌روز می‌کنند. فایل schema برای نصب تازه است و جای اجرای migration روی دیتابیس دارای اطلاعات را نمی‌گیرد.
-2. فایل `config/database.example.php` را به `config/database.php` کپی کنید و مشخصات اتصال MySQL را وارد کنید. در ویندوز می‌توانید از این دستور در ریشه‌ی پروژه استفاده کنید:
-
-   ```bat
+1. در phpMyAdmin دیتابیس <code>poodineh_school</code> را بسازید یا فایل <code>database/schema.sql</code> را Import کنید؛ فایل، دیتابیس را در صورت نبودن ایجاد می‌کند. این schema برای نصب تازه است: دستورهای <code>CREATE TABLE IF NOT EXISTS</code> جدول‌های موجود را migrate یا تغییر نمی‌دهند. برای دیتابیس دارای اطلاعات، قبل از هر تغییر ساختاری backup بگیرید.
+برای دیتابیس موجود، پس از تهیه‌ی backup، migrationهای لازم را یک‌بار از پوشه‌ی <code>database/migrations/</code> اجرا کنید؛ از جمله <code>2026_12_02_login_attempts.sql</code>، <code>2026_12_03_optional_quiz_window.sql</code>، <code>2026_12_04_attendance_records.sql</code>، <code>2026_12_04_student_discipline_records.sql</code> و <code>2026_12_04_protect_student_academic_history.sql</code> و <code>2026_12_04_protect_teacher_authored_history.sql</code>، <code>2026_12_04_protect_class_linked_history.sql</code>، <code>2026_12_04_protect_teacher_assignments.sql</code> و <code>2026_12_04_optional_homework_due_date.sql</code> (هرکدام فقط اگر قبلاً اجرا نشده‌اند). این migrationها ساختار ورود، کوئیز، حضور و غیاب، گزارش انضباطی و حفاظت از سوابق آموزشی، پیام‌ها و اطلاعات وابسته به کلاس را در برابر حذف ناخواسته به‌روز می‌کنند. فایل schema برای نصب تازه است و جای اجرای migration روی دیتابیس دارای اطلاعات را نمی‌گیرد.
+2. فایل <code>config/database.example.php</code> را به <code>config/database.php</code> کپی کنید و مشخصات اتصال MySQL را وارد کنید. در ویندوز می‌توانید از این دستور در ریشه‌ی پروژه استفاده کنید:
+   ```shell
    copy config\database.example.php config\database.php
    ```
 
+   
    فایل واقعی اتصال عمداً در Git نادیده گرفته می‌شود.
+   
 3. اگر هنوز حساب مدیر ندارید، ابزار خط فرمان را از ریشه‌ی پروژه اجرا کنید:
-
    ```bash
    php tools/create_admin.php
    ```
 
+   
    در XAMPP ویندوز، در صورت نبودن PHP در PATH:
+   
 
-   ```bat
+   ```shell
    C:\xampp\php\php.exe tools\create_admin.php
    ```
 
+   
    این ابزار فقط از CLI اجرا می‌شود و حساب را با الزام تغییر رمز در اولین ورود می‌سازد. رمز هنگام تایپ در کنسول نمایش داده می‌شود؛ آن را در محیط امن وارد کنید. اگر حساب مدیر از قبل دارید، این مرحله را دوباره اجرا نکنید.
-4. پوشه‌ی `uploads/homework_submissions` باید برای PHP قابل نوشتن باشد تا تصاویر تکلیف ذخیره شوند.
-5. پروژه را داخل پوشه‌ی `htdocs` قرار دهید، Apache و MySQL را روشن کنید و آدرس محلی پوشه‌ی پروژه را باز کنید.
+   
+4. پوشه‌ی <code>uploads/homework_submissions</code> باید برای PHP قابل نوشتن باشد تا تصاویر تکلیف ذخیره شوند.
+5. پروژه را داخل پوشه‌ی <code>htdocs</code> قرار دهید، Apache و MySQL را روشن کنید و آدرس محلی پوشه‌ی پروژه را باز کنید.
 
 ## تنظیم دیتابیس
 
-- نمونه‌ی اتصال: `config/database.example.php`
-- اتصال واقعی: `config/database.php` (در Git ثبت نمی‌شود)
-- ساختار فعلی: `database/schema.sql`
+- نمونه‌ی اتصال: <code>config/database.example.php</code>
+- اتصال واقعی: <code>config/database.php</code> (در Git ثبت نمی‌شود)
+- ساختار فعلی: <code>database/schema.sql</code>
 - فایل‌های آپلود و تنظیمات محلی نباید به مخزن عمومی یا اشتراکی اضافه شوند.
 
 ## آزمون‌ها
