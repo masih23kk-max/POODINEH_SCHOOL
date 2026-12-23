@@ -1397,7 +1397,7 @@ const assert = require('node:assert/strict');
     assert.ok(ownChildDetailText.includes('سوابق حضور و غیاب'), 'Parent child detail should display attendance history');
     assert.ok(ownChildDetailText.includes('غایب'), 'Parent should see the attendance status recorded for their child');
     const otherChildDetailResponse = await parentChildDetail.goto('http://127.0.0.1:8000/parent/student.php?id=302', { waitUntil: 'networkidle' });
-    assert.equal(otherChildDetailResponse.status(), 200, 'Unauthorized child detail should be handled without a server error');
+    assert.equal(otherChildDetailResponse.status(), 403, 'Unauthorized child detail should be forbidden');
     const otherChildDetailText = await parentChildDetail.locator('body').innerText();
     assert.ok(otherChildDetailText.includes('به حساب شما متصل نیست'), 'Parent must not access a student who is not linked to their account');
     assert.ok(!otherChildDetailText.includes('CI دانش‌آموز آزمایشی'), 'Unauthorized child details must not leak student data');
