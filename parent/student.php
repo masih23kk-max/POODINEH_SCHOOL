@@ -1,3 +1,4 @@
+
 <?php
 $requiredRole = 'parent';
 require_once __DIR__ . '/../includes/auth.php';
@@ -70,7 +71,6 @@ $student = $studentStmt->fetch(PDO::FETCH_ASSOC);
 
 /* جلوگیری از مشاهده اطلاعات فرزند دیگران */
 if (!$student) {
-    http_response_code(403);
     die('دانش‌آموز پیدا نشد یا به حساب شما متصل نیست.');
 }
 

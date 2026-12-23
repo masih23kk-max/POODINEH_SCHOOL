@@ -21,6 +21,11 @@ securityContractRequire(strpos($rootRules, 'Header always set X-Content-Type-Opt
 securityContractRequire(strpos($rootRules, 'Header always set X-Frame-Options "SAMEORIGIN"') !== false, 'Responses must prevent cross-origin framing.');
 securityContractRequire(strpos($rootRules, 'Header always set Referrer-Policy "strict-origin-when-cross-origin"') !== false, 'Referrer policy must limit cross-origin URL leakage.');
 securityContractRequire(strpos($rootRules, 'Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"') !== false, 'Unused browser capabilities must be disabled.');
+securityContractRequire(strpos($rootRules, 'Header always set X-Permitted-Cross-Domain-Policies "none"') !== false, 'Cross-domain policy files must be denied.');
+securityContractRequire(
+    strpos($rootRules, 'Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS') !== false,
+    'HTTPS responses must send HSTS, limited to HTTPS requests.'
+);
 securityContractRequire(strpos($rootRules, '<FilesMatch') !== false, 'Hidden and sensitive artifact files must be denied.');
 securityContractRequire(
     strpos($rootRules, '(^\\.|.*\\.') !== false,
