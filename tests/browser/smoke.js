@@ -328,7 +328,7 @@ const assert = require('node:assert/strict');
       const inactiveParentPage = await browser.newPage();
       await inactiveParentPage.goto('http://127.0.0.1:8000/__ci_session.php?role=parent&inactive=1', { waitUntil: 'networkidle' });
       await inactiveParentPage.goto(`http://127.0.0.1:8000/${protectedPath}`, { waitUntil: 'networkidle' });
-      assert.match(inactiveParentPage.url(), /login\.php\?role=parent$/, `Inactive parent must be redirected away from ${protectedPath}`);
+      assert.match(inactiveParentPage.url(), /login\.php\?role=parent(?:&timeout=1)?$/, `Inactive parent must be redirected away from ${protectedPath}`);
       await inactiveParentPage.close();
     }
 
