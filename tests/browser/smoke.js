@@ -336,7 +336,7 @@ const assert = require('node:assert/strict');
     const inactiveTeacherPage = await browser.newPage();
     await inactiveTeacherPage.goto('http://127.0.0.1:8000/__ci_session.php?role=teacher&inactive=1', { waitUntil: 'networkidle' });
     await inactiveTeacherPage.goto('http://127.0.0.1:8000/teacher/dashboard.php', { waitUntil: 'networkidle' });
-    assert.match(inactiveTeacherPage.url(), /login\.php\?role=teacher$/, 'Inactive teacher must be redirected away from teacher dashboard');
+    assert.match(inactiveTeacherPage.url(), /login\.php\?role=teacher(?:&timeout=1)?$/, 'Inactive teacher must be redirected away from teacher dashboard');
     await inactiveTeacherPage.close();
 
     const forcedTeacherPage = await browser.newPage();
@@ -349,9 +349,9 @@ const assert = require('node:assert/strict');
     const inactiveStudentPage = await browser.newPage();
     await inactiveStudentPage.goto('http://127.0.0.1:8000/__ci_session.php?role=student&inactive=1', { waitUntil: 'networkidle' });
     await inactiveStudentPage.goto('http://127.0.0.1:8000/student/dashboard.php', { waitUntil: 'networkidle' });
-    assert.match(inactiveStudentPage.url(), /login\.php\?role=student$/, 'Inactive student must be redirected away from dashboard');
+    assert.match(inactiveStudentPage.url(), /login\.php\?role=student(?:&timeout=1)?$/, 'Inactive student must be redirected away from dashboard');
     await inactiveStudentPage.goto('http://127.0.0.1:8000/student/homework.php', { waitUntil: 'networkidle' });
-    assert.match(inactiveStudentPage.url(), /login\.php\?role=student$/, 'Inactive student must be denied homework page');
+    assert.match(inactiveStudentPage.url(), /login\.php\?role=student(?:&timeout=1)?$/, 'Inactive student must be denied homework page');
     await inactiveStudentPage.close();
 
     const forcedStudentPage = await browser.newPage();
