@@ -1,4 +1,3 @@
-
 <?php
 $requiredRole = 'parent';
 require_once __DIR__ . '/../includes/auth.php';
