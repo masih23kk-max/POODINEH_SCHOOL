@@ -1,6 +1,6 @@
 <?php
 /**
- * Contract checks for the session idle/absolute timeout and id rotation.
+ * Contract checks for session idle/absolute timeout and id rotation.
  */
 require_once __DIR__ . '/../../includes/session.php';
 
@@ -42,10 +42,16 @@ $_SESSION['__poodineh_rotated_at'] = time();
 sessionTimeoutAssert(poodineh_session_touch() === false, 'Session past the absolute limit must expire.');
 sessionTimeoutAssert(!isset($_SESSION['user_id']), 'Absolute expiry must clear session data.');
 
-/* Legacy session without markers must be adopted, not rejected */
+/* Anonymous legacy session may initialize markers. */
 poodineh_start_session();
+$_SESSION = array('anonymous_flow' => 1);
+sessionTimeoutAssert(poodineh_session_touch() === true, 'Anonymous session without markers may be initialized.');
+sessionTimeoutAssert(isset($_SESSION['__poodineh_started_at']), 'Anonymous session must get timeout markers.');
+
+/* Authenticated session with missing markers must fail closed. */
 $_SESSION = array('user_id' => 9, 'role' => 'parent');
-sessionTimeoutAssert(poodineh_session_touch() === true, 'Session without markers must be adopted.');
-sessionTimeoutAssert(isset($_SESSION['__poodineh_started_at']), 'Adopted session must get timeout markers.');
+sessionTimeoutAssert(poodineh_session_touch() === false, 'Authenticated session without markers must expire.');
+sessionTimeoutAssert(!isset($_SESSION['user_id']), 'Rejected legacy authenticated session must clear user data.');
+sessionTimeoutAssert(!empty($_SESSION[POODINEH_SESSION_EXPIRED_KEY]), 'Rejected session must leave expiry marker.');
 
 echo "Session timeout contract passed." . PHP_EOL;
