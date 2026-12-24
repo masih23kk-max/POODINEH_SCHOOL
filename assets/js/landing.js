@@ -1,26 +1,15 @@
-/* ========================================
-   POODINEH SCHOOL
-   Landing Page Interactions
-   ======================================== */
-
 document.addEventListener("DOMContentLoaded", function () {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    /* انتخاب نقش ورود */
     const roleCards = document.querySelectorAll(".role-card");
     const selectedRole = document.getElementById("selectedRole");
 
     function selectRole(card) {
         roleCards.forEach(function (item) {
-            const isSelected = item === card;
-            item.classList.toggle("active", isSelected);
-            if (isSelected) {
-                item.setAttribute("aria-current", "true");
-            } else {
-                item.removeAttribute("aria-current");
-            }
+            const active = item === card;
+            item.classList.toggle("active", active);
+            if (active) item.setAttribute("aria-current", "true");
+            else item.removeAttribute("aria-current");
         });
-
         const href = card.getAttribute("href");
         if (selectedRole && href) {
             const role = new URL(href, window.location.href).searchParams.get("role");
@@ -34,78 +23,103 @@ document.addEventListener("DOMContentLoaded", function () {
             selectRole(card);
         });
     });
-
     const initiallySelectedRole = document.querySelector(".role-card.active") || roleCards[0];
     if (initiallySelectedRole) selectRole(initiallySelectedRole);
 
-    /* تغییر پوسته با حفظ انتخاب کاربر */
-    const themeToggle = document.getElementById("themeToggle");
+    // Fetch the login page's session-bound CSRF token before posting the homepage form.
+    const homepageLoginForm = document.querySelector(".hero-login .login-form");
+    if (homepageLoginForm && selectedRole) {
+        homepageLoginForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const role = selectedRole.value;
+            if (["student", "teacher", "parent", "admin"].indexOf(role) === -1) {
+                showLoginError("نقش انتخاب‌شده معتبر نیست.");
+                return;
+            }
+            const button = homepageLoginForm.querySelector('button[type="submit"]');
+            if (button) button.disabled = true;
 
-    function syncThemeToggle() {
-        if (!themeToggle) return;
-        const isDark = document.body.classList.contains("dark-mode");
-        themeToggle.textContent = isDark ? "☀" : "☾";
-        themeToggle.setAttribute("aria-pressed", String(isDark));
-        themeToggle.setAttribute(
-            "aria-label",
-            isDark ? "فعال کردن حالت روشن" : "فعال کردن حالت تیره"
-        );
+            fetch("login.php?role=" + encodeURIComponent(role), {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: { "Accept": "text/html" }
+            }).then(function (response) {
+                if (!response.ok) throw new Error("Login page request failed");
+                return response.text();
+            }).then(function (html) {
+                const loginDoc = new DOMParser().parseFromString(html, "text/html");
+                const tokenInput = loginDoc.querySelector('input[name="csrf_token"]');
+                const token = tokenInput && tokenInput.value;
+                if (!token) throw new Error("CSRF token not found");
+
+                let hiddenToken = homepageLoginForm.querySelector('input[name="csrf_token"]');
+                if (!hiddenToken) {
+                    hiddenToken = document.createElement("input");
+                    hiddenToken.type = "hidden";
+                    hiddenToken.name = "csrf_token";
+                    homepageLoginForm.appendChild(hiddenToken);
+                }
+                hiddenToken.value = token;
+                homepageLoginForm.action = "login.php?role=" + encodeURIComponent(role);
+                homepageLoginForm.submit();
+            }).catch(function () {
+                if (button) button.disabled = false;
+                showLoginError("دریافت توکن ورود ناموفق بود. صفحه را تازه‌سازی و دوباره تلاش کنید.");
+            });
+        });
     }
 
+    function showLoginError(message) {
+        if (!homepageLoginForm) return;
+        let box = homepageLoginForm.querySelector(".homepage-login-error");
+        if (!box) {
+            box = document.createElement("div");
+            box.className = "login-error homepage-login-error";
+            box.setAttribute("role", "alert");
+            homepageLoginForm.insertBefore(box, homepageLoginForm.firstChild);
+        }
+        box.textContent = message;
+    }
+
+    const themeToggle = document.getElementById("themeToggle");
+    function syncThemeToggle() {
+        if (!themeToggle) return;
+        const dark = document.body.classList.contains("dark-mode");
+        themeToggle.textContent = dark ? "☀" : "☾";
+        themeToggle.setAttribute("aria-pressed", String(dark));
+        themeToggle.setAttribute("aria-label", dark ? "فعال کردن حالت روشن" : "فعال کردن حالت تیره");
+    }
     if (themeToggle) {
         try {
-            const savedTheme = window.localStorage.getItem("poodineh-theme");
-            if (savedTheme === "dark") {
-                document.body.classList.add("dark-mode");
-            } else if (savedTheme === "light") {
-                document.body.classList.remove("dark-mode");
-            }
-        } catch (error) {
-            // Theme remains usable when browser storage is unavailable.
-        }
-
+            const saved = window.localStorage.getItem("poodineh-theme");
+            if (saved === "dark") document.body.classList.add("dark-mode");
+            else if (saved === "light") document.body.classList.remove("dark-mode");
+        } catch (error) {}
         syncThemeToggle();
-
         themeToggle.addEventListener("click", function () {
-            const isDark = document.body.classList.toggle("dark-mode");
-            try {
-                window.localStorage.setItem("poodineh-theme", isDark ? "dark" : "light");
-            } catch (error) {
-                // Do not block theme switching if storage is disabled.
-            }
+            const dark = document.body.classList.toggle("dark-mode");
+            try { window.localStorage.setItem("poodineh-theme", dark ? "dark" : "light"); } catch (error) {}
             syncThemeToggle();
         });
     }
 
-    /* پارالاکس بسیار ملایم؛ فقط اشاره‌گر دقیق و بدون کاهش حرکت */
-    const heroIllustration = document.querySelector(".hero-illustration");
+    const hero = document.querySelector(".hero-illustration");
     const finePointer = window.matchMedia("(pointer: fine)").matches;
-
-    if (heroIllustration && finePointer && !reduceMotion) {
+    if (hero && finePointer && !reduceMotion) {
         document.addEventListener("mousemove", function (event) {
             const x = (event.clientX / window.innerWidth - 0.5) * 8;
             const y = (event.clientY / window.innerHeight - 0.5) * 8;
-            // Move the wrapper so the image's independent floating animation keeps its transform.
-            heroIllustration.style.transform = "translate3d(" + x + "px, " + y + "px, 0)";
+            hero.style.transform = "translate3d(" + x + "px, " + y + "px, 0)";
         });
-
-        document.addEventListener("mouseleave", function () {
-            heroIllustration.style.transform = "";
-        });
+        document.addEventListener("mouseleave", function () { hero.style.transform = ""; });
     }
 
-    /* نمایش بخش‌ها هنگام ورود به دید؛ بدون پنهان‌کردن محتوا در حالت کاهش حرکت */
-    const animatedSections = document.querySelectorAll(
-        ".feature-card, .section-heading, .about-section"
-    );
-
+    const sections = document.querySelectorAll(".feature-card, .section-heading, .about-section");
     if (reduceMotion || !("IntersectionObserver" in window)) {
-        animatedSections.forEach(function (section) {
-            section.classList.add("is-visible");
-        });
+        sections.forEach(function (section) { section.classList.add("is-visible"); });
         return;
     }
-
     const observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
             if (entry.isIntersecting) {
@@ -114,16 +128,13 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     }, { threshold: 0.15 });
-
-    let featureIndex = 0;
-    animatedSections.forEach(function (section) {
+    let index = 0;
+    sections.forEach(function (section) {
         section.classList.add("reveal");
-
         if (section.classList.contains("feature-card")) {
-            section.style.transitionDelay = (Math.min(featureIndex, 3) * 70) + "ms";
-            featureIndex += 1;
+            section.style.transitionDelay = (Math.min(index, 3) * 70) + "ms";
+            index += 1;
         }
-
         observer.observe(section);
     });
 });
