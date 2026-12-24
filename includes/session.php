@@ -5,20 +5,14 @@
  */
 
 if (!defined('POODINEH_SESSION_IDLE_SECONDS')) {
-    /* Inactivity limit for a signed-in session (30 minutes). */
     define('POODINEH_SESSION_IDLE_SECONDS', 1800);
 }
-
 if (!defined('POODINEH_SESSION_ABSOLUTE_SECONDS')) {
-    /* Hard limit for a signed-in session, even with activity (12 hours). */
     define('POODINEH_SESSION_ABSOLUTE_SECONDS', 43200);
 }
-
 if (!defined('POODINEH_SESSION_ROTATE_SECONDS')) {
-    /* Rotate the session identifier periodically (15 minutes). */
     define('POODINEH_SESSION_ROTATE_SECONDS', 900);
 }
-
 if (!defined('POODINEH_SESSION_EXPIRED_KEY')) {
     define('POODINEH_SESSION_EXPIRED_KEY', '__poodineh_session_expired');
 }
@@ -35,17 +29,12 @@ if (!function_exists('poodineh_send_no_store_headers')) {
 }
 
 if (!function_exists('poodineh_session_clear')) {
-    /**
-     * Remove all session data and the session cookie.
-     * The expiry marker is kept so the login page can explain the logout.
-     */
     function poodineh_session_clear()
     {
         $_SESSION = array();
 
         if (ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();
-
             setcookie(
                 session_name(),
                 '',
@@ -81,27 +70,39 @@ if (!function_exists('poodineh_session_expire')) {
 
 if (!function_exists('poodineh_session_touch')) {
     /**
-     * Enforce idle and absolute timeouts, then refresh the activity markers.
-     * Session data that was created without markers (for example a test
-     * helper or a restored session) is adopted instead of rejected.
+     * Enforce session time limits and rotate the identifier.
+     * Anonymous sessions without markers may be initialized; an authenticated
+     * session missing its markers is rejected to avoid extending its lifetime
+     * through marker restoration or deletion.
      */
     function poodineh_session_touch()
     {
         $now = time();
+        $hasStartedMarker = isset($_SESSION['__poodineh_started_at']);
+        $hasLastSeenMarker = isset($_SESSION['__poodineh_last_seen']);
 
-        if (
-            !isset($_SESSION['__poodineh_started_at']) ||
-            !isset($_SESSION['__poodineh_last_seen'])
-        ) {
+        if (!$hasStartedMarker || !$hasLastSeenMarker) {
+            if (isset($_SESSION['user_id'], $_SESSION['role'])) {
+                return poodineh_session_expire();
+            }
+
             $_SESSION['__poodineh_started_at'] = $now;
             $_SESSION['__poodineh_last_seen'] = $now;
             $_SESSION['__poodineh_rotated_at'] = $now;
-
             return true;
         }
 
         $startedAt = (int) $_SESSION['__poodineh_started_at'];
         $lastSeen = (int) $_SESSION['__poodineh_last_seen'];
+
+        if (
+            $startedAt <= 0 ||
+            $lastSeen <= 0 ||
+            $startedAt > $now ||
+            $lastSeen > $now
+        ) {
+            return poodineh_session_expire();
+        }
 
         $idleExpired = ($now - $lastSeen) > POODINEH_SESSION_IDLE_SECONDS;
         $absoluteExpired = ($now - $startedAt) > POODINEH_SESSION_ABSOLUTE_SECONDS;
@@ -111,13 +112,18 @@ if (!function_exists('poodineh_session_touch')) {
         }
 
         $_SESSION['__poodineh_last_seen'] = $now;
-
         $rotatedAt = isset($_SESSION['__poodineh_rotated_at'])
             ? (int) $_SESSION['__poodineh_rotated_at']
             : $startedAt;
 
+        if ($rotatedAt <= 0 || $rotatedAt > $now) {
+            return poodineh_session_expire();
+        }
+
         if (($now - $rotatedAt) >= POODINEH_SESSION_ROTATE_SECONDS) {
-            session_regenerate_id(true);
+            if (!session_regenerate_id(true)) {
+                return poodineh_session_expire();
+            }
             $_SESSION['__poodineh_rotated_at'] = $now;
         }
 
@@ -155,7 +161,6 @@ if (!function_exists('poodineh_start_session')) {
         $started = session_start();
         if ($started) {
             poodineh_send_no_store_headers();
-
             return poodineh_session_touch();
         }
 
