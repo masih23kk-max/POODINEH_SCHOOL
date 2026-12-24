@@ -62,6 +62,16 @@ if ($errors) {
     exit(1);
 }
 
+$homeworkSource = file_get_contents($root . '/student/submit_homework.php');
+if ($homeworkSource === false) {
+    fwrite(STDERR, "Unable to read student homework submission source.\\n");
+    exit(1);
+}
+if (strpos($homeworkSource, "is_string($_POST['csrf_token'])") === false) {
+    fwrite(STDERR, "Homework submission must reject non-string CSRF tokens before hash_equals().\\n");
+    exit(1);
+}
+
 echo 'PHP output prefix contract passed: '
     . $checked
-    . " PHP files start with their opening tag.\n";
+    . " PHP files start with their opening tag; homework CSRF input is type-checked.\\n";
