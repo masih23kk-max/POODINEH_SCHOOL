@@ -1397,6 +1397,7 @@ const assert = require('node:assert/strict');
     assert.ok(ownChildDetailText.includes('سوابق حضور و غیاب'), 'Parent child detail should display attendance history');
     assert.ok(ownChildDetailText.includes('غایب'), 'Parent should see the attendance status recorded for their child');
     const otherChildDetailResponse = await parentChildDetail.goto('http://127.0.0.1:8000/parent/student.php?id=302', { waitUntil: 'networkidle' });
+    // Neutral 404 avoids confirming whether an unlinked student ID exists.
     assert.equal(otherChildDetailResponse.status(), 404, 'Unlinked child detail should use a neutral not-found response to avoid confirming student existence');
     const otherChildDetailText = await parentChildDetail.locator('body').innerText();
     assert.ok(otherChildDetailText.includes('به حساب شما متصل نیست'), 'Parent must not access a student who is not linked to their account');
