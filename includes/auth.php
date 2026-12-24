@@ -1,4 +1,3 @@
-
 <?php
 /*
 |--------------------------------------------------------------------------
@@ -24,6 +23,11 @@ if (
     exit('دسترسی غیرمجاز');
 }
 
+/* پایان نشست به دلیل انقضای زمان یا غیرفعال شدن حساب */
+$sessionEnded = !empty($_SESSION[POODINEH_SESSION_EXPIRED_KEY]);
+
+$sessionEndQuery = $sessionEnded ? '&timeout=1' : '';
+
 /* بررسی وجود نشست */
 if (
     !isset($_SESSION['user_id']) ||
@@ -31,7 +35,8 @@ if (
 ) {
     header(
         'Location: ../login.php?role=' .
-        urlencode($requiredRole)
+        urlencode($requiredRole) .
+        $sessionEndQuery
     );
     exit;
 }
@@ -100,7 +105,8 @@ if (
 
     header(
         'Location: ../login.php?role=' .
-        urlencode($requiredRole)
+        urlencode($requiredRole) .
+        '&timeout=1'
     );
     exit;
 }

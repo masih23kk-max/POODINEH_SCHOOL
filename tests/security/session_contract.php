@@ -28,4 +28,14 @@ $params = session_get_cookie_params();
 assert_session_setting($params['secure'] === true, 'HTTPS session cookie must be Secure.');
 session_destroy();
 
+$loginSource = file_get_contents(__DIR__ . '/../../login.php');
+assert_session_setting(
+    strpos($loginSource, "if (!session_regenerate_id(true))") !== false,
+    "Login must check whether session ID rotation succeeds."
+);
+assert_session_setting(
+    strpos($loginSource, "poodineh_session_clear();") !== false,
+    "Login must clear the session if ID rotation fails."
+);
+
 fwrite(STDOUT, "Session security contract OK.\n");

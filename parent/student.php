@@ -1,4 +1,3 @@
-
 <?php
 $requiredRole = 'parent';
 require_once __DIR__ . '/../includes/auth.php';
@@ -12,7 +11,8 @@ $studentId = isset($_GET['id'])
     : 0;
 
 if ($studentId <= 0) {
-    die('شناسه دانش‌آموز معتبر نیست.');
+    http_response_code(400);
+    exit('شناسه دانش‌آموز معتبر نیست.');
 }
 
 /* دریافت شناسه والد */
@@ -28,7 +28,8 @@ $parentStmt->execute([$userId]);
 $parent = $parentStmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$parent) {
-    die('اطلاعات حساب والد پیدا نشد.');
+    http_response_code(403);
+    exit('دسترسی به اطلاعات حساب والد امکان‌پذیر نیست.');
 }
 
 /*
@@ -71,7 +72,9 @@ $student = $studentStmt->fetch(PDO::FETCH_ASSOC);
 
 /* جلوگیری از مشاهده اطلاعات فرزند دیگران */
 if (!$student) {
-    die('دانش‌آموز پیدا نشد یا به حساب شما متصل نیست.');
+    // Avoid disclosing whether an unrelated student ID exists.
+    http_response_code(404);
+    exit('اطلاعات دانش‌آموز در دسترس نیست.');
 }
 
 /* دریافت خلاصه تحصیلی فقط پس از احراز مالکیت فرزند */

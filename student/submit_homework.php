@@ -1,4 +1,3 @@
-
 <?php
 $requiredRole = 'student';
 
@@ -136,9 +135,10 @@ $canEdit = !$submission ||
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $postedToken = isset($_POST['csrf_token'])
-        ? $_POST['csrf_token']
-        : '';
+    $postedToken = isset($_POST['csrf_token']) &&
+        is_string($_POST['csrf_token'])
+            ? $_POST['csrf_token']
+            : '';
 
     if (
         !is_string($postedToken) ||

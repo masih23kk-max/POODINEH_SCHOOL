@@ -39,4 +39,7 @@ $attendanceQuery->execute([301]);
 $attendanceRows = $attendanceQuery->fetchAll(PDO::FETCH_ASSOC);
 parentAccessAssert(count($attendanceRows) === 2, 'Parent attendance history must include the linked child records from all classes and no other student.');
 parentAccessAssert($attendanceRows[0]['status'] === 'absent' && $attendanceRows[1]['status'] === 'late', 'Parent attendance history must retain the previous-class attendance entry in date order.');
+
+parentAccessAssert(strpos($studentDetail, "http_response_code(400)") !== false && strpos($studentDetail, "http_response_code(403)") !== false && strpos($studentDetail, "http_response_code(404)") !== false, 'Parent student detail must return explicit client/authorization/not-found HTTP statuses for early exits.');
+parentAccessAssert(strpos($studentDetail, "die('شناسه دانش‌آموز معتبر نیست.')") === false && strpos($studentDetail, "die('اطلاعات حساب والد پیدا نشد.')") === false && strpos($studentDetail, "die('دانش‌آموز پیدا نشد یا به حساب شما متصل نیست.')") === false, 'Parent student detail must not use raw die() responses for these validation failures.');
 echo "Parent-child and grade class-scope contract passed." . PHP_EOL;

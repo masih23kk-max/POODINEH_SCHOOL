@@ -328,7 +328,7 @@ const assert = require('node:assert/strict');
       const inactiveParentPage = await browser.newPage();
       await inactiveParentPage.goto('http://127.0.0.1:8000/__ci_session.php?role=parent&inactive=1', { waitUntil: 'networkidle' });
       await inactiveParentPage.goto(`http://127.0.0.1:8000/${protectedPath}`, { waitUntil: 'networkidle' });
-      assert.match(inactiveParentPage.url(), /login\.php\?role=parent$/, `Inactive parent must be redirected away from ${protectedPath}`);
+      assert.match(inactiveParentPage.url(), /login\.php\?role=parent(?:&timeout=1)?$/, `Inactive parent must be redirected away from ${protectedPath}`);
       await inactiveParentPage.close();
     }
 
@@ -336,7 +336,7 @@ const assert = require('node:assert/strict');
     const inactiveTeacherPage = await browser.newPage();
     await inactiveTeacherPage.goto('http://127.0.0.1:8000/__ci_session.php?role=teacher&inactive=1', { waitUntil: 'networkidle' });
     await inactiveTeacherPage.goto('http://127.0.0.1:8000/teacher/dashboard.php', { waitUntil: 'networkidle' });
-    assert.match(inactiveTeacherPage.url(), /login\.php\?role=teacher$/, 'Inactive teacher must be redirected away from teacher dashboard');
+    assert.match(inactiveTeacherPage.url(), /login\.php\?role=teacher(?:&timeout=1)?$/, 'Inactive teacher must be redirected away from teacher dashboard');
     await inactiveTeacherPage.close();
 
     const forcedTeacherPage = await browser.newPage();
@@ -349,9 +349,9 @@ const assert = require('node:assert/strict');
     const inactiveStudentPage = await browser.newPage();
     await inactiveStudentPage.goto('http://127.0.0.1:8000/__ci_session.php?role=student&inactive=1', { waitUntil: 'networkidle' });
     await inactiveStudentPage.goto('http://127.0.0.1:8000/student/dashboard.php', { waitUntil: 'networkidle' });
-    assert.match(inactiveStudentPage.url(), /login\.php\?role=student$/, 'Inactive student must be redirected away from dashboard');
+    assert.match(inactiveStudentPage.url(), /login\.php\?role=student(?:&timeout=1)?$/, 'Inactive student must be redirected away from dashboard');
     await inactiveStudentPage.goto('http://127.0.0.1:8000/student/homework.php', { waitUntil: 'networkidle' });
-    assert.match(inactiveStudentPage.url(), /login\.php\?role=student$/, 'Inactive student must be denied homework page');
+    assert.match(inactiveStudentPage.url(), /login\.php\?role=student(?:&timeout=1)?$/, 'Inactive student must be denied homework page');
     await inactiveStudentPage.close();
 
     const forcedStudentPage = await browser.newPage();
@@ -411,7 +411,7 @@ const assert = require('node:assert/strict');
     await anonymousPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
     assert.match(
       anonymousPage.url(),
-      /login\.php\?role=admin$/,
+      /login\.php\?role=admin(?:&timeout=1)?$/,
       'Anonymous access to class management must redirect to admin login'
     );
     await anonymousPage.close();
@@ -439,7 +439,7 @@ const assert = require('node:assert/strict');
     const nonAdminClassesPage = await browser.newPage();
     await nonAdminClassesPage.goto('http://127.0.0.1:8000/__ci_session.php?role=student', { waitUntil: 'networkidle' });
     await nonAdminClassesPage.goto('http://127.0.0.1:8000/admin/classes.php', { waitUntil: 'networkidle' });
-    assert.match(nonAdminClassesPage.url(), /login\.php\?role=admin$/, 'Student session must not access admin class management');
+    assert.match(nonAdminClassesPage.url(), /login\.php\?role=admin(?:&timeout=1)?$/, 'Student session must not access admin class management');
     await nonAdminClassesPage.close();
 
     // An account disabled in the database must lose dashboard and class-management access.
@@ -447,7 +447,7 @@ const assert = require('node:assert/strict');
       const inactivePage = await browser.newPage();
       await inactivePage.goto('http://127.0.0.1:8000/__ci_session.php?role=admin&inactive=1', { waitUntil: 'networkidle' });
       await inactivePage.goto(`http://127.0.0.1:8000/${protectedPath}`, { waitUntil: 'networkidle' });
-      assert.match(inactivePage.url(), /login\.php\?role=admin$/, `Inactive admin must be redirected away from ${protectedPath}`);
+      assert.match(inactivePage.url(), /login\.php\?role=admin(?:&timeout=1)?$/, `Inactive admin must be redirected away from ${protectedPath}`);
       await inactivePage.close();
     }
 
@@ -1397,9 +1397,10 @@ const assert = require('node:assert/strict');
     assert.ok(ownChildDetailText.includes('سوابق حضور و غیاب'), 'Parent child detail should display attendance history');
     assert.ok(ownChildDetailText.includes('غایب'), 'Parent should see the attendance status recorded for their child');
     const otherChildDetailResponse = await parentChildDetail.goto('http://127.0.0.1:8000/parent/student.php?id=302', { waitUntil: 'networkidle' });
-    assert.equal(otherChildDetailResponse.status(), 200, 'Unauthorized child detail should be handled without a server error');
+    // Neutral 404 avoids confirming whether an unlinked student ID exists.
+    assert.equal(otherChildDetailResponse.status(), 404, 'Unlinked child detail should use a neutral not-found response to avoid confirming student existence');
     const otherChildDetailText = await parentChildDetail.locator('body').innerText();
-    assert.ok(otherChildDetailText.includes('به حساب شما متصل نیست'), 'Parent must not access a student who is not linked to their account');
+    assert.ok(otherChildDetailText.includes('اطلاعات دانش‌آموز در دسترس نیست'), 'Parent must not access a student who is not linked to their account');
     assert.ok(!otherChildDetailText.includes('CI دانش‌آموز آزمایشی'), 'Unauthorized child details must not leak student data');
     await parentChildDetail.close();
 
