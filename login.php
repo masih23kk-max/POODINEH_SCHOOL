@@ -148,8 +148,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
-                /* ایجاد نشست امن جدید */
-                session_regenerate_id(true);
+                /* ایجاد نشست امن جدید؛ در شکست چرخش، ورود باید fail closed شود. */
+                if (!session_regenerate_id(true)) {
+                    poodineh_session_clear();
+                    header('Location: login.php?role=' . urlencode($submittedRole));
+                    exit;
+                }
                 $_SESSION['__poodineh_started_at'] = time();
                 $_SESSION['__poodineh_last_seen'] = time();
                 $_SESSION['__poodineh_rotated_at'] = time();
