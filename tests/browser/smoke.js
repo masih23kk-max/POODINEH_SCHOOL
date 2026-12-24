@@ -1400,7 +1400,7 @@ const assert = require('node:assert/strict');
     // Neutral 404 avoids confirming whether an unlinked student ID exists.
     assert.equal(otherChildDetailResponse.status(), 404, 'Unlinked child detail should use a neutral not-found response to avoid confirming student existence');
     const otherChildDetailText = await parentChildDetail.locator('body').innerText();
-    assert.ok(otherChildDetailText.includes('به حساب شما متصل نیست'), 'Parent must not access a student who is not linked to their account');
+    assert.ok(otherChildDetailText.includes('اطلاعات دانش‌آموز در دسترس نیست'), 'Parent must not access a student who is not linked to their account');
     assert.ok(!otherChildDetailText.includes('CI دانش‌آموز آزمایشی'), 'Unauthorized child details must not leak student data');
     await parentChildDetail.close();
 
