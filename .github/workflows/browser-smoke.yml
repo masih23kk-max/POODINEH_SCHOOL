@@ -417,6 +417,10 @@ jobs:
           $_SESSION['role'] = $role;
           $_SESSION['full_name'] = 'Browser Test';
           $_SESSION['must_change_password'] = 0;
+          // Seed the secure session timeout markers expected by auth.php.
+          $_SESSION['__poodineh_started_at'] = time();
+          $_SESSION['__poodineh_last_seen'] = time();
+          $_SESSION['__poodineh_rotated_at'] = time();
           echo 'CI test session initialized';
           PHP
 
